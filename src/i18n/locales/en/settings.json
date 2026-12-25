@@ -1,0 +1,70 @@
+{
+  "title": "Settings",
+  "description": "Who may do what, tax rates, templates and the firm's own details.",
+  "tabs": { "label": "Settings sections", "users": "Users", "roles": "Roles and permissions", "tax": "Tax rates", "templates": "Document templates", "firm": "Firm profile", "history": "History" },
+  "users": {
+    "search": "Search name, email or client", "empty": "No users match.", "allRoles": "All roles", "allStatuses": "All statuses", "invite": "Invite user", "edit": "Edit {{name}}", "editTitle": "Edit user",
+    "name": "Name", "email": "Email", "role": "Role", "status": "Status", "client": "Client", "jobTitle": "Job title", "nameEn": "Name in English", "nameAr": "Name in Arabic", "titleEn": "Job title in English", "titleAr": "Job title in Arabic",
+    "active": "Active", "invited": "Invited", "disabled": "Turned off", "you": "You", "save": "Save user", "saved": "User saved.", "send": "Create account", "sent": "Account created.",
+    "inviteDemo": "This demo sends no email. The new user can sign in with the demo password.",
+    "inviteNote": "The account shows as “Invited” until the person signs in for the first time.",
+    "clientHint": "A client user sees only this client's matters, shared documents and invoices.", "roleFixed": "A client account stays a client account. To add staff, invite a new user.",
+    "deactivate": "Turn off", "deactivateOf": "Turn off the account of {{name}}", "deactivateTitle": "Turn off this account?", "deactivateText": "The person can no longer sign in. Their work and history stay, and the account can be turned on again.", "deactivated": "Account turned off.",
+    "activate": "Turn on", "activateOf": "Turn on the account of {{name}}", "activateTitle": "Turn this account on again?", "activateText": "The person can sign in with the same role as before.", "activated": "Account turned on.",
+    "openMatters": "Open matters", "openTasks": "Open tasks", "handOver": "Open work stays with this person until somebody hands it over."
+  },
+  "roles": {
+    "note": "A change takes effect with the next request of everybody who has the role. Menus and pages follow it.",
+    "show": "Show role", "all": "All roles", "permission": "Permission", "fixed": "Fixed", "why": "Why some boxes are fixed", "save": "Save changes", "discard": "Discard", "changed": "Changes to: {{roles}}", "saved": "Permissions saved.",
+    "custom": "Changed from the default: {{roles}}", "cell": "{{permission}}: {{role}}", "readOnly": "You can see the permissions but not change them.",
+    "group": {
+      "dashboard": "Dashboard", "clients": "Clients", "kyc": "KYC", "conflicts": "Conflict checks", "matters": "Matters", "cases": "Cases and hearings", "deadlines": "Legal deadlines", "deadline_rules": "Deadline rules",
+      "advocates": "External advocates", "documents": "Documents", "tasks": "Tasks", "time": "Time", "billing": "Billing", "client_funds": "Client funds", "accounting": "Accounting", "hr": "Human resources",
+      "payroll": "Payroll", "leave": "Leave", "settings": "Settings", "portal": "Client portal"
+    }
+  },
+  "permission": {
+    "dashboard": { "view": "See the dashboard" },
+    "clients": { "view": "See clients", "manage": "Add and change clients" },
+    "kyc": { "approve": "Approve KYC" },
+    "conflicts": { "view": "See conflict checks", "run": "Run conflict checks", "approve": "Settle referred checks" },
+    "matters": { "view": "See matters", "manage": "Open and change matters", "view_confidential": "See confidential matters of others" },
+    "cases": { "view": "See cases and hearings", "manage": "Add and change cases and hearings", "reassign": "Change advocate or consultant" },
+    "deadlines": { "view": "See deadlines", "manage": "Add and change deadlines", "verify": "Confirm deadline dates" },
+    "deadline_rules": { "manage": "Change deadline rules" },
+    "advocates": { "view": "See advocates", "manage": "Add and change advocates", "pay": "See what is owed and record payments" },
+    "documents": { "view": "See documents", "manage": "Add, change and share documents", "view_confidential": "Open confidential documents of others" },
+    "tasks": { "view": "See own tasks", "manage": "Add and change tasks", "view_all": "See all tasks" },
+    "time": { "view": "See own time", "record": "Record time", "view_all": "See everybody's time", "approve": "Approve time" },
+    "billing": { "view": "See invoices", "manage": "Prepare invoices and record payments", "approve": "Issue invoices and credit notes" },
+    "client_funds": { "view": "See client funds", "manage": "Record and request movements", "approve": "Approve money going out" },
+    "accounting": { "view": "See the books and reports", "manage": "Accounts, entries and office expenses", "close": "Close and reopen months" },
+    "hr": { "view": "See employees and leave", "manage": "Change employees and their documents", "salaries": "See salaries and payroll" },
+    "payroll": { "manage": "Prepare payroll", "approve": "Approve payroll" },
+    "leave": { "request": "Own leave and payslips", "approve": "Approve leave" },
+    "settings": { "view": "See the settings", "manage": "Change the settings" },
+    "portal": { "view": "Use the client portal" }
+  },
+  "tax": {
+    "note": "An invoice takes the rate in force on its supply date. Issued invoices never change. A tax adviser must confirm every rate and category.",
+    "add": "Plan a new rate", "addTitle": "Plan a new rate", "addText": "It starts on the date you choose, tomorrow at the earliest.", "save": "Save rate", "saved": "Rate planned.", "category": "Category", "rate": "Rate", "from": "Starts on",
+    "current": "In force", "planned": "Planned", "past": "Earlier", "since": "From {{date}}", "fixed": "Always zero", "remove": "Remove", "removeOf": "Remove the planned rate from {{date}}", "removeTitle": "Remove this planned rate?", "removeText": "The rate before it stays in force.", "removed": "Planned rate removed."
+  },
+  "templates": {
+    "note": "Changed templates are used for new documents only. A lawyer must approve the wording before real use.", "new": "New template", "edit": "Edit {{name}}", "editTitle": "Edit template", "use": "Use a template", "empty": "There are no templates.",
+    "inUse": "In use", "retired": "Retired", "retire": "Retire", "retireOf": "Retire {{name}}", "restore": "Use again", "restoreOf": "Use {{name}} again", "retiredDone": "Template retired.", "restoredDone": "Template in use again.",
+    "retireTitle": "Retire this template?", "retireText": "It can no longer be chosen for new documents. Existing documents stay as they are.", "restoreTitle": "Use this template again?", "restoreText": "It can be chosen for new documents.",
+    "details": "About the template", "nameEn": "Name in English", "nameAr": "Name in Arabic", "descriptionEn": "Description in English", "descriptionAr": "Description in Arabic", "category": "Category", "language": "Language of the document", "text": "Text", "docTitle": "Title of the document", "body": "Paragraphs", "bodyHint": "Leave an empty line between paragraphs.",
+    "fields": "Fields", "fieldsHint": "Write a field like this and it is filled in from the matter.", "save": "Save template", "saved": "Template saved.", "changedBy": "Changed by {{name}}, {{date}}", "original": "As delivered", "languages": { "en": "English", "ar": "Arabic" }
+  },
+  "firm": {
+    "note": "These details appear on invoices, receipts, statements, reports and payslips. An invoice that is already issued keeps the details it was issued with.",
+    "placeholder": "Some details are stand-ins. Every printed page says so until they are replaced.", "standIn": "Stand-in", "edit": "Edit details", "editTitle": "Edit firm profile", "save": "Save details", "saved": "Firm details saved.",
+    "identity": "The firm", "contact": "Contact", "bank": "Bank account for invoices", "bankHint": "The firm's own account. Never the client money account.", "logo": "Logo", "logoHint": "The logo on printed pages is part of the application and cannot be changed here.",
+    "fields": {
+      "name_en": "Name in English", "name_ar": "Name in Arabic", "address_en": "Address in English", "address_ar": "Address in Arabic", "trn": "Tax registration number (TRN)", "licence": "Trade licence number", "phone": "Phone", "email": "Email",
+      "bank_name_en": "Bank in English", "bank_name_ar": "Bank in Arabic", "account_name_en": "Account name in English", "account_name_ar": "Account name in Arabic", "iban": "IBAN", "swift": "SWIFT / BIC"
+    }
+  },
+  "history": { "area": "Section", "all": "All sections" }
+}

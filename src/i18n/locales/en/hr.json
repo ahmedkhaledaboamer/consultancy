@@ -1,0 +1,78 @@
+{
+  "title": "Human resources",
+  "description": "Employees, their documents, leave and payroll.",
+  "tabs": { "label": "Human resources sections", "employees": "Employees", "documents": "Document expiry", "leave": "Leave", "payroll": "Payroll", "details": "Details", "papers": "Documents", "salary": "Salary" },
+  "summary": { "label": "Summary", "employees": "Employees", "onLeave": "On leave today", "expired": "Documents expired", "expiring": "Documents expiring soon", "pending": "Leave to decide" },
+  "department": { "legal": "Legal", "finance": "Finance", "hr": "Human resources", "operations": "Operations" },
+  "fields": {
+    "employee": "Employee", "name": "Name", "nameEn": "Name in English", "nameAr": "Name in Arabic", "titleEn": "Job title in English", "titleAr": "Job title in Arabic", "jobTitle": "Job title",
+    "email": "Email", "phone": "Phone", "department": "Department", "nationality": "Nationality", "joined": "First day", "left": "Last day", "emergency": "Emergency contact",
+    "account": "Account", "status": "Status", "documents": "Documents", "type": "Type", "number": "Number", "issued": "Issued on", "expires": "Expires on", "file": "File",
+    "from": "From", "to": "To", "days": "Days", "note": "Note", "month": "Month", "reference": "Reference", "paidOn": "Paid on"
+  },
+  "employees": {
+    "search": "Search name, title or number", "empty": "No employees match.", "new": "New employee", "allDepartments": "All departments", "allStatuses": "All statuses",
+    "active": "Employed", "left": "Left", "onLeave": "On leave", "noDocuments": "None recorded"
+  },
+  "employee": {
+    "edit": "Edit employee", "save": "Save employee", "saved": "Employee saved.", "personal": "Person", "work": "Employment",
+    "accountHint": "With an account, the name, job title and email come from the account and change in the settings.", "noAccount": "No account",
+    "accountActive": "Active account", "accountOff": "Account turned off",
+    "accountWarning": "This person has left, but the account can still sign in. An administrator can turn it off in the settings.",
+    "leftHint": "Leave empty while the person works here.", "missing": "Not recorded"
+  },
+  "document": {
+    "types": {
+      "passport": "Passport", "visa": "Residence visa", "emirates_id": "Emirates ID", "work_permit": "Work permit", "professional_licence": "Professional licence",
+      "medical_insurance": "Medical insurance", "employment_contract": "Employment contract", "other": "Other"
+    },
+    "search": "Search employee or number", "empty": "No documents match.", "allTypes": "All types", "allStates": "All states", "new": "Add document", "edit": "Edit {{type}} of {{name}}",
+    "editTitle": "Edit document", "save": "Save document", "saved": "Document saved.", "download": "Download {{type}} of {{name}}",
+    "fileHint": "A new file replaces the one kept now.",
+    "state": { "expired": "Expired", "expiring": "Expiring soon", "valid": "Valid" },
+    "warningDays": "A document counts as “expiring soon” {{days}} days before it ends.", "masked": "Only the last characters of numbers are shown to you.",
+    "remaining_one": "{{count}} day left", "remaining_other": "{{count}} days left", "overdue_one": "{{count}} day ago", "overdue_other": "{{count}} days ago", "today": "Today"
+  },
+  "leave": {
+    "type": { "annual": "Annual", "sick": "Sick", "unpaid": "Unpaid", "compassionate": "Compassionate" },
+    "status": { "pending": "Waiting", "approved": "Approved", "rejected": "Rejected", "withdrawn": "Withdrawn" },
+    "search": "Search employee", "empty": "No leave requests match.", "none": "No leave requests yet.", "allTypes": "All types", "allStatuses": "All statuses", "new": "Record request", "request": "Request leave",
+    "requestTitle": "Request leave", "submit": "Send request", "sent": "Request sent. Somebody else has to approve it.", "hiddenType": "Not shown to you",
+    "approve": "Approve", "reject": "Reject", "withdraw": "Withdraw", "approveOf": "Approve leave of {{name}}", "rejectOf": "Reject leave of {{name}}", "withdrawOf": "Withdraw leave from {{from}}",
+    "approveTitle": "Approve this leave?", "approveText": "The days are taken from the balance and the employee is told.", "approved": "Leave approved.",
+    "rejectTitle": "Reject this request", "rejectText": "The employee sees the reason.", "rejected": "Request rejected.",
+    "withdrawTitle": "Withdraw this leave?", "withdrawText": "The days go back to the balance.", "withdrawn": "Leave withdrawn.",
+    "balances": "Balances for {{year}}", "allowance": "Allowed", "taken": "Taken", "pending": "Waiting", "remaining": "Left", "noLimit": "No limit",
+    "working_days": "working days", "calendar_days": "calendar days",
+    "unverified": "Sample figures. A UAE labour law specialist must confirm leave rules and entitlements. Public holidays are not taken into account.",
+    "requests": "Requests", "takes": "Days requested: {{days}}.", "after": "Left afterwards: {{days}}.", "counting": "The number of days appears once the dates are filled in.",
+    "reason": "Reason: {{reason}}", "decidedBy": "{{name}}, {{date}}", "noteHint": "Do not write medical details here."
+  },
+  "salary": {
+    "current": "Current salary", "none": "No salary is recorded.", "set": "Record a new salary", "save": "Save salary", "saved": "Salary saved.", "history": "History",
+    "basic": "Basic", "housing": "Housing", "transport": "Transport", "other": "Other allowance", "total": "Total a month", "from": "From", "fromHint": "The first day of a month whose payroll is still open.",
+    "note": "Salaries are visible only to HR and the partners. End-of-service benefits are not calculated: a specialist has to confirm the rules first."
+  },
+  "payroll": {
+    "status": { "draft": "Draft", "submitted": "Waiting for approval", "approved": "Approved", "paid": "Paid" },
+    "note": "Approval is always given by a second person, and an approved payroll is locked. Nothing is sent to a bank or to the wages protection system.",
+    "empty": "No payrolls yet.", "allStatuses": "All statuses", "new": "Prepare a month", "newText": "Everybody with a salary in that month is included with a full month's pay.", "create": "Prepare payroll", "created": "Payroll prepared.",
+    "title": "Payroll for {{month}}", "gross": "Salaries", "deductions": "Deductions", "net": "To pay", "employees": "Employees", "addition": "Addition", "additionNote": "What for",
+    "deduction": "Deduction", "deductionNote": "What for", "adjust": "Adjust pay of {{name}}", "adjustTitle": "Adjust pay", "adjustText": "For this month only.", "adjustSave": "Save adjustment", "adjusted": "Adjustment saved.",
+    "submit": "Send for approval", "submitTitle": "Send this payroll for approval?", "submitText": "The amounts are fixed until it is approved or returned.", "submitted": "Payroll sent for approval.",
+    "approve": "Approve", "approveTitle": "Approve this payroll?", "approveText": "It is locked for good, the cost goes into the books and employees can see their payslips.", "approved": "Payroll approved.",
+    "return": "Return", "returnTitle": "Return for changes", "returnText": "The person who prepared it sees the reason.", "returned": "Payroll returned.", "returnedBy": "Returned by {{name}}",
+    "pay": "Record payment", "payTitle": "Record the payment", "payText": "For a payment you have already made outside this system. Nothing is sent to a bank.", "paid": "Payment recorded.",
+    "locked": "This payroll is approved and locked.", "fixed": "The amounts are fixed while the payroll waits for approval.", "lines": "Pay by employee", "history": "Steps",
+    "preparedBy": "Prepared by", "approvedBy": "Approved by", "submittedAt": "Sent for approval", "payslip": "Payslip", "payslipOf": "Payslip of {{name}}"
+  },
+  "payslip": {
+    "title": "Payslip", "month": "Month", "paidOn": "Paid on", "notPaid": "Not paid yet", "employee": "Employee", "number": "Employee number", "joined": "First day",
+    "earning": "Item", "amount": "Amount (AED)", "gross": "Total salary", "deduction": "Deduction", "addition": "Addition", "net": "To pay",
+    "note": "Prepared in this system for the employee. It is not proof of a bank transfer."
+  },
+  "me": {
+    "title": "My leave and payslips", "description": "Only you, HR and those who approve can see this.", "notRegistered": "HR has not made an employee record for your account yet.",
+    "payslips": "Payslips", "noPayslips": "Payslips appear here once a payroll is approved.", "openPayslip": "Payslip for {{month}}", "paid": "Paid on {{date}}", "notPaid": "Approved, not paid yet"
+  }
+}

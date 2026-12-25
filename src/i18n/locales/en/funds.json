@@ -1,0 +1,112 @@
+{
+  "title": "Client funds",
+  "description": "Money the firm holds on behalf of its clients.",
+  "notice": "This money belongs to the clients. It is not income of the firm, it carries no VAT, and it is not part of revenue. Money of one client can never be used for another.",
+  "tabs": { "label": "Client funds sections", "balances": "Balances", "movements": "Movements", "approvals": "Approvals" },
+  "summary": {
+    "label": "Client funds summary",
+    "total": "Held for clients",
+    "clients_one": "for {{count}} client",
+    "clients_other": "for {{count}} clients",
+    "pending": "Waiting for approval",
+    "pendingCount_one": "{{count}} movement",
+    "pendingCount_other": "{{count}} movements"
+  },
+  "fields": {
+    "client": "Client",
+    "matter": "Matter",
+    "balance": "Balance",
+    "pendingOut": "Waiting to go out",
+    "available": "Available",
+    "type": "Type",
+    "amount": "Amount",
+    "date": "Date",
+    "reason": "Reason",
+    "reference": "Reference",
+    "invoice": "Invoice",
+    "status": "Status",
+    "number": "Number",
+    "after": "Balance after",
+    "requestedBy": "Requested by",
+    "approvedBy": "Approved by"
+  },
+  "type": { "deposit": "Deposit", "disbursement": "Disbursement", "refund": "Refund", "transfer": "Transfer to invoice", "reversal": "Reversal" },
+  "typeHint": {
+    "deposit": "Money received from the client. Posted at once.",
+    "disbursement": "Paid to somebody else for the client.",
+    "refund": "Paid back to the client.",
+    "transfer": "Pays an issued invoice of the same matter."
+  },
+  "status": { "pending": "Waiting for approval", "posted": "Posted", "rejected": "Rejected" },
+  "list": {
+    "searchClients": "Search by client",
+    "search": "Search by client, number or reference",
+    "allTypes": "All types",
+    "allStatuses": "All statuses",
+    "empty": "No movements here.",
+    "noBalances": "No money is held for clients.",
+    "matters": "By matter"
+  },
+  "movement": {
+    "new": "New movement",
+    "review": "Review",
+    "invoiceHint": "The number of an issued invoice of this matter.",
+    "availableNow": "Available on this matter: {{amount}}",
+    "invoiceBalance": "{{number}}, balance {{amount}}",
+    "confirmTitle": "Send this movement?",
+    "confirmDeposit": "The deposit is posted at once and cannot be edited.",
+    "confirmOut": "It is posted after another authorised person approves it.",
+    "confirm": { "deposit": "Post deposit", "disbursement": "Send for approval", "refund": "Send for approval", "transfer": "Send for approval" },
+    "posted": "Deposit posted.",
+    "requested": "Sent for approval.",
+    "reversalOf": "Reverses {{number}}",
+    "reversedBy": "Reversed by {{number}}",
+    "rejectedFor": "Rejected: {{reason}}",
+    "hidden": "Confidential, not shown"
+  },
+  "approval": {
+    "description": "Outgoing money and reversals need a second person. Nobody approves their own request.",
+    "empty": "No movement is waiting for approval.",
+    "approve": "Approve",
+    "approveOf": "Approve {{number}}",
+    "approveTitle": "Approve this movement?",
+    "approveDescription": "It is posted at once and cannot be edited afterwards.",
+    "approved": "Movement approved and posted.",
+    "reject": "Reject",
+    "rejectOf": "Reject {{number}}",
+    "rejectTitle": "Reject this movement?",
+    "rejectDescription": "No money moves. The request stays in the ledger as rejected.",
+    "rejected": "Movement rejected."
+  },
+  "reverse": {
+    "action": "Reverse",
+    "of": "Reverse {{number}}",
+    "title": "Reverse {{number}}?",
+    "description": "{{client}}, {{amount}}. The original stays as it is. An opposite entry is added once another person approves it.",
+    "done": "Reversal sent for approval."
+  },
+  "ledger": {
+    "statement": "Statement",
+    "none": "No money has been held for this client."
+  },
+  "matterTab": { "title": "Money held for this matter", "none": "No money is held for this matter." },
+  "statement": {
+    "title": "Client Funds Statement",
+    "from": "From",
+    "to": "To",
+    "matter": "Matter",
+    "allMatters": "All matters",
+    "period": "Period",
+    "opening": "Opening balance",
+    "in": "Money in",
+    "out": "Money out",
+    "closing": "Closing balance",
+    "none": "No posted movements in this period.",
+    "prepared": "Prepared",
+    "note": "Money held on behalf of the client. It is not income of the firm and is outside VAT.",
+    "client": "Client",
+    "clientNumber": "Client number",
+    "all": "All matters of the client",
+    "options": "Statement options"
+  }
+}

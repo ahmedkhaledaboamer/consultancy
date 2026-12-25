@@ -1,0 +1,20 @@
+{
+  "title": "Client portal",
+  "welcome": "Welcome, {{name}}",
+  "nav": { "label": "Portal menu", "home": "Home", "matters": "Matters", "documents": "Documents", "invoices": "Invoices" },
+  "home": {
+    "summary": "At a glance", "openMatters": "Open matters", "outstanding": "To pay", "overdue": "Overdue invoices", "documents": "Shared documents", "held": "Held for you", "heldNote": "Money the firm keeps for you. It stays yours until it is used for your matters.",
+    "nextHearing": "Next hearing", "contact": "Contact the firm", "recentDocuments": "Latest documents", "recentInvoices": "Latest invoices", "all": "View all"
+  },
+  "matters": {
+    "title": "Your matters", "empty": "There are no matters to show.", "status": { "open": "Open", "on_hold": "On hold", "closed": "Closed" }, "consultant": "Your consultant", "opened": "Opened on", "type": "Type",
+    "hearings": "Coming hearings", "noHearings": "No hearing is scheduled.", "documents": "Shared documents", "invoices": "Invoices", "hearingNote": "Ask your consultant whether you need to attend."
+  },
+  "documents": { "title": "Shared documents", "description": "Documents the firm has shared with you.", "search": "Search by title", "empty": "No documents to show.", "shared": "Shared on {{date}}", "download": "Download {{title}}", "view": "View {{title}}", "wordHint": "Word files open after you download them." },
+  "invoices": {
+    "title": "Your invoices", "empty": "No invoices to show.", "allStatuses": "All invoices", "status": { "due": "To pay", "partially_paid": "Partly paid", "overdue": "Overdue", "paid": "Paid", "credited": "Credited" }, "filter": "Status",
+    "issued": "Issued on", "due": "Due on", "balance": "Left to pay", "matter": "Matter", "print": "Printable copy", "lines": "What it is for", "payments": "Payments received", "noPayments": "No payment has been received yet.",
+    "howToPay": "How to pay", "payNote": "Pay by transfer to the account below and give the invoice number. Payments cannot be made in this portal.", "bank": "Bank", "accountName": "Account name", "iban": "IBAN", "swift": "SWIFT / BIC",
+    "placeholder": "The bank details are stand-ins of the demo. Do not pay to this account."
+  }
+}

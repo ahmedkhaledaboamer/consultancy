@@ -1,0 +1,85 @@
+{
+  "title": "Accounting",
+  "description": "The firm's own books. Client money is kept apart and is never income.",
+  "tabs": { "label": "Accounting sections", "accounts": "Chart of accounts", "journal": "Journal", "expenses": "Office expenses", "reports": "Reports", "periods": "Closing months" },
+  "type": { "asset": "Assets", "liability": "Liabilities", "equity": "Equity", "revenue": "Revenue", "expense": "Expenses" },
+  "source": {
+    "manual": "Manual entry", "invoice": "Invoice", "payment": "Client payment", "credit_note": "Credit note", "client_expense": "Expense for a client",
+    "office_expense": "Office expense", "client_funds": "Client funds", "advocate_payment": "Advocate payment", "payroll": "Payroll"
+  },
+  "status": { "draft": "Draft", "posted": "Posted", "reversed": "Reversed" },
+  "fields": {
+    "account": "Account", "code": "Number", "nameEn": "Name in English", "nameAr": "Name in Arabic", "heading": "Under", "balance": "Balance today", "date": "Date",
+    "description": "Description", "reference": "Reference", "source": "Made from", "status": "Status", "total": "Total", "debit": "Debit", "credit": "Credit",
+    "note": "Note", "from": "From", "to": "To", "opening": "Opening balance", "closing": "Closing balance", "runningBalance": "Balance", "number": "Entry",
+    "createdBy": "Written by", "postedBy": "Posted by", "type": "Type"
+  },
+  "accounts": {
+    "search": "Search name or number", "allTypes": "All types", "new": "New account", "newUnder": "Add an account below", "edit": "Edit account", "saved": "Account saved.",
+    "save": "Save account", "group": "This is a heading", "groupHint": "A heading collects other accounts and cannot be posted to.",
+    "codeHint": "Four digits, starting with the same digit as the heading.", "parentFixed": "An account stays under its heading.",
+    "deactivate": "Deactivate", "activate": "Activate", "remove": "Delete", "inactive": "Inactive", "clientMoney": "Client money", "automatic": "Automatic only",
+    "actionsOf": "Actions for {{name}}",
+    "deactivateTitle": "Deactivate this account?", "deactivateText": "No new entries can use it. Its history stays in every report, and it can be activated again.",
+    "activateTitle": "Activate this account?", "activateText": "New entries can use it again.",
+    "removeTitle": "Delete this account?", "removeText": "Only an account that was never used can be deleted.",
+    "deactivated": "Account deactivated.", "activated": "Account activated.", "removed": "Account deleted.",
+    "none": "No account matches.", "clientNote": "Accounts marked “Client money” hold money that belongs to clients. They change only through the client funds module.",
+    "automaticNote": "This account changes only through its own module, so manual entries cannot use it."
+  },
+  "ledger": { "title": "Account movements", "empty": "Nothing was posted to this account in this period." },
+  "range": {
+    "label": "Period", "preset": "Quick choice", "custom": "Own dates", "month": "This month", "lastMonth": "Last month", "quarter": "This quarter", "year": "This year", "lastYear": "Last year"
+  },
+  "journal": {
+    "search": "Search number, reference or text", "allSources": "All sources", "allStatuses": "All statuses", "allAccounts": "All accounts", "empty": "No entries match.",
+    "new": "New entry", "edit": "Edit draft entry", "save": "Save draft", "saved": "Draft saved. It counts once it is posted.", "linesTitle": "Lines", "addLine": "Add line",
+    "line": "Line {{number}}", "removeLine": "Remove line {{number}}", "details": "Entry",
+    "totalDebit": "Total debit", "totalCredit": "Total credit", "difference": "Difference", "balanced": "The entry balances.",
+    "unbalanced": "Debits and credits differ. It can be saved as a draft but not posted.", "pendingTotals": "The totals appear once the lines have amounts.",
+    "post": "Post", "postTitle": "Post this entry?", "postText": "A posted entry is locked. It can only be corrected with a reversing entry.", "posted": "Entry posted.",
+    "removeDraft": "Delete draft", "removeTitle": "Delete this draft?", "removeText": "The draft is removed for good. Posted entries are never deleted.", "removed": "Draft deleted.",
+    "reverse": "Reverse", "reverseTitle": "Reverse this entry", "reverseText": "A new entry with the sides swapped is posted and linked to this one. The original stays.",
+    "reverseDate": "Date of the reversal", "reversed": "Reversing entry posted.",
+    "locked": "This entry is posted and locked. Correct it with a reversing entry.",
+    "automaticNote": "This entry follows its document and changes with it. Correct the document, not the entry.",
+    "openSource": "Open the document", "reversesEntry": "Reverses {{id}}", "reversedBy": "Reversed by {{id}}"
+  },
+  "expenses": {
+    "note": "Costs of running the office. Costs paid for a client and charged on are recorded under Billing, so they are never counted twice.",
+    "clientExpenses": "Open client expenses", "search": "Search payee, reference or text", "empty": "No office expenses match.", "new": "New expense", "save": "Record expense",
+    "saved": "Expense recorded.", "payee": "Paid to", "kind": "Kind of expense", "allKinds": "All kinds", "paidFrom": "Paid from", "net": "Amount before VAT", "tax": "VAT category",
+    "vat": "VAT", "total": "Total", "receipt": "Receipt", "download": "Download the receipt of {{id}}", "noReceipt": "No receipt", "reverse": "Reverse {{id}}",
+    "reverseTitle": "Reverse this expense", "reverseText": "The expense stays in the list, marked as reversed, and a linked entry takes it out of the books today.",
+    "reverseAction": "Reverse expense", "reversedDone": "Expense reversed.", "recorded": "Recorded", "reversed": "Reversed", "entry": "Entry",
+    "pendingTotals": "VAT and total appear once the amount and category are filled in.",
+    "vatHint": "Whether VAT on a cost can be recovered must be confirmed by a tax adviser."
+  },
+  "periods": {
+    "note": "Nothing can be recorded in a closed month: no entry, payment, expense or fund movement. Months are closed in order.",
+    "closedThrough": "Closed up to {{month}}", "allOpen": "No month is closed yet.", "entries": "Entries", "drafts": "Drafts", "closed": "Closed", "open": "Open",
+    "close": "Close", "closeMonth": "Close {{month}}", "closeTitle": "Close {{month}}?", "closeText": "Nothing dated in this month can be added or changed afterwards.", "closeDone": "Month closed.",
+    "reopen": "Open again", "reopenMonth": "Open {{month}} again", "reopenTitle": "Open {{month}} again", "reopenText": "The reason is kept in the history below.", "reopenDone": "Month opened again.",
+    "history": "History", "noHistory": "No month has been closed yet.", "event": { "closed": "{{month}} was closed", "reopened": "{{month}} was opened again" }
+  },
+  "reports": {
+    "label": "Report", "print": "Print", "prepared": "Prepared", "period": "Period", "asOf": "As of", "total": "Total", "none": "Nothing in this period.",
+    "name": { "trial-balance": "Trial balance", "profit-loss": "Profit and loss", "balance-sheet": "Balance sheet", "vat": "VAT summary", "reconciliation": "Reconciliation" },
+    "balanced": "Debits and credits are equal.", "unbalanced": "Debits and credits are not equal.",
+    "revenue": "Revenue", "totalRevenue": "Total revenue", "expenses": "Expenses", "totalExpenses": "Total expenses", "profit": "Profit for the period", "loss": "Loss for the period",
+    "noClientMoney": "Money held for clients is not income and is not in this report.",
+    "assets": "Assets", "totalAssets": "Total assets", "liabilities": "Liabilities", "totalLiabilities": "Total liabilities", "equity": "Equity",
+    "earlierProfit": "Profit of earlier years", "yearProfit": "Profit of this year so far", "totalEquity": "Total equity", "totalBoth": "Total liabilities and equity",
+    "clientMoney": "Money held for clients", "clientMoneyNote": "This money belongs to clients. It is shown apart and is in none of the totals above.",
+    "clientBank": "In the client bank account", "clientOwed": "Owed to clients", "clientMatches": "The client bank account matches what is owed to clients.",
+    "clientDiffers": "The client bank account does not match what is owed to clients.",
+    "output": "VAT charged on invoices", "input": "VAT paid on costs", "category": "Category", "rate": "Rate", "net": "Net", "vat": "VAT", "netVat": "Charged less paid",
+    "vatNote": "A working summary, not a tax return. Nothing is sent to the tax authority. A tax adviser must check it before filing.",
+    "check": "What is compared", "ledger": "In the books", "module": "In the module", "difference": "Difference", "result": "Result", "matches": "Matches", "differs": "Differs",
+    "checksNote": "The books are compared with the records they come from, up to the end date.",
+    "checks": {
+      "receivable": "Unpaid invoices", "client_owed": "Client balances against what the books owe clients", "client_bank": "Client balances against the client bank account",
+      "revenue": "Fees and recharged costs, less credit notes", "output_vat": "VAT on invoices, less credit notes", "input_vat": "VAT on office expenses", "balanced": "Total debits and credits"
+    }
+  }
+}

@@ -1,0 +1,226 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: var(--app-font);
+    --color-brand: var(--brand);
+    --color-brand-soft: var(--brand-soft);
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+    --color-danger-soft: var(--danger-soft);
+    --color-sidebar-muted: var(--sidebar-muted);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --app-font: 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+    color-scheme: light;
+    --background: #f5f7fa;
+    --foreground: #16202f;
+    --card: #ffffff;
+    --card-foreground: #16202f;
+    --popover: #ffffff;
+    --popover-foreground: #16202f;
+    --primary: #1b3356;
+    --primary-foreground: #ffffff;
+    --secondary: #e9edf3;
+    --secondary-foreground: #1b3356;
+    --muted: #eef1f5;
+    --muted-foreground: #546178;
+    --accent: #e9edf3;
+    --accent-foreground: #16202f;
+    --destructive: #b3261e;
+    --border: #dde3eb;
+    --input: #8490a3;
+    --ring: #2f5d9b;
+    --brand: #8a5d14;
+    --brand-soft: #f6eedf;
+    --success: #1c6844;
+    --success-soft: #e3f2ea;
+    --warning: #875000;
+    --warning-soft: #fcf0d9;
+    --danger-soft: #fbe9e7;
+    --chart-1: #2f5d9b;
+    --chart-2: #b07a1e;
+    --chart-3: #546178;
+    --chart-4: #1c6844;
+    --chart-5: #8490a3;
+    --radius: 0.5rem;
+    --sidebar: #12233d;
+    --sidebar-foreground: #dbe3ee;
+    --sidebar-muted: #9fb0c7;
+    --sidebar-primary: #d3a457;
+    --sidebar-primary-foreground: #12233d;
+    --sidebar-accent: #20375a;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #25395a;
+    --sidebar-ring: #d3a457;
+}
+
+:root:lang(ar) {
+    --app-font: 'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+.dark {
+    color-scheme: dark;
+    --background: #0d1420;
+    --foreground: #e6ebf2;
+    --card: #131c2b;
+    --card-foreground: #e6ebf2;
+    --popover: #182335;
+    --popover-foreground: #e6ebf2;
+    --primary: #9dbbe4;
+    --primary-foreground: #0d1420;
+    --secondary: #1f2b3f;
+    --secondary-foreground: #e6ebf2;
+    --muted: #1a2538;
+    --muted-foreground: #9fadc1;
+    --accent: #223049;
+    --accent-foreground: #ffffff;
+    --destructive: #f2938a;
+    --border: #263349;
+    --input: #64748d;
+    --ring: #7ba4dc;
+    --brand: #d9ae66;
+    --brand-soft: #322817;
+    --success: #7fd0a6;
+    --success-soft: #14302a;
+    --warning: #e8b765;
+    --warning-soft: #35290f;
+    --danger-soft: #3a1d1f;
+    --chart-1: #5b8bd0;
+    --chart-2: #b5832a;
+    --chart-3: #9fadc1;
+    --chart-4: #7fd0a6;
+    --chart-5: #64748d;
+    --sidebar: #0a111c;
+    --sidebar-foreground: #dbe3ee;
+    --sidebar-muted: #94a4ba;
+    --sidebar-primary: #d3a457;
+    --sidebar-primary-foreground: #0a111c;
+    --sidebar-accent: #1b2940;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #1e2a3e;
+    --sidebar-ring: #d3a457;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+}
+
+/* Below 48rem a table with this class turns every row into a card. Each cell names itself with
+   data-label. Outside any layer, so it wins over the utility classes on the cells. */
+@media (width < 48rem) {
+  .cards-on-mobile,
+  .cards-on-mobile > tbody,
+  .cards-on-mobile > tbody > tr,
+  .cards-on-mobile > tbody > tr > td {
+    display: block;
+  }
+  .cards-on-mobile > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    visibility: hidden;
+  }
+  .cards-on-mobile > tbody > tr {
+    padding-block: 0.75rem;
+  }
+  .cards-on-mobile > tbody > tr > td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.1875rem 1rem;
+    text-align: end;
+    min-width: 0;
+    white-space: normal;
+  }
+  .cards-on-mobile > tbody > tr > td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    text-align: start;
+  }
+  .cards-on-mobile > tbody > tr > td:first-child {
+    display: block;
+    padding-bottom: 0.375rem;
+    text-align: start;
+  }
+  .cards-on-mobile > tbody > tr > td:first-child::before {
+    content: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

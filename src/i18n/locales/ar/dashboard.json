@@ -1,0 +1,83 @@
+{
+  "title": "لوحة المعلومات",
+  "greeting": "مرحبًا، {{name}}",
+  "scope": { "firm": "المكتب بالكامل", "own": "ملفاتك فقط" },
+  "noWidgets": {
+    "title": "لا توجد لوحة معلومات لدورك بعد",
+    "description": "افتح قسمًا من القائمة للبدء."
+  },
+  "kpi": {
+    "activeMatters": "الملفات النشطة",
+    "activeMattersNote_zero": "لم يُفتح أي ملف خلال آخر 30 يومًا",
+    "activeMattersNote_one": "فُتح ملف واحد خلال آخر 30 يومًا",
+    "activeMattersNote_two": "فُتح ملفان خلال آخر 30 يومًا",
+    "activeMattersNote_few": "فُتحت {{count}} ملفات خلال آخر 30 يومًا",
+    "activeMattersNote_many": "فُتح {{count}} ملفًا خلال آخر 30 يومًا",
+    "activeMattersNote_other": "فُتح {{count}} ملف خلال آخر 30 يومًا",
+    "hearings": "الجلسات القادمة",
+    "hearingsNote": "خلال الثلاثين يومًا القادمة",
+    "deadlines": "المواعيد المفتوحة",
+    "deadlinesNote_zero": "لا توجد مواعيد حرجة",
+    "deadlinesNote_one": "موعد حرج واحد",
+    "deadlinesNote_two": "موعدان حرجان",
+    "deadlinesNote_few": "{{count}} مواعيد حرجة",
+    "deadlinesNote_many": "{{count}} موعدًا حرجًا",
+    "deadlinesNote_other": "{{count}} موعد حرج",
+    "revenue": "الإيرادات، آخر 30 يومًا",
+    "revenueNote": "المفوتر دون ضريبة القيمة المضافة",
+    "revenueDelta": "{{percent}} مقارنة بالثلاثين يومًا السابقة",
+    "unbilled": "الوقت غير المفوتر",
+    "unbilledNote": "عدد الساعات غير المفوترة: {{hours}}",
+    "overdue": "الفواتير المتأخرة",
+    "overdueNote_zero": "لا توجد فواتير متأخرة",
+    "overdueNote_one": "فاتورة واحدة، شاملة الضريبة",
+    "overdueNote_two": "فاتورتان، شاملة الضريبة",
+    "overdueNote_few": "{{count}} فواتير، شاملة الضريبة",
+    "overdueNote_many": "{{count}} فاتورة، شاملة الضريبة",
+    "overdueNote_other": "{{count}} فاتورة، شاملة الضريبة"
+  },
+  "revenue": {
+    "title": "المفوتر والمحصّل",
+    "description": "آخر 12 شهرًا بالدرهم الإماراتي، دون ضريبة القيمة المضافة",
+    "billed": "المفوتر",
+    "collected": "المحصّل",
+    "month": "الشهر",
+    "showTable": "عرض كجدول",
+    "showChart": "عرض كرسم بياني",
+    "chartLabel": "رسم بياني بالأعمدة للمبالغ المفوترة والمحصّلة في كل شهر من آخر 12 شهرًا",
+    "empty": "لا توجد فواتير خلال آخر 12 شهرًا."
+  },
+  "hearings": {
+    "title": "الجلسات القادمة",
+    "description": "بتوقيت دبي",
+    "empty": "لا توجد جلسات مجدولة."
+  },
+  "deadlines": {
+    "title": "المواعيد القانونية",
+    "description": "راجع المواعيد غير المتحقق منها مع المحامي المسؤول",
+    "empty": "لا توجد مواعيد مفتوحة."
+  },
+  "overdue": {
+    "title": "الفواتير المتأخرة",
+    "description": "الأكثر تأخرًا أولًا، والرصيد شامل الضريبة",
+    "client": "العميل",
+    "due": "تاريخ الاستحقاق",
+    "late": "مدة التأخير",
+    "balance": "الرصيد",
+    "empty": "لا توجد فواتير متأخرة."
+  },
+  "unbilled": {
+    "title": "الوقت غير المفوتر حسب الملف",
+    "description": "المبالغ الأكبر أولًا، دون ضريبة القيمة المضافة",
+    "matter": "الملف",
+    "hours": "الساعات",
+    "amount": "المبلغ",
+    "empty": "تمت فوترة كل الوقت المسجل."
+  },
+  "days_zero": "أقل من يوم",
+  "days_one": "يوم واحد",
+  "days_two": "يومان",
+  "days_few": "{{count}} أيام",
+  "days_many": "{{count}} يومًا",
+  "days_other": "{{count}} يوم"
+}

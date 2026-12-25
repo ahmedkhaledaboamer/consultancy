@@ -1,0 +1,196 @@
+{
+  "title": "Cases",
+  "description": "Court cases of the firm's matters, entered by hand. There is no link to any court system.",
+  "new": "New case",
+  "noNumber": "No number yet",
+  "status": {
+    "preparing": "Preparing",
+    "filed": "Filed",
+    "ongoing": "Ongoing",
+    "reserved": "Reserved for judgment",
+    "judged": "Judged",
+    "closed": "Closed"
+  },
+  "level": {
+    "first_instance": "First Instance",
+    "appeal": "Appeal",
+    "cassation": "Cassation",
+    "execution": "Execution",
+    "arbitration": "Arbitral tribunal"
+  },
+  "role": {
+    "claimant": "Claimant",
+    "defendant": "Defendant"
+  },
+  "outcome": {
+    "won": "Won",
+    "lost": "Lost",
+    "partial": "Partly won",
+    "settled": "Settled"
+  },
+  "list": {
+    "search": "Search by case number, matter, client or opponent",
+    "case": "Case",
+    "client": "Client",
+    "court": "Court",
+    "level": "Level",
+    "status": "Status",
+    "advocate": "Advocate",
+    "consultant": "Consultant",
+    "nextHearing": "Next hearing",
+    "allCourts": "All courts",
+    "allLevels": "All levels",
+    "allStatuses": "All statuses",
+    "allAdvocates": "All advocates",
+    "allConsultants": "All consultants",
+    "empty": "No cases to show.",
+    "noAdvocate": "Not assigned",
+    "noHearing": "None scheduled"
+  },
+  "tabs": {
+    "label": "Sections of the case",
+    "overview": "Overview",
+    "hearings": "Hearings",
+    "judgments": "Judgments",
+    "deadlines": "Deadlines",
+    "documents": "Documents",
+    "advocate": "Advocate and fees",
+    "activity": "Activity"
+  },
+  "overview": {
+    "timeline": "Court levels",
+    "timelineHint": "One dispute, oldest level first. Every level has its own number.",
+    "current": "Current level",
+    "details": "Case details",
+    "parties": "Parties",
+    "number": "Case number",
+    "circuit": "Circuit",
+    "type": "Case type",
+    "claim": "Claim amount",
+    "clientRole": "Client's role",
+    "opponents": "Opponents",
+    "counsel": "Opposing counsel",
+    "filedOn": "Filed on",
+    "judgedOn": "Judgment of {{date}}"
+  },
+  "edit": "Edit case",
+  "actions": {
+    "status": "Change status",
+    "moveTo": "Move to",
+    "file": "File the case",
+    "judgment": "Record judgment",
+    "nextLevel": "Add next level",
+    "assign": "Assign advocate",
+    "replace": "Replace advocate",
+    "changed": "Case status changed to {{status}}"
+  },
+  "licence": {
+    "expiredTitle": "The advocate's licence has expired",
+    "expired": "The licence of {{name}} ended on {{date}}. The case cannot be filed at a new level with this advocate. Renew the licence or assign someone else.",
+    "expiringTitle": "The advocate's licence ends soon",
+    "expiring": "The licence of {{name}} ends on {{date}}.",
+    "missingTitle": "No advocate is assigned",
+    "missing": "Legal consultants cannot plead before the courts. The case cannot be filed until a licensed advocate is assigned."
+  },
+  "form": {
+    "newDescription": "Enter the case as it appears on the court papers. It starts as Preparing.",
+    "matterSection": "Matter and parties",
+    "courtSection": "Court",
+    "peopleSection": "People",
+    "matter": "Matter",
+    "matterHint": "Active matters that you work on",
+    "opponents": "Opponents in this case",
+    "chooseMatter": "Choose the matter to see its opponents.",
+    "noOpponents": "This matter has no opponent yet.",
+    "addOpponent": "Add one on the matter",
+    "level": "Court level",
+    "number": "Case number",
+    "year": "Year",
+    "numberHint": "Leave it empty until the court gives a number.",
+    "expiredOption": "{{name}} (licence expired)",
+    "reassignHint": "Only a partner can change this.",
+    "create": "Add case",
+    "save": "Save changes",
+    "created": "Case added",
+    "updated": "Case updated"
+  },
+  "filing": {
+    "title": "File the case",
+    "description": "Enter what the court registry gave you. Nothing is sent to the court from here.",
+    "filedOn": "Filing date",
+    "submit": "Mark as filed",
+    "blocked": "The case cannot be filed yet"
+  },
+  "closing": {
+    "title": "Close this case?",
+    "description": "A closed case becomes read-only.",
+    "submit": "Close case"
+  },
+  "assign": {
+    "title": "Assign an advocate",
+    "description": "Hearings still to come move to the new advocate.",
+    "submit": "Assign",
+    "done": "Advocate assigned"
+  },
+  "nextLevel": {
+    "title": "Add the next court level",
+    "description": "It starts as Preparing, with its own number once filed. The earlier level stays in the timeline.",
+    "submit": "Add level",
+    "done": "Court level added"
+  },
+  "judgment": {
+    "title": "Judgments",
+    "empty": "No judgment has been recorded.",
+    "record": "Record judgment",
+    "description": "After saving, you review the deadlines the system suggests.",
+    "date": "Judgment date",
+    "summary": "Summary",
+    "outcome": "Outcome for the client",
+    "amount": "Amount awarded",
+    "document": "Judgment document",
+    "save": "Save judgment",
+    "saved": "Judgment saved",
+    "recordedBy": "Recorded by {{name}}"
+  },
+  "suggestions": {
+    "title": "Review the suggested deadlines",
+    "description": "These dates come from sample rules. Choose the ones that apply. Each is added as Unverified, and a lawyer must check it.",
+    "pending_one": "{{count}} suggested deadline has not been reviewed",
+    "pending_other": "{{count}} suggested deadlines have not been reviewed",
+    "review": "Review",
+    "period_one": "{{count}} day from {{start}}",
+    "period_other": "{{count}} days from {{start}}",
+    "due": "Due {{date}}",
+    "add_zero": "None of these applies",
+    "add_one": "Add {{count}} deadline",
+    "add_other": "Add {{count}} deadlines",
+    "later": "Decide later",
+    "added_zero": "Marked as reviewed. No deadline was added.",
+    "added_one": "{{count}} unverified deadline added",
+    "added_other": "{{count}} unverified deadlines added"
+  },
+  "documents": {
+    "title": "Documents",
+    "description": "Files of this case. They are kept in Documents, under the matter.",
+    "add": "Add document",
+    "file": "File",
+    "download": "Download {{name}}",
+    "empty": "No documents yet.",
+    "added": "Document added",
+    "by": "Added by {{name}}",
+    "kind": {
+      "case": "Case document",
+      "judgment": "Judgment",
+      "proof": "Proof of completion",
+      "agreement": "Fee agreement",
+      "advocate": "Advocate document"
+    }
+  },
+  "matter": {
+    "cases": "Cases of this matter",
+    "hearings": "Hearings",
+    "deadlines": "Legal deadlines",
+    "noCases": "This matter has no case yet.",
+    "noCasesAssigned": "No case of this matter is assigned to you."
+  }
+}

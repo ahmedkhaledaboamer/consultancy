@@ -1,0 +1,167 @@
+{
+  "title": "Hearings",
+  "description": "All times are Dubai time.",
+  "new": "New hearing",
+  "state": {
+    "scheduled": "Scheduled",
+    "needs_update": "Needs update",
+    "held": "Held",
+    "adjourned": "Adjourned"
+  },
+  "result": {
+    "heard": "Heard",
+    "adjourned": "Adjourned",
+    "reserved": "Reserved for judgment",
+    "judgment": "Judgment given"
+  },
+  "resultHint": {
+    "heard": "The next date is optional",
+    "adjourned": "Needs the next date",
+    "reserved": "The date of the judgment is optional",
+    "judgment": "Then record the judgment on the case"
+  },
+  "tabs": {
+    "label": "Hearing views",
+    "calendar": "Calendar",
+    "needsUpdate": "Needs update ({{count}})"
+  },
+  "view": {
+    "label": "Calendar view",
+    "month": "Month",
+    "week": "Week",
+    "day": "Day",
+    "agenda": "Agenda"
+  },
+  "nav": {
+    "previous": "Previous",
+    "next": "Next",
+    "today": "Today",
+    "date": "Go to date"
+  },
+  "filter": {
+    "consultant": "Consultant",
+    "advocate": "Advocate",
+    "court": "Court"
+  },
+  "legend": "Colours and icons",
+  "printDay": "Print this day",
+  "printWeek": "Print this week",
+  "agenda": {
+    "empty": "No hearings in these dates.",
+    "label": "Hearings by day"
+  },
+  "needs": {
+    "title": "Past hearings without an outcome",
+    "description": "Record what happened, so the case and its deadlines stay right.",
+    "empty": "Every past hearing has an outcome."
+  },
+  "loadingCalendar": "Loading the calendar…",
+  "more_one": "{{count}} more",
+  "more_other": "{{count}} more",
+  "fields": {
+    "case": "Case",
+    "date": "Date",
+    "time": "Time (Dubai)",
+    "duration": "Expected duration",
+    "type": "Hearing type",
+    "court": "Court",
+    "room": "Room",
+    "video": "Video link",
+    "joinVideo": "Join by video",
+    "advocate": "Advocate",
+    "consultant": "Responsible consultant",
+    "attendees": "Attendees from the firm",
+    "notes": "Preparation notes",
+    "documents": "Required documents",
+    "document": "Document {{number}}",
+    "ready": "Ready",
+    "notReady": "Not ready",
+    "addDocument": "Add document",
+    "removeDocument": "Remove document {{number}}",
+    "client": "Client",
+    "matter": "Matter",
+    "level": "Level"
+  },
+  "minutes_one": "{{count}} minute",
+  "minutes_other": "{{count}} minutes",
+  "form": {
+    "newTitle": "New hearing",
+    "editTitle": "Edit hearing",
+    "when": "When and where",
+    "who": "Who attends",
+    "prepare": "Preparation",
+    "placeHint": "Enter a room, a video link or both.",
+    "create": "Add hearing",
+    "save": "Save changes",
+    "created": "Hearing added",
+    "updated": "Hearing updated",
+    "noCases": "Only filed or ongoing cases can have hearings."
+  },
+  "clash": {
+    "title": "Someone is already busy then",
+    "description": "Save the hearing anyway?",
+    "busy": "{{name}} is busy at this time.",
+    "withCase": "{{name}} has a hearing at {{time}} in case {{number}}.",
+    "confirm": "Save anyway",
+    "back": "Change the time"
+  },
+  "outcome": {
+    "title": "Outcome",
+    "record": "Record outcome",
+    "result": "What happened",
+    "decision": "Court decision",
+    "actions": "Required actions",
+    "actionsHint": "Each action can become a task after saving.",
+    "addAction": "Add action",
+    "removeAction": "Remove action {{number}}",
+    "actionTitle": "Action {{number}}",
+    "assignee": "Assigned to",
+    "dueOn": "Due date",
+    "next": "Next hearing",
+    "nextHint": "Saving creates a new hearing linked to this one. This one stays in the records.",
+    "nextDate": "Next hearing date",
+    "nextTime": "Next hearing time (Dubai)",
+    "nextType": "Next hearing type",
+    "save": "Save outcome",
+    "saved": "Outcome recorded",
+    "recordedBy": "Recorded by {{name}}",
+    "pending": "The outcome can be recorded once the hearing has started.",
+    "judgmentNext": "The judgment itself is not recorded yet.",
+    "recordJudgment": "Record it on the case"
+  },
+  "task": {
+    "create": "Create task",
+    "created": "Task created",
+    "open": "Open task",
+    "openLabel": "Open the task: {{title}}",
+    "noActions": "No actions were recorded.",
+    "label": "Create a task: {{title}}"
+  },
+  "chain": {
+    "title": "Linked hearings",
+    "previous": "Continues the hearing of",
+    "next": "Continued on"
+  },
+  "page": {
+    "details": "Hearing details",
+    "preparation": "Preparation",
+    "noNotes": "No notes yet."
+  },
+  "list": {
+    "empty": "No hearings yet."
+  },
+  "printing": {
+    "dayTitle": "Hearings of the day",
+    "weekTitle": "Hearings of the week",
+    "range": "{{from}} to {{to}}",
+    "day": "Day",
+    "week": "Week",
+    "print": "Print",
+    "back": "Back to the calendar",
+    "none": "No hearings",
+    "notes": "Notes",
+    "printed": "Printed {{date}}. Dubai time.",
+    "period": "Period",
+    "confidential": "For the firm's use only. This list may name confidential matters."
+  }
+}

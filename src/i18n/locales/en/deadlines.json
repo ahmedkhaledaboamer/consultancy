@@ -1,0 +1,154 @@
+{
+  "title": "Legal deadlines",
+  "description": "Dates come from the rule table or from the court. A lawyer must verify each one.",
+  "new": "New deadline",
+  "rulesLink": "Deadline rules",
+  "urgency": {
+    "overdue": "Overdue",
+    "day_1": "1 day",
+    "day_3": "3 days",
+    "day_7": "7 days",
+    "day_14": "14 days",
+    "later": "Later"
+  },
+  "verification": {
+    "unverified": "Unverified",
+    "verified": "Verified"
+  },
+  "status": {
+    "open": "Open",
+    "completed": "Completed"
+  },
+  "remaining_zero": "Today",
+  "remaining_one": "Tomorrow",
+  "remaining_other": "In {{count}} days",
+  "overdueBy_one": "{{count}} day overdue",
+  "overdueBy_other": "{{count}} days overdue",
+  "list": {
+    "search": "Search by title, case or matter",
+    "deadline": "Deadline",
+    "case": "Case",
+    "matter": "Matter",
+    "due": "Due date",
+    "start": "Start date",
+    "trigger": "Triggering event",
+    "rule": "Rule applied",
+    "responsible": "Responsible person",
+    "urgency": "Urgency",
+    "verification": "Verification",
+    "status": "Status",
+    "allUrgencies": "Any urgency",
+    "allVerifications": "Verified or not",
+    "allStatuses": "Open and completed",
+    "allResponsible": "Everyone",
+    "empty": "No deadlines to show."
+  },
+  "demo": "Demo data - must be verified by a qualified lawyer",
+  "warning": {
+    "title": "Unverified deadline",
+    "text": "Do not rely on this date. A partner or a legal consultant must check it against the law and the case file.",
+    "verify": "Verify deadline"
+  },
+  "verify": {
+    "title": "Verify this deadline?",
+    "description": "You confirm that you checked the start date, the rule and the due date of {{date}}. Your name and the time are recorded.",
+    "confirm": "I have checked it",
+    "done": "Deadline verified",
+    "by": "Verified by {{name}} on {{date}}"
+  },
+  "page": {
+    "details": "Deadline details",
+    "history": "History",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "courtType": "Court type",
+    "reference": "Legal reference",
+    "handEntered": "Entered by hand. No rule was applied.",
+    "completion": "Completion",
+    "note": "Note",
+    "proof": "Proof",
+    "completedBy": "Completed by",
+    "completedOn": "Completed on"
+  },
+  "event": {
+    "created": "Deadline added",
+    "verified": "Verified",
+    "dates_changed": "Dates changed, back to Unverified",
+    "reassigned": "Reassigned to",
+    "completed": "Completed"
+  },
+  "change": {
+    "action": "Change dates",
+    "title": "Change the dates",
+    "description": "The deadline goes back to Unverified, and the change is kept in its history.",
+    "recalculate": "Work out the due date from the rule",
+    "from": "Start {{date}}",
+    "dueOn": "Due {{date}}",
+    "before": "Before",
+    "after": "After",
+    "done": "Dates changed. The deadline is Unverified again."
+  },
+  "reassign": {
+    "action": "Reassign",
+    "title": "Reassign the deadline",
+    "done": "Deadline reassigned"
+  },
+  "complete": {
+    "action": "Complete",
+    "title": "Complete the deadline",
+    "description": "Write a note, attach proof, or both. A completed deadline cannot be changed.",
+    "note": "Note",
+    "proof": "Proof",
+    "submit": "Complete deadline",
+    "done": "Deadline completed",
+    "unverified": "This deadline was never verified."
+  },
+  "form": {
+    "title": "New deadline",
+    "description": "It starts as Unverified.",
+    "case": "Case",
+    "method": "How the date is set",
+    "byRule": "From a rule",
+    "byRuleHint": "The system works out the dates",
+    "byHand": "By hand",
+    "byHandHint": "The court set the date",
+    "eventDate": "Date of the event",
+    "rule": "Rule",
+    "ruleOption": "{{title}}, {{event}} (due {{date}})",
+    "noRules": "No rule applies to this court on that date.",
+    "chooseFirst": "Choose the case and the date first.",
+    "name": "Title",
+    "trigger": "What started the period",
+    "create": "Add deadline",
+    "created": "Deadline added as Unverified"
+  },
+  "rules": {
+    "title": "Deadline rules",
+    "description": "The table the system uses to suggest dates. A change affects new deadlines only.",
+    "new": "New rule",
+    "editTitle": "Edit rule",
+    "edit": "Edit the rule {{title}}",
+    "rule": "Rule",
+    "event": "Event",
+    "days": "Days",
+    "courtType": "Court type",
+    "reference": "Legal reference",
+    "effective": "Effective dates",
+    "state": "Status",
+    "from": "Effective from",
+    "to": "Effective until",
+    "titleEn": "Title in English",
+    "titleAr": "Title in Arabic",
+    "openEnded": "From {{from}}",
+    "range": "{{from}} to {{to}}",
+    "states": {
+      "current": "In force",
+      "future": "Not started",
+      "ended": "Ended"
+    },
+    "empty": "No rules yet.",
+    "save": "Save rule",
+    "saved": "Rule saved",
+    "actions": "Actions"
+  }
+}

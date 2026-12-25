@@ -1,0 +1,105 @@
+/* Paper documents: invoices, credit notes, receipts and client funds statements. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+.print-sheet {
+  /* Paper is white in the dark theme too. */
+  color-scheme: light;
+  --card: #ffffff;
+  --foreground: #16202f;
+  --primary: #1b3356;
+  --muted-foreground: #546178;
+  --border: #c8d0db;
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
+  min-height: 297mm;
+  margin-inline: auto;
+  padding: 14mm;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 9.5pt;
+  line-height: 1.45;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.15);
+}
+
+.print-muted,
+.print-second {
+  color: var(--muted-foreground);
+}
+
+.print-second {
+  font-size: 0.92em;
+  font-weight: 400;
+}
+
+.print-mark {
+  margin-bottom: 5mm;
+  border: 1.5px solid #b3261e;
+  padding: 2mm;
+  text-align: center;
+  font-size: 12pt;
+  font-weight: 600;
+  color: #b3261e;
+}
+
+.print-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.print-table th {
+  border-block: 1px solid var(--primary);
+  padding: 1.5mm;
+  font-size: 0.88em;
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.print-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 1.8mm 1.5mm;
+  vertical-align: top;
+}
+
+/* The line of a total reaches the edge, also under its amounts. */
+.print-table th[scope='row'] ~ td {
+  border-block: 1px solid var(--primary);
+}
+
+.print-table tr {
+  break-inside: avoid;
+}
+
+.print-total {
+  border-block: 1px solid var(--primary);
+  padding-block: 1.5mm;
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  .print-sheet {
+    width: auto;
+    /* A little less than the page inside its margins, so rounding never adds an empty page. */
+    min-height: 266mm;
+    padding: 0;
+    box-shadow: none;
+    print-color-adjust: exact;
+  }
+}
+
+/* Client money keeps its brass edge on paper. */
+.print-funds {
+  margin-bottom: 5mm;
+  border-inline-start: 1mm solid #8a5d14;
+  background: #f6eedf;
+  padding: 2mm 3mm;
+}

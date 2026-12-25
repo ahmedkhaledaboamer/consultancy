@@ -1,0 +1,9 @@
+# Checks openapi.yaml with npm run contract:lint.
+telemetry: 'off'
+extends:
+  - recommended-strict
+rules:
+  # GET /sanctum/csrf-cookie has nothing to refuse, and GET /auth/me needs no permission.
+  operation-4xx-response: error
+  operation-operationId: error
+  no-unused-components: error

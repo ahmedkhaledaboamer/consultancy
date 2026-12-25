@@ -1,0 +1,94 @@
+{
+  "title": "Conflict check",
+  "description": "Search everyone the firm acts for or against before taking on work.",
+  "check": "Check {{id}}",
+  "ranBy": "Run by {{name}} on {{date}}",
+  "all": "All checks",
+  "forMatter": "For matter",
+  "status": {
+    "open": "Awaiting decision",
+    "clear": "Clear",
+    "conflict": "Conflict found",
+    "partner_review": "Needs partner review"
+  },
+  "level": {
+    "exact": "Exact match",
+    "strong": "Strong match",
+    "possible": "Possible match"
+  },
+  "role": {
+    "client": "Client",
+    "opponent": "Opponent",
+    "related_party": "Related party"
+  },
+  "relation": {
+    "authorized_signatory": "authorized signatory",
+    "beneficial_owner": "beneficial owner",
+    "counterparty": "counterparty",
+    "guarantor": "guarantor",
+    "shareholder": "shareholder",
+    "family_member": "family member",
+    "insurer": "insurer",
+    "witness": "witness",
+    "other": "other"
+  },
+  "terms": {
+    "title": "Searched for"
+  },
+  "matches": {
+    "title": "Matches",
+    "count_one": "{{count}} record looks similar",
+    "count_other": "{{count}} records look similar",
+    "none": "No matches found",
+    "noneHint": "Nobody with this name or number is recorded. A decision is still needed.",
+    "roleWithRelation": "{{role}}, {{relation}}",
+    "hidden": "Details hidden: confidential matter",
+    "on": {
+      "name": "matched on name",
+      "identifier": "matched on ID or licence number"
+    },
+    "searched": "Searched:",
+    "matters": "Linked matters",
+    "score": "Score {{score}} of 100"
+  },
+  "decision": {
+    "title": "Decision",
+    "waiting": "Referred to a partner, who makes the final decision.",
+    "settled": "The decision is recorded. Run a new check if anything has changed.",
+    "history": "Decision history",
+    "none": "No decision yet.",
+    "saved": "Decision recorded",
+    "onlyReferral": "A match belongs to a confidential matter you cannot see, so only a partner can decide.",
+    "label": "Your decision",
+    "options": {
+      "clear": "Clear",
+      "conflict": "Conflict found",
+      "partner_review": "Needs partner review"
+    },
+    "save": "Record decision"
+  },
+  "search": {
+    "title": "New check",
+    "description": "Covers clients, opponents and related parties, including closed matters.",
+    "name": "Name",
+    "nameHint": "Arabic or English. Spelling variations are included.",
+    "identifier": "ID or licence number",
+    "submit": "Run check"
+  },
+  "history": {
+    "title": "Check history",
+    "description": "Every check and its decision is kept.",
+    "searched": "Searched for",
+    "others_one": "{{count}} other",
+    "others_other": "{{count}} others",
+    "decision": "Decision",
+    "matches": "Matches",
+    "matter": "Matter",
+    "enquiry": "Enquiry, no matter",
+    "by": "Run by",
+    "date": "Date",
+    "search": "Search checks by name or reference",
+    "allDecisions": "All decisions",
+    "empty": "No checks have been run yet."
+  }
+}

@@ -1,0 +1,41 @@
+/* A printed list is black on white, also when the app is dark. The names match the tokens in index.css. */
+.hearings-sheet {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #16202f;
+  --card: #ffffff;
+  --muted-foreground: #546178;
+  --border: #b9c2ce;
+  --warning: #875000;
+  --warning-soft: #ffffff;
+  --success: #1c6844;
+  --success-soft: #ffffff;
+  --destructive: #b3261e;
+  --danger-soft: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #16202f;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html:has(.hearings-sheet),
+  html:has(.hearings-sheet) body {
+    background: #ffffff;
+  }
+  .hearings-sheet table thead {
+    display: table-header-group;
+  }
+  .hearings-sheet tr,
+  .hearings-sheet h2 {
+    break-inside: avoid;
+    break-after: auto;
+  }
+  .hearings-sheet h2 {
+    break-after: avoid;
+  }
+}

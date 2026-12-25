@@ -1,0 +1,138 @@
+{
+  "title": "External advocates",
+  "description": "Licensed advocates who plead for the firm's clients before the courts.",
+  "feesDescription": "What the firm has agreed with each advocate, and what it still owes.",
+  "new": "New advocate",
+  "edit": "Edit advocate",
+  "licence": {
+    "valid": "Valid",
+    "expiring": "Expiring soon",
+    "expired": "Expired",
+    "validFull": "Licence valid",
+    "expiringFull": "Licence expiring soon",
+    "expiredFull": "Licence expired"
+  },
+  "basis": {
+    "fixed": "Fixed fee",
+    "per_hearing": "Per hearing",
+    "per_stage": "Per stage"
+  },
+  "method": {
+    "bank_transfer": "Bank transfer",
+    "cheque": "Cheque",
+    "cash": "Cash"
+  },
+  "language": {
+    "ar": "Arabic",
+    "en": "English",
+    "fr": "French",
+    "ur": "Urdu",
+    "hi": "Hindi"
+  },
+  "list": {
+    "search": "Search by name, firm or licence",
+    "searchFees": "Search by name or firm",
+    "advocate": "Advocate",
+    "firm": "Law firm",
+    "licence": "Licence",
+    "courts": "Courts",
+    "cases": "Cases",
+    "outstanding": "Outstanding",
+    "agreed": "Agreed",
+    "paid": "Paid",
+    "allLicences": "Any licence",
+    "allCourts": "All courts",
+    "empty": "No advocates to show."
+  },
+  "tabs": {
+    "label": "Sections of the advocate",
+    "details": "Details",
+    "cases": "Assigned cases",
+    "agreements": "Agreements",
+    "fees": "Fees and payments",
+    "documents": "Documents"
+  },
+  "fields": {
+    "name_en": "Name in English",
+    "name_ar": "Name in Arabic",
+    "firm_en": "Law firm in English",
+    "firm_ar": "Law firm in Arabic",
+    "number": "Licence number",
+    "authority": "Issuing authority",
+    "expires": "Licence expiry date",
+    "courts": "Courts",
+    "languages": "Languages",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address"
+  },
+  "form": {
+    "identity": "Name and firm",
+    "licence": "Licence",
+    "practice": "Courts and languages",
+    "contact": "Contact details",
+    "create": "Add advocate",
+    "save": "Save changes",
+    "created": "Advocate added",
+    "updated": "Advocate updated",
+    "newDescription": "Check the licence with the issuing authority before adding it here."
+  },
+  "warning": {
+    "expiredTitle": "This licence has expired",
+    "expired": "It ended on {{date}}. This advocate cannot be assigned to new cases until it is renewed.",
+    "expiringTitle_zero": "This licence ends today",
+    "expiringTitle_one": "This licence ends in {{count}} day",
+    "expiringTitle_other": "This licence ends in {{count}} days",
+    "expiring": "It ends on {{date}}. Ask for the renewed licence now."
+  },
+  "cases": {
+    "empty": "No cases are assigned to this advocate."
+  },
+  "agreement": {
+    "title": "Fee agreements",
+    "add": "Add agreement",
+    "empty": "No fee agreements yet.",
+    "signedOn": "Signed on",
+    "case": "Case",
+    "basis": "Fee basis",
+    "amount": "Agreed fee",
+    "perHearing": "Fee for each hearing",
+    "stages": "Fee for each stage",
+    "stage": "Stage {{number}}",
+    "stageAmount": "Amount",
+    "addStage": "Add stage",
+    "removeStage": "Remove stage {{number}}",
+    "document": "Signed agreement",
+    "save": "Save agreement",
+    "saved": "Agreement added",
+    "caseHint": "Cases assigned to this advocate",
+    "hearings_zero": "No hearings held yet, {{rate}} each",
+    "hearings_one": "{{count}} hearing at {{rate}}",
+    "hearings_other": "{{count}} hearings at {{rate}}"
+  },
+  "fees": {
+    "title": "Fees and payments",
+    "totals": "Totals",
+    "agreed": "Agreed to date",
+    "paid": "Paid",
+    "outstanding": "Outstanding",
+    "pay": "Record payment",
+    "noPayments": "No payments yet.",
+    "payments": "Payments",
+    "vatNote": "Amounts are before VAT.",
+    "settled": "Paid in full"
+  },
+  "payment": {
+    "title": "Record a payment to {{name}}",
+    "description": "Outstanding: {{amount}}. This keeps a record only. No money is moved.",
+    "amount": "Amount",
+    "date": "Payment date",
+    "method": "Payment method",
+    "reference": "Reference",
+    "save": "Record payment",
+    "saved": "Payment recorded"
+  },
+  "documents": {
+    "description": "Licence copies, powers of attorney and agreements. Fee agreements are kept in Documents, under their matter."
+  }
+}

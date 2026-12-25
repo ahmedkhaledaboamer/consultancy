@@ -1,0 +1,192 @@
+{
+  "firm": {
+    "name": "Epixaura Legal Consultancy",
+    "tagline": "Your legal partner for a brighter tomorrow"
+  },
+  "actions": {
+    "close": "Close",
+    "retry": "Try again",
+    "back": "Go back",
+    "goHome": "Go to home",
+    "viewAll": "View all",
+    "signOut": "Sign out",
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "remove": "Remove",
+    "add": "Add",
+    "open": "Open",
+    "next": "Next",
+    "more": "More actions"
+  },
+  "print": {
+    "action": "Print",
+    "hint": "A4. Choose “Save as PDF” in the print window to keep a copy."
+  },
+  "states": {
+    "loading": "Loading…",
+    "errorTitle": "This could not be loaded",
+    "errorDescription": "The server did not respond as expected. Try again in a moment.",
+    "networkDescription": "The server could not be reached. Check your connection and try again.",
+    "forbiddenTitle": "You do not have access",
+    "forbiddenDescription": "Your role does not include this information. Ask an administrator if you need it.",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The address may be wrong, or the page may have moved.",
+    "crashTitle": "Something went wrong",
+    "crashDescription": "This page stopped working. Reload it to continue.",
+    "reload": "Reload page",
+    "saveFailed": "Your changes could not be saved. Try again in a moment.",
+    "fixErrors": "Some fields need attention. Check the messages below."
+  },
+  "nav": {
+    "main": "Main navigation",
+    "skip": "Skip to content",
+    "open": "Open menu",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "groups": {
+      "overview": "Overview",
+      "practice": "Practice",
+      "work": "Work",
+      "finance": "Finance",
+      "administration": "Administration"
+    },
+    "dashboard": "Dashboard",
+    "clients": "Clients",
+    "conflicts": "Conflict check",
+    "matters": "Matters",
+    "cases": "Cases",
+    "hearings": "Hearings",
+    "deadlines": "Legal deadlines",
+    "advocates": "External advocates",
+    "documents": "Documents and contracts",
+    "tasks": "Tasks",
+    "timesheets": "Timesheets",
+    "billing": "Billing",
+    "clientFunds": "Client funds",
+    "accounting": "Accounting",
+    "hr": "Human resources",
+    "myHr": "My leave and payslips",
+    "settings": "Settings",
+    "portal": "Client portal"
+  },
+  "header": {
+    "switchLanguage": "التبديل إلى العربية",
+    "theme": "Colour theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Match system"
+    },
+    "account": "Account menu for {{name}}"
+  },
+  "roles": {
+    "switcher": "Demo role",
+    "hint": "Demo only. The menus and data change to match the role.",
+    "admin": "Admin",
+    "partner": "Partner",
+    "consultant": "Legal consultant",
+    "accountant": "Accountant",
+    "hr": "HR",
+    "client": "Client"
+  },
+  "search": {
+    "open": "Search",
+    "title": "Search the firm",
+    "description": "Find clients, matters, cases, hearings, deadlines, advocates, invoices, documents, tasks, journal entries and employees, or jump to a page.",
+    "placeholder": "Search by name or reference…",
+    "minimum": "Type at least 2 characters to search records.",
+    "empty": "Nothing matches “{{query}}”.",
+    "pages": "Pages",
+    "types": {
+      "client": "Clients",
+      "matter": "Matters",
+      "case": "Cases",
+      "hearing": "Hearings",
+      "deadline": "Deadlines",
+      "advocate": "Advocates",
+      "invoice": "Invoices",
+      "document": "Documents",
+      "task": "Tasks",
+      "entry": "Journal entries",
+      "employee": "Employees"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "messages": "Status messages",
+    "open_zero": "Notifications, none unread",
+    "open_one": "Notifications, {{count}} unread",
+    "open_other": "Notifications, {{count}} unread",
+    "markAll": "Mark all as read",
+    "unread": "Unread",
+    "empty": "You have no notifications.",
+    "markFailed": "The notifications could not be updated. Try again."
+  },
+  "unsaved": {
+    "title": "Leave without saving?",
+    "description": "The changes you made on this form will be lost.",
+    "stay": "Keep editing",
+    "leave": "Discard changes"
+  },
+  "confidential": {
+    "badge": "Confidential",
+    "hidden": "Confidential matter"
+  },
+  "activity": {
+    "title": "Activity",
+    "description": "Newest first, Dubai time",
+    "empty": "Nothing has happened here yet."
+  },
+  "form": {
+    "currency": "AED",
+    "optional": "optional",
+    "choose": "Choose…",
+    "client": "Client",
+    "matter": "Matter",
+    "reason": "Reason",
+    "reasonHint": "At least 10 characters. It is kept in the history."
+  },
+  "files": {
+    "hint": "PDF, Word, PNG or JPEG, up to 10 MB",
+    "remove": "Remove file",
+    "kilobytes": "{{size}} KB",
+    "megabytes": "{{size}} MB"
+  },
+  "table": {
+    "columns": "Columns",
+    "columnsHint": "Columns to show",
+    "pagination": "Pages",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "page": "Page {{page}} of {{pages}}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "sort": "Sort by",
+    "sortAscending": "{{field}}, ascending",
+    "sortDescending": "{{field}}, descending",
+    "clearFilters": "Clear filters",
+    "noMatches": "Nothing matches these filters."
+  },
+  "validation": {
+    "year": "Enter a year such as 2026.",
+    "file": "Choose a file.",
+    "time": "Enter a time such as 09:30.",
+    "link": "The link must start with https://.",
+    "place": "Enter a room or a video link.",
+    "required": "This field is required.",
+    "oneName": "Enter the name in at least one language.",
+    "email": "Enter a valid email, such as name@example.com.",
+    "phone": "Enter a valid phone number, such as +971 50 555 0100.",
+    "contactWay": "Enter a phone number or an email.",
+    "trn": "A TRN has 15 digits.",
+    "money": "Enter an amount above zero with up to 2 decimals.",
+    "percent": "Enter a percentage from 0.01 to 100.",
+    "percentTotal": "Ownership adds up to more than 100%.",
+    "owners": "Add at least one beneficial owner.",
+    "milestones": "Add at least one milestone.",
+    "wholeNumber": "Enter a whole number above zero.",
+    "date": "Enter a valid date.",
+    "duration": "Enter a duration such as 1:30 or 1.5.",
+    "reason": "Give a reason of at least 10 characters."
+  }
+}

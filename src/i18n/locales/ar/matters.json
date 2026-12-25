@@ -1,0 +1,344 @@
+{
+  "title": "الملفات القانونية",
+  "description": "كل عمل يتولاه المكتب، من المسودة حتى الإغلاق.",
+  "new": "ملف جديد",
+  "status": {
+    "draft": "مسودة",
+    "conflict_review": "مراجعة التعارض",
+    "active": "نشط",
+    "on_hold": "معلّق",
+    "closed": "مغلق"
+  },
+  "type": {
+    "litigation": "تقاضٍ",
+    "contract": "عقود",
+    "advisory": "استشارات",
+    "company_formation": "تأسيس شركات",
+    "arbitration": "تحكيم"
+  },
+  "list": {
+    "matter": "الملف",
+    "client": "العميل",
+    "type": "نوع الملف",
+    "status": "الحالة",
+    "lead": "المستشار المسؤول",
+    "openedOn": "تاريخ الفتح",
+    "search": "ابحث بالعنوان أو الرقم المرجعي أو العميل",
+    "allTypes": "كل الأنواع",
+    "allStatuses": "كل الحالات",
+    "allLeads": "كل المستشارين",
+    "empty": "لا توجد ملفات بعد. أنشئ أول ملف للبدء.",
+    "emptyForClient": "لا توجد ملفات لهذا العميل بعد."
+  },
+  "view": {
+    "label": "طريقة العرض",
+    "table": "جدول",
+    "board": "لوحة"
+  },
+  "board": {
+    "label": "الملفات حسب الحالة",
+    "empty": "لا توجد ملفات",
+    "more_zero": "لا مزيد في عرض الجدول",
+    "more_one": "ملف آخر في عرض الجدول",
+    "more_two": "ملفان آخران في عرض الجدول",
+    "more_few": "{{count}} ملفات أخرى في عرض الجدول",
+    "more_many": "{{count}} ملفًا آخر في عرض الجدول",
+    "more_other": "{{count}} ملف آخر في عرض الجدول"
+  },
+  "move": "نقل",
+  "moveTo": "نقل إلى",
+  "changeStatus": "تغيير الحالة",
+  "changeStatusOf": "تغيير حالة {{id}}",
+  "statusChanged": "تغيّرت الحالة إلى: {{status}}",
+  "blocked": {
+    "title": "لا يمكن نقل {{id}} إلى «{{status}}» بعد",
+    "description": "لم تتغير حالته. هذا ما ينقصه:"
+  },
+  "requirement": {
+    "setup": "استكمال الإعداد",
+    "conflict_check": "فتح فحص التعارض",
+    "client_kyc": "فتح ملف اعرف عميلك"
+  },
+  "close": {
+    "title": "إغلاق {{id}}",
+    "description": "يصبح الملف المغلق للقراءة فقط ولا يمكن إعادة فتحه.",
+    "continue": "متابعة",
+    "incomplete": "أكمل جميع بنود القائمة أولًا.",
+    "openDeadlines_zero": "لا مواعيد قانونية مفتوحة",
+    "openDeadlines_one": "موعد قانوني مفتوح واحد",
+    "openDeadlines_two": "موعدان قانونيان مفتوحان",
+    "openDeadlines_few": "{{count}} مواعيد قانونية مفتوحة",
+    "openDeadlines_many": "{{count}} موعدًا قانونيًا مفتوحًا",
+    "openDeadlines_other": "{{count}} موعد قانوني مفتوح",
+    "openHearings_zero": "لا جلسات قادمة",
+    "openHearings_one": "جلسة قادمة واحدة",
+    "openHearings_two": "جلستان قادمتان",
+    "openHearings_few": "{{count}} جلسات قادمة",
+    "openHearings_many": "{{count}} جلسة قادمة",
+    "openHearings_other": "{{count}} جلسة قادمة",
+    "openInvoices_zero": "لا فواتير غير مدفوعة",
+    "openInvoices_one": "فاتورة غير مدفوعة واحدة",
+    "openInvoices_two": "فاتورتان غير مدفوعتين",
+    "openInvoices_few": "{{count}} فواتير غير مدفوعة",
+    "openInvoices_many": "{{count}} فاتورة غير مدفوعة",
+    "openInvoices_other": "{{count}} فاتورة غير مدفوعة",
+    "stillOpen": "لا يزال مفتوحًا في هذا الملف",
+    "checklist": "قائمة الإغلاق",
+    "items": {
+      "work": "اكتمل كل العمل المتفق عليه",
+      "documents": "أُعيدت المستندات الأصلية أو حُفظت",
+      "invoices": "صدرت الفاتورة النهائية وسُدّدت",
+      "funds": "أُعيدت أموال العميل أو سُوّيت",
+      "client": "أُبلغ العميل بإغلاق الملف"
+    },
+    "note": "ملاحظة الإغلاق",
+    "confirmTitle": "إغلاق هذا الملف نهائيًا؟",
+    "confirmDescription": "لن يمكن تغيير أي شيء فيه بعد ذلك.",
+    "confirm": "إغلاق الملف"
+  },
+  "continueSetup": "متابعة الإعداد",
+  "activate": "تفعيل",
+  "resume": "استئناف",
+  "tabs": {
+    "label": "أقسام الملف",
+    "overview": "نظرة عامة",
+    "parties": "الأطراف",
+    "tasks": "المهام",
+    "documents": "المستندات",
+    "time": "الوقت",
+    "hearings": "الجلسات",
+    "billing": "الفوترة",
+    "funds": "أموال العميل",
+    "activity": "النشاط"
+  },
+  "fields": {
+    "title_en": "العنوان بالإنجليزية",
+    "title_ar": "العنوان بالعربية",
+    "description": "الوصف",
+    "court": "المحكمة أو الجهة القضائية",
+    "stage": "المرحلة",
+    "case_number": "رقم القضية",
+    "claim_amount": "مبلغ المطالبة",
+    "institution": "مؤسسة التحكيم",
+    "seat": "مقر التحكيم",
+    "contract_type": "نوع العقد",
+    "contract_value": "قيمة العقد",
+    "target_date": "التاريخ المستهدف",
+    "practice_area": "مجال الممارسة",
+    "deliverable": "المخرج المطلوب",
+    "jurisdiction": "جهة التأسيس",
+    "legal_form": "الشكل القانوني",
+    "proposed_name": "اسم الشركة المقترح"
+  },
+  "options": {
+    "court": {
+      "dubai_first_instance": "محكمة دبي الابتدائية",
+      "dubai_appeal": "محكمة الاستئناف بدبي",
+      "dubai_cassation": "محكمة التمييز بدبي",
+      "dubai_labour": "المحكمة العمالية بدبي",
+      "rental_disputes": "مركز فض المنازعات الإيجارية",
+      "difc_courts": "محاكم مركز دبي المالي العالمي",
+      "other": "أخرى"
+    },
+    "stage": {
+      "pre_action": "قبل رفع الدعوى",
+      "first_instance": "ابتدائي",
+      "appeal": "استئناف",
+      "cassation": "تمييز",
+      "execution": "تنفيذ"
+    },
+    "institution": {
+      "diac": "مركز دبي للتحكيم الدولي",
+      "arbitrate_ad": "مركز أبوظبي للتحكيم الدولي",
+      "icc": "غرفة التجارة الدولية",
+      "ad_hoc": "تحكيم حر"
+    },
+    "seat": {
+      "difc": "مركز دبي المالي العالمي",
+      "dubai": "دبي",
+      "abu_dhabi": "أبوظبي",
+      "other": "أخرى"
+    },
+    "contract_type": {
+      "services": "خدمات",
+      "supply": "توريد",
+      "distribution": "توزيع",
+      "lease": "إيجار",
+      "sale": "بيع وشراء",
+      "shareholders": "اتفاقية مساهمين",
+      "other": "أخرى"
+    },
+    "practice_area": {
+      "corporate": "شركات",
+      "commercial": "تجاري",
+      "employment": "عمل",
+      "real_estate": "عقارات",
+      "regulatory": "تنظيمي",
+      "family_wills": "الأسرة والوصايا"
+    },
+    "deliverable": {
+      "opinion": "رأي قانوني",
+      "memorandum": "مذكرة",
+      "policy": "سياسة أو إجراء",
+      "registration": "تسجيل",
+      "ongoing": "استشارات مستمرة"
+    },
+    "jurisdiction": {
+      "mainland": "البر الرئيسي بدبي",
+      "difc": "مركز دبي المالي العالمي",
+      "dmcc": "مركز دبي للسلع المتعددة",
+      "jafza": "المنطقة الحرة لجبل علي",
+      "dafza": "المنطقة الحرة بمطار دبي",
+      "adgm": "سوق أبوظبي العالمي"
+    },
+    "legal_form": {
+      "llc": "شركة ذات مسؤولية محدودة",
+      "fz_llc": "شركة منطقة حرة ذات مسؤولية محدودة",
+      "fzco": "شركة منطقة حرة",
+      "branch": "فرع",
+      "holding": "شركة قابضة"
+    }
+  },
+  "fee": {
+    "type": "نوع الأتعاب",
+    "types": {
+      "hourly": "بالساعة",
+      "fixed": "مبلغ ثابت",
+      "milestone": "على مراحل",
+      "retainer": "اشتراك شهري"
+    },
+    "hints": {
+      "hourly": "تُحتسب حسب الوقت",
+      "fixed": "مبلغ واحد متفق عليه",
+      "milestone": "مبلغ لكل مرحلة",
+      "retainer": "رسم شهري يشمل عدد ساعات"
+    },
+    "hourly_rate": "سعر الساعة",
+    "cap": "الحد الأقصى للأتعاب",
+    "noCap": "دون حد أقصى",
+    "amount": "الأتعاب المتفق عليها",
+    "monthly_amount": "الرسم الشهري",
+    "hours_included": "الساعات المشمولة شهريًا",
+    "total": "الإجمالي",
+    "vatNote": "المبالغ لا تشمل ضريبة القيمة المضافة.",
+    "none": "لم تُحدَّد الأتعاب بعد.",
+    "milestonesHint": "المبالغ لا تشمل ضريبة القيمة المضافة. يُحتسب الإجمالي عند الحفظ.",
+    "milestoneTitle": "المرحلة {{number}}",
+    "milestoneAmount": "المبلغ",
+    "removeMilestone": "حذف المرحلة {{number}}",
+    "addMilestone": "إضافة مرحلة"
+  },
+  "team": {
+    "members": "أعضاء الفريق",
+    "access": "صلاحية الاطلاع",
+    "confidential": "ملف سري",
+    "confidentialHint": "لا يطّلع عليه سوى الفريق والشركاء ومديري النظام.",
+    "confidentialOn": "سري: لا يطّلع عليه سوى الفريق والشركاء ومديري النظام.",
+    "confidentialOff": "يمكن لكل من يعمل على الملفات الاطلاع عليه."
+  },
+  "parties": {
+    "opponent": {
+      "title": "الخصوم",
+      "description": "الطرف الآخر في النزاع",
+      "add": "إضافة خصم",
+      "empty": "لم يُضف أي خصم."
+    },
+    "related_party": {
+      "title": "الأطراف ذات الصلة",
+      "description": "كل من له مصلحة في الملف",
+      "add": "إضافة طرف ذي صلة",
+      "empty": "لم يُضف أي طرف ذي صلة."
+    },
+    "opponentLabel": "خصم",
+    "relations": {
+      "counterparty": "طرف مقابل",
+      "guarantor": "كفيل",
+      "shareholder": "مساهم",
+      "family_member": "فرد من العائلة",
+      "insurer": "شركة تأمين",
+      "witness": "شاهد",
+      "other": "أخرى"
+    },
+    "kinds": {
+      "company": "شركة",
+      "individual": "فرد"
+    },
+    "kind": "نوع الطرف",
+    "relation": "الصلة بالملف",
+    "nameEn": "الاسم بالإنجليزية",
+    "nameAr": "الاسم بالعربية",
+    "licence": "رقم الرخصة التجارية",
+    "idNumber": "رقم الهوية أو الجواز",
+    "phone": "الهاتف",
+    "email": "البريد الإلكتروني",
+    "edit": "تعديل {{name}}",
+    "remove": "حذف {{name}}",
+    "removeTitle": "حذف هذا الطرف؟",
+    "removeDescription": "سيُحذف {{name}} من الملف، وسيلزم إعادة فحص التعارض.",
+    "editTitle": "تعديل الطرف",
+    "checkHint": "يشمل فحص التعارض كل من يُدرج هنا."
+  },
+  "activation": {
+    "title": "قبل أن يصبح نشطًا",
+    "description": "يجب استيفاء كل ما يلي.",
+    "attention": "يحتاج إلى متابعة",
+    "attentionHint": "تغيّر شيء منذ تفعيل هذا الملف.",
+    "met": "مكتمل:",
+    "missing": "ناقص:"
+  },
+  "overview": {
+    "name": "الاسم",
+    "kyc": "اعرف عميلك",
+    "closed": "مغلق",
+    "closedOn": "تاريخ الإغلاق",
+    "closedBy": "أغلقه"
+  },
+  "conflictState": {
+    "not_run": "لم يُجرَ بعد",
+    "open": "بانتظار القرار",
+    "clear": "لا تعارض",
+    "conflict": "يوجد تعارض",
+    "partner_review": "يحتاج إلى مراجعة الشريك",
+    "outdated": "غير محدّث: تغيّرت الأسماء"
+  },
+  "steps": {
+    "client": "العميل",
+    "details": "النوع والتفاصيل",
+    "parties": "الأطراف",
+    "conflict": "فحص التعارض",
+    "team": "الفريق",
+    "fees": "اتفاقية الأتعاب",
+    "review": "المراجعة"
+  },
+  "wizard": {
+    "description": "يُحفظ تقدمك كمسودة بعد كل خطوة.",
+    "editTitle": "تعديل الملف",
+    "steps": "الخطوات",
+    "position": "الخطوة {{step}} من {{total}}",
+    "back": "السابق",
+    "saveDraft": "حفظ كمسودة",
+    "saveExit": "حفظ وخروج",
+    "draftSaved": "حُفظت المسودة",
+    "saved": "حُفظت التغييرات",
+    "chooseClient": "اختر عميلًا للمتابعة.",
+    "searchClient": "ابحث عن عميل",
+    "newClient": "إضافة عميل جديد",
+    "noClients": "لا يوجد عميل نشط مطابق.",
+    "clientLocked": "لا يمكن تغيير العميل بعد خروج الملف من المسودة.",
+    "about": "عن الملف",
+    "titleHint": "أدخل العنوان بلغة واحدة على الأقل.",
+    "opponentRequired": "يتطلب هذا النوع من الملفات خصمًا واحدًا على الأقل.",
+    "checkRequired": "أجرِ فحص التعارض للمتابعة.",
+    "decisionRequired": "سجّل قرارًا للمتابعة. يمكنك إحالته إلى الشريك.",
+    "checkTitle": "تحقق من تعارض المصالح",
+    "checkDescription": "تُقارن أسماء العميل وملّاكه وجميع الأطراف بسجلات المكتب.",
+    "outdatedTitle": "الفحص غير محدّث",
+    "outdatedDescription": "تغيّرت الأسماء منذ آخر فحص، لذا يجب إجراؤه من جديد.",
+    "runCheck": "إجراء فحص التعارض",
+    "runAgain": "إعادة الفحص",
+    "editStep": "تعديل: {{step}}",
+    "noParties": "لم يُضف أي طرف.",
+    "create": "إنشاء الملف",
+    "done": "إنهاء"
+  }
+}

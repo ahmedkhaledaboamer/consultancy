@@ -1,0 +1,219 @@
+{
+  "title": "Clients",
+  "description": "People and companies the firm acts for.",
+  "new": "New client",
+  "newMatter": "New matter",
+  "list": {
+    "name": "Client",
+    "type": "Client type",
+    "status": "Status",
+    "risk": "Risk rating",
+    "kyc": "KYC",
+    "consultant": "Responsible consultant",
+    "phone": "Phone",
+    "email": "Email",
+    "openMatters": "Open matters",
+    "createdOn": "Client since",
+    "search": "Search name, phone or reference",
+    "allTypes": "All types",
+    "allStatuses": "All statuses",
+    "allRisks": "All ratings",
+    "allConsultants": "All consultants",
+    "empty": "No clients yet. Add the first one to get started."
+  },
+  "type": {
+    "company": "Company",
+    "individual": "Individual"
+  },
+  "status": {
+    "active": "Active",
+    "archived": "Archived"
+  },
+  "risk": {
+    "none": "Not rated",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High"
+  },
+  "riskFull": {
+    "low": "Low risk",
+    "medium": "Medium risk",
+    "high": "High risk"
+  },
+  "kycStatus": {
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "expired": "Expired"
+  },
+  "kycStatusFull": {
+    "pending": "KYC pending",
+    "approved": "KYC approved",
+    "rejected": "KYC rejected",
+    "expired": "KYC expired"
+  },
+  "duplicates": {
+    "name": "Similar name",
+    "identifier": "Same ID or licence number",
+    "title": "This may already be a client",
+    "confirm": "Records that look the same are listed below. Check them before saving another.",
+    "saveAnyway": "Save anyway",
+    "review": "Go back and check"
+  },
+  "form": {
+    "updated": "Client saved",
+    "created": "Client created",
+    "kycReset": "KYC is pending again because details it relied on have changed.",
+    "kycNotice": "KYC is approved. Changing the name, identity, licence or ownership details sends it back for approval.",
+    "companyDetails": "Company details",
+    "personalDetails": "Personal details",
+    "nameEn": "Name in English",
+    "nameAr": "Name in Arabic",
+    "nationality": "Nationality",
+    "idType": "Identity document",
+    "idNumber": "Document number",
+    "idExpiry": "Document expiry date",
+    "licenceNumber": "Trade licence number",
+    "licenceAuthority": "Issuing authority",
+    "licenceExpiry": "Licence expiry date",
+    "trn": "Tax registration number (TRN)",
+    "signatory": "Authorized signatory",
+    "oneLanguage": "One language is enough.",
+    "signatoryEn": "Signatory name in English",
+    "signatoryAr": "Signatory name in Arabic",
+    "contactDetails": "Contact details",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "preferredLanguage": "Preferred language",
+    "source": "How they found the firm",
+    "save": "Save client",
+    "create": "Create client",
+    "ownerName": "Name",
+    "owners": "Beneficial owners",
+    "ownersHint": "The people who own or control the company, with their share.",
+    "ownerEn": "Owner name in English",
+    "ownerAr": "Owner name in Arabic",
+    "percent": "Ownership",
+    "removeOwner": "Remove owner {{number}}",
+    "addOwner": "Add owner",
+    "newDescription": "KYC starts as pending. Documents and risk are recorded on the client's KYC tab.",
+    "editTitle": "Edit client"
+  },
+  "idType": {
+    "emirates_id": "Emirates ID",
+    "passport": "Passport"
+  },
+  "authority": {
+    "det": "Dubai DET",
+    "difc": "DIFC",
+    "dmcc": "DMCC",
+    "jafza": "JAFZA",
+    "dafza": "DAFZA",
+    "dda": "Dubai Development Authority",
+    "adgm": "ADGM",
+    "other": "Other"
+  },
+  "language": {
+    "ar": "Arabic",
+    "en": "English"
+  },
+  "source": {
+    "referral": "Referral",
+    "website": "Website",
+    "existing_client": "Existing client",
+    "event": "Event",
+    "other": "Other"
+  },
+  "archive": {
+    "restored": "Client restored",
+    "restore": "Restore client",
+    "action": "Archive",
+    "note": "Archived on {{date}}.",
+    "title": "Archive this client?",
+    "description": "The record and its history are kept, and the client can be restored. New matters cannot be opened while it is archived.",
+    "done": "Client archived"
+  },
+  "contacts": {
+    "title": "Contacts",
+    "add": "Add contact",
+    "empty": "No contacts yet.",
+    "primary": "Primary",
+    "edit": "Edit {{name}}",
+    "remove": "Remove {{name}}",
+    "removeTitle": "Remove this contact?",
+    "editTitle": "Edit contact",
+    "position": "Position",
+    "makePrimary": "Primary contact"
+  },
+  "documents": {
+    "id_document": "Emirates ID or passport copy",
+    "proof_of_address": "Proof of address",
+    "source_of_funds": "Source of funds",
+    "trade_licence": "Trade licence",
+    "memorandum": "Memorandum of association",
+    "signatory_id": "Signatory's identity document",
+    "owner_ids": "Beneficial owners' identity documents",
+    "vat_certificate": "VAT certificate",
+    "expiresIn_zero": "Expires today",
+    "expiresIn_one": "Expires in {{count}} day",
+    "expiresIn_other": "Expires in {{count}} days",
+    "state": {
+      "missing": "Missing",
+      "valid": "Valid",
+      "expiring": "Expiring soon",
+      "expired": "Expired"
+    },
+    "receivedOn": "Received {{date}}",
+    "expiresOn": "Expires {{date}}",
+    "required": "Required",
+    "ifAvailable": "If available",
+    "expiry": "Expiry date"
+  },
+  "kyc": {
+    "expiryWarning": "Documents need renewing",
+    "assessment": "Risk assessment",
+    "pep": "Politically exposed person (PEP)",
+    "pepHint": "Applies to the client, a signatory or a beneficial owner. A PEP must be rated high risk.",
+    "yes": "Yes",
+    "no": "No",
+    "screening": "Sanctions screening",
+    "screenedOn": "Screened on",
+    "screenedOnDate": "Last screened {{date}}",
+    "checklist": "Document checklist",
+    "checklistHint": "Tick what the firm has received.",
+    "saved": "KYC details saved",
+    "save": "Save KYC details",
+    "decision": "Decision",
+    "ready": "Everything needed is in place. This client can be approved.",
+    "blockers": "Before this client can be approved:",
+    "approve": "Approve KYC",
+    "reject": "Reject KYC",
+    "partnerDecides": "A partner approves or rejects KYC.",
+    "archived": "This client is archived, so no decision can be made.",
+    "history": "Decision history",
+    "noHistory": "No decisions yet.",
+    "approveTitle": "Approve KYC?",
+    "rejectTitle": "Reject KYC?",
+    "approveDescription": "The client's matters can become active once their conflict checks are cleared.",
+    "rejectDescription": "None of the client's matters can be activated until KYC is approved.",
+    "approvedToast": "KYC approved",
+    "rejectedToast": "KYC rejected"
+  },
+  "screening": {
+    "not_started": "Not started",
+    "in_progress": "In progress",
+    "clear": "No matches",
+    "potential_match": "Potential match"
+  },
+  "tabs": {
+    "label": "Client sections",
+    "details": "Details",
+    "contacts": "Contacts",
+    "kyc": "KYC",
+    "matters": "Matters",
+    "documents": "Documents",
+    "invoices": "Invoices",
+    "activity": "Activity"
+  }
+}

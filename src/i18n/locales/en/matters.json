@@ -1,0 +1,328 @@
+{
+  "title": "Matters",
+  "description": "Every piece of work the firm handles, from draft to closing.",
+  "new": "New matter",
+  "status": {
+    "draft": "Draft",
+    "conflict_review": "Conflict Review",
+    "active": "Active",
+    "on_hold": "On Hold",
+    "closed": "Closed"
+  },
+  "type": {
+    "litigation": "Litigation",
+    "contract": "Contract",
+    "advisory": "Advisory",
+    "company_formation": "Company formation",
+    "arbitration": "Arbitration"
+  },
+  "list": {
+    "matter": "Matter",
+    "client": "Client",
+    "type": "Matter type",
+    "status": "Status",
+    "lead": "Lead consultant",
+    "openedOn": "Opened",
+    "search": "Search by title, reference or client",
+    "allTypes": "All types",
+    "allStatuses": "All statuses",
+    "allLeads": "All consultants",
+    "empty": "No matters yet. Create the first one to get started.",
+    "emptyForClient": "This client has no matters yet."
+  },
+  "view": {
+    "label": "View",
+    "table": "Table",
+    "board": "Board"
+  },
+  "board": {
+    "label": "Matters by status",
+    "empty": "No matters",
+    "more_one": "{{count}} more in the table view",
+    "more_other": "{{count}} more in the table view"
+  },
+  "move": "Move",
+  "moveTo": "Move to",
+  "changeStatus": "Change status",
+  "changeStatusOf": "Change status of {{id}}",
+  "statusChanged": "Status changed to {{status}}",
+  "blocked": {
+    "title": "{{id}} cannot move to {{status}} yet",
+    "description": "Its status has not changed. This is what is missing:"
+  },
+  "requirement": {
+    "setup": "Complete the setup",
+    "conflict_check": "Open the conflict check",
+    "client_kyc": "Open the client's KYC"
+  },
+  "close": {
+    "title": "Close {{id}}",
+    "description": "A closed matter becomes read-only and cannot be reopened.",
+    "continue": "Continue",
+    "incomplete": "Complete every item on the checklist first.",
+    "openDeadlines_one": "{{count}} open legal deadline",
+    "openDeadlines_other": "{{count}} open legal deadlines",
+    "openHearings_one": "{{count}} upcoming hearing",
+    "openHearings_other": "{{count}} upcoming hearings",
+    "openInvoices_one": "{{count}} unpaid invoice",
+    "openInvoices_other": "{{count}} unpaid invoices",
+    "stillOpen": "Still open on this matter",
+    "checklist": "Closing checklist",
+    "items": {
+      "work": "All agreed work is finished",
+      "documents": "Original documents are returned or filed",
+      "invoices": "Final invoice is issued and settled",
+      "funds": "Client funds are returned or accounted for",
+      "client": "The client is told the matter is closing"
+    },
+    "note": "Closing note",
+    "confirmTitle": "Close this matter for good?",
+    "confirmDescription": "Nothing on it can be changed afterwards.",
+    "confirm": "Close matter"
+  },
+  "continueSetup": "Continue setup",
+  "activate": "Activate",
+  "resume": "Resume",
+  "tabs": {
+    "label": "Matter sections",
+    "overview": "Overview",
+    "parties": "Parties",
+    "tasks": "Tasks",
+    "documents": "Documents",
+    "time": "Time",
+    "hearings": "Hearings",
+    "billing": "Billing",
+    "funds": "Client funds",
+    "activity": "Activity"
+  },
+  "fields": {
+    "title_en": "Title in English",
+    "title_ar": "Title in Arabic",
+    "description": "Description",
+    "court": "Court or tribunal",
+    "stage": "Stage",
+    "case_number": "Case number",
+    "claim_amount": "Claim amount",
+    "institution": "Arbitral institution",
+    "seat": "Seat of arbitration",
+    "contract_type": "Contract type",
+    "contract_value": "Contract value",
+    "target_date": "Target date",
+    "practice_area": "Practice area",
+    "deliverable": "Deliverable",
+    "jurisdiction": "Jurisdiction",
+    "legal_form": "Legal form",
+    "proposed_name": "Proposed company name"
+  },
+  "options": {
+    "court": {
+      "dubai_first_instance": "Dubai Court of First Instance",
+      "dubai_appeal": "Dubai Court of Appeal",
+      "dubai_cassation": "Dubai Court of Cassation",
+      "dubai_labour": "Dubai Labour Court",
+      "rental_disputes": "Rental Disputes Center",
+      "difc_courts": "DIFC Courts",
+      "other": "Other"
+    },
+    "stage": {
+      "pre_action": "Before filing",
+      "first_instance": "First instance",
+      "appeal": "Appeal",
+      "cassation": "Cassation",
+      "execution": "Execution"
+    },
+    "institution": {
+      "diac": "DIAC",
+      "arbitrate_ad": "arbitrateAD",
+      "icc": "ICC",
+      "ad_hoc": "Ad hoc"
+    },
+    "seat": {
+      "difc": "DIFC",
+      "dubai": "Dubai",
+      "abu_dhabi": "Abu Dhabi",
+      "other": "Other"
+    },
+    "contract_type": {
+      "services": "Services",
+      "supply": "Supply",
+      "distribution": "Distribution",
+      "lease": "Lease",
+      "sale": "Sale and purchase",
+      "shareholders": "Shareholders' agreement",
+      "other": "Other"
+    },
+    "practice_area": {
+      "corporate": "Corporate",
+      "commercial": "Commercial",
+      "employment": "Employment",
+      "real_estate": "Real estate",
+      "regulatory": "Regulatory",
+      "family_wills": "Family and wills"
+    },
+    "deliverable": {
+      "opinion": "Legal opinion",
+      "memorandum": "Memorandum",
+      "policy": "Policy or procedure",
+      "registration": "Registration",
+      "ongoing": "Ongoing advice"
+    },
+    "jurisdiction": {
+      "mainland": "Dubai mainland",
+      "difc": "DIFC",
+      "dmcc": "DMCC",
+      "jafza": "JAFZA",
+      "dafza": "DAFZA",
+      "adgm": "ADGM"
+    },
+    "legal_form": {
+      "llc": "LLC",
+      "fz_llc": "FZ-LLC",
+      "fzco": "FZCO",
+      "branch": "Branch",
+      "holding": "Holding company"
+    }
+  },
+  "fee": {
+    "type": "Fee arrangement",
+    "types": {
+      "hourly": "Hourly",
+      "fixed": "Fixed",
+      "milestone": "Milestone",
+      "retainer": "Retainer"
+    },
+    "hints": {
+      "hourly": "Billed for time spent",
+      "fixed": "One agreed amount",
+      "milestone": "An amount per stage",
+      "retainer": "A monthly fee with included hours"
+    },
+    "hourly_rate": "Hourly rate",
+    "cap": "Fee cap",
+    "noCap": "No cap",
+    "amount": "Agreed fee",
+    "monthly_amount": "Monthly fee",
+    "hours_included": "Hours included per month",
+    "total": "Total",
+    "vatNote": "Amounts exclude VAT.",
+    "none": "No fee agreed yet.",
+    "milestonesHint": "Amounts exclude VAT. The total is worked out when you save.",
+    "milestoneTitle": "Milestone {{number}}",
+    "milestoneAmount": "Amount",
+    "removeMilestone": "Remove milestone {{number}}",
+    "addMilestone": "Add milestone"
+  },
+  "team": {
+    "members": "Team members",
+    "access": "Access",
+    "confidential": "Confidential matter",
+    "confidentialHint": "Only the team, partners and administrators can see it.",
+    "confidentialOn": "Confidential: only the team, partners and administrators can see it.",
+    "confidentialOff": "Everyone who works with matters can see it."
+  },
+  "parties": {
+    "opponent": {
+      "title": "Opponents",
+      "description": "The other side of the dispute",
+      "add": "Add opponent",
+      "empty": "No opponents added."
+    },
+    "related_party": {
+      "title": "Related parties",
+      "description": "Anyone else with an interest in the matter",
+      "add": "Add related party",
+      "empty": "No related parties added."
+    },
+    "opponentLabel": "Opponent",
+    "relations": {
+      "counterparty": "Counterparty",
+      "guarantor": "Guarantor",
+      "shareholder": "Shareholder",
+      "family_member": "Family member",
+      "insurer": "Insurer",
+      "witness": "Witness",
+      "other": "Other"
+    },
+    "kinds": {
+      "company": "Company",
+      "individual": "Individual"
+    },
+    "kind": "Party type",
+    "relation": "Relation to the matter",
+    "nameEn": "Name in English",
+    "nameAr": "Name in Arabic",
+    "licence": "Trade licence number",
+    "idNumber": "ID or passport number",
+    "phone": "Phone",
+    "email": "Email",
+    "edit": "Edit {{name}}",
+    "remove": "Remove {{name}}",
+    "removeTitle": "Remove this party?",
+    "removeDescription": "{{name}} will be taken off the matter, and its conflict check will need to be run again.",
+    "editTitle": "Edit party",
+    "checkHint": "Everyone listed here is included in the conflict check."
+  },
+  "activation": {
+    "title": "Before it can become active",
+    "description": "All of these must be in place.",
+    "attention": "Needs attention",
+    "attentionHint": "Something has changed since this matter was activated.",
+    "met": "Done:",
+    "missing": "Missing:"
+  },
+  "overview": {
+    "name": "Name",
+    "kyc": "KYC",
+    "closed": "Closed",
+    "closedOn": "Closed on",
+    "closedBy": "Closed by"
+  },
+  "conflictState": {
+    "not_run": "Not run yet",
+    "open": "Awaiting decision",
+    "clear": "Clear",
+    "conflict": "Conflict found",
+    "partner_review": "Needs partner review",
+    "outdated": "Out of date: names have changed"
+  },
+  "steps": {
+    "client": "Client",
+    "details": "Type and details",
+    "parties": "Parties",
+    "conflict": "Conflict check",
+    "team": "Team",
+    "fees": "Fee agreement",
+    "review": "Review"
+  },
+  "wizard": {
+    "description": "Your progress is saved as a draft after every step.",
+    "editTitle": "Edit matter",
+    "steps": "Steps",
+    "position": "Step {{step}} of {{total}}",
+    "back": "Back",
+    "saveDraft": "Save draft",
+    "saveExit": "Save and exit",
+    "draftSaved": "Draft saved",
+    "saved": "Changes saved",
+    "chooseClient": "Choose a client to continue.",
+    "searchClient": "Search clients",
+    "newClient": "Add a new client",
+    "noClients": "No active client matches.",
+    "clientLocked": "The client cannot be changed once the matter has left draft.",
+    "about": "About the matter",
+    "titleHint": "Give a title in at least one language.",
+    "opponentRequired": "This type of matter needs at least one opponent.",
+    "checkRequired": "Run the conflict check to continue.",
+    "decisionRequired": "Record a decision to continue. You can refer it to a partner.",
+    "checkTitle": "Check for conflicts of interest",
+    "checkDescription": "The client, its owners and every party are compared with the firm's records.",
+    "outdatedTitle": "The check is out of date",
+    "outdatedDescription": "Names have changed since the last check, so it has to be run again.",
+    "runCheck": "Run conflict check",
+    "runAgain": "Run again",
+    "editStep": "Edit: {{step}}",
+    "noParties": "No parties added.",
+    "create": "Create matter",
+    "done": "Finish"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "title": "Dashboard",
+  "greeting": "Welcome, {{name}}",
+  "scope": { "firm": "Whole firm", "own": "Your matters only" },
+  "noWidgets": {
+    "title": "No dashboard for your role yet",
+    "description": "Open a section from the menu to start."
+  },
+  "kpi": {
+    "activeMatters": "Active matters",
+    "activeMattersNote_zero": "None opened in the last 30 days",
+    "activeMattersNote_one": "{{count}} opened in the last 30 days",
+    "activeMattersNote_other": "{{count}} opened in the last 30 days",
+    "hearings": "Upcoming hearings",
+    "hearingsNote": "In the next 30 days",
+    "deadlines": "Open deadlines",
+    "deadlinesNote_zero": "None critical",
+    "deadlinesNote_one": "{{count}} critical",
+    "deadlinesNote_other": "{{count}} critical",
+    "revenue": "Revenue, last 30 days",
+    "revenueNote": "Billed, excluding VAT",
+    "revenueDelta": "{{percent}} against the previous 30 days",
+    "unbilled": "Unbilled time",
+    "unbilledNote": "{{hours}} hours not yet invoiced",
+    "overdue": "Overdue invoices",
+    "overdueNote_zero": "No invoices overdue",
+    "overdueNote_one": "{{count}} invoice, including VAT",
+    "overdueNote_other": "{{count}} invoices, including VAT"
+  },
+  "revenue": {
+    "title": "Billed and collected",
+    "description": "Last 12 months in AED, excluding VAT",
+    "billed": "Billed",
+    "collected": "Collected",
+    "month": "Month",
+    "showTable": "Show as table",
+    "showChart": "Show as chart",
+    "chartLabel": "Column chart of amounts billed and collected in each of the last 12 months",
+    "empty": "No invoices in the last 12 months."
+  },
+  "hearings": {
+    "title": "Upcoming hearings",
+    "description": "Dubai time",
+    "empty": "No hearings are scheduled."
+  },
+  "deadlines": {
+    "title": "Legal deadlines",
+    "description": "Confirm unverified dates with the responsible lawyer",
+    "empty": "No open deadlines."
+  },
+  "overdue": {
+    "title": "Overdue invoices",
+    "description": "Largest delay first, balance including VAT",
+    "client": "Client",
+    "due": "Due date",
+    "late": "Overdue by",
+    "balance": "Balance",
+    "empty": "No overdue invoices."
+  },
+  "unbilled": {
+    "title": "Unbilled time by matter",
+    "description": "Largest amounts first, excluding VAT",
+    "matter": "Matter",
+    "hours": "Hours",
+    "amount": "Amount",
+    "empty": "All recorded time has been invoiced."
+  },
+  "days_one": "{{count}} day",
+  "days_other": "{{count}} days"
+}

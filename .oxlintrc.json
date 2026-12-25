@@ -1,0 +1,81 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "react",
+    "typescript",
+    "oxc",
+    "jsx-a11y",
+    "import"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": "off",
+    "typescript/no-explicit-any": "error",
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": [
+              "@/mocks",
+              "@/mocks/*"
+            ],
+            "message": "UI code must go through an API service, never the mocks."
+          }
+        ]
+      }
+    ],
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "import/no-named-as-default-member": "off",
+    "react/no-unstable-nested-components": [
+      "warn",
+      {
+        "allowAsProps": true
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/mocks/**",
+        "contract/**",
+        "src/test/**",
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "src/main.tsx"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    },
+    {
+      "files": [
+        "src/components/ui/**",
+        "src/app/router.tsx"
+      ],
+      "rules": {
+        "react/only-export-components": "off",
+        "jsx-a11y/label-has-associated-control": "off",
+        "jsx-a11y/no-noninteractive-element-interactions": "off",
+        "jsx-a11y/click-events-have-key-events": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "public/mockServiceWorker.js",
+    "dist",
+    "dist-demo"
+  ]
+}
