@@ -66,6 +66,12 @@ A production build contains the mock API only when `VITE_ENABLE_MOCKS` and `VITE
 
 To connect Laravel, all at once or one module at a time, follow “Switching to the real API” in `BACKEND-HANDOFF.md`.
 
+## Hosting the demo
+
+`vercel.json` makes Vercel build the demo and serve `dist-demo`, because the production build can only show errors until
+there is an API. It also answers every address of a page with `index.html`, so that links and page refreshes work. Another
+host needs the same rule.
+
 ## Folders
 
 | Folder | Content |

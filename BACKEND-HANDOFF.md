@@ -916,6 +916,8 @@ They are read when the application is built or the development server starts, no
 
 For the real site run `npm run build`. The mocks and their data are not in the result, also when `VITE_ENABLE_MOCKS=true` was left in the environment.
 
+Until then `vercel.json` makes Vercel publish the demo. For the real site, change its `buildCommand` to `npm run build` and its `outputDirectory` to `dist`, and set `VITE_API_URL` in the project settings of Vercel.
+
 ### One module at a time
 
 ```sh
