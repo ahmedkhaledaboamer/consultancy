@@ -1,7 +1,7 @@
 {
   "title": "Accounting",
   "description": "The firm's own books. Client money is kept apart and is never income.",
-  "tabs": { "label": "Accounting sections", "accounts": "Chart of accounts", "journal": "Journal", "expenses": "Office expenses", "reports": "Reports", "periods": "Closing months" },
+  "tabs": { "label": "Accounting sections", "accounts": "Chart of accounts", "journal": "Journal", "expenses": "Office expenses", "supplierInvoices": "Supplier invoices", "reports": "Reports", "periods": "Closing months" },
   "type": { "asset": "Assets", "liability": "Liabilities", "equity": "Equity", "revenue": "Revenue", "expense": "Expenses" },
   "source": {
     "manual": "Manual entry", "invoice": "Invoice", "payment": "Client payment", "credit_note": "Credit note", "client_expense": "Expense for a client",
@@ -53,7 +53,20 @@
     "reverseTitle": "Reverse this expense", "reverseText": "The expense stays in the list, marked as reversed, and a linked entry takes it out of the books today.",
     "reverseAction": "Reverse expense", "reversedDone": "Expense reversed.", "recorded": "Recorded", "reversed": "Reversed", "entry": "Entry",
     "pendingTotals": "VAT and total appear once the amount and category are filled in.",
-    "vatHint": "Whether VAT on a cost can be recovered must be confirmed by a tax adviser."
+    "vatHint": "Whether VAT on a cost can be recovered must be confirmed by a tax adviser.",
+    "fromInvoice": "Invoice {{number}}", "reverseOpens": "The invoice of the supplier is open again afterwards."
+  },
+  "supplierInvoices": {
+    "note": "Invoices the firm receives. Enter them by hand: this system is not connected to an e-invoicing provider, so nothing arrives by itself.",
+    "search": "Search supplier, number or TRN", "empty": "No supplier invoices match.", "new": "Add invoice", "edit": "Edit supplier invoice", "editOf": "Edit {{id}}",
+    "save": "Save invoice", "saved": "Supplier invoice saved.",
+    "supplier": "Supplier", "trn": "TRN of the supplier", "trnHint": "Leave it empty when the supplier is not registered for VAT.", "number": "Invoice number", "issued": "Invoice date", "due": "Due date",
+    "vatOnInvoice": "VAT on the invoice", "vatOnInvoiceHint": "Only when the supplier rounded it in another way.",
+    "file": "File", "fileKept": "{{name}} stays unless you choose another file.", "noFile": "No file", "download": "Download the file of {{id}}",
+    "status": { "open": "To pay", "overdue": "Overdue", "paid": "Paid", "refused": "Refused" },
+    "pay": "Pay", "payOf": "Record the payment of {{id}}", "payTitle": "Record the payment", "payText": "Invoice {{number}} from {{supplier}} for {{total}} becomes an office expense.",
+    "paySave": "Record payment", "payDone": "Payment recorded.", "expense": "Expense",
+    "refuse": "Refuse invoice", "refuseOf": "Refuse {{id}}", "refuseTitle": "Refuse this invoice", "refuseText": "It stays in the list with the reason. The system does not tell the supplier.", "refuseDone": "Invoice refused."
   },
   "periods": {
     "note": "Nothing can be recorded in a closed month: no entry, payment, expense or fund movement. Months are closed in order.",

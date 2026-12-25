@@ -70,9 +70,29 @@ export interface DbOfficeExpense {
   tax_rate: number
   vat: Fils
   receipt: DbFile | null
+  supplier_invoice_id: string | null
   created_by: string
   created_at: string
   reversed: { reason: LocalizedText; date: string; by: string; at: string } | null
+}
+
+/** Whether it was paid follows from the office expense that points to it. */
+export interface DbSupplierInvoice {
+  id: string
+  supplier: string
+  trn: string | null
+  number: string
+  issued_on: string
+  due_on: string | null
+  net: Fils
+  tax_category: string
+  tax_rate: number
+  /** As printed on the invoice. */
+  vat: Fils
+  file: DbFile | null
+  created_by: string
+  created_at: string
+  refused: { reason: LocalizedText; by: string; at: string } | null
 }
 
 export interface DbPeriodEvent {
@@ -198,6 +218,7 @@ export interface OfficeTables {
   accounts: DbAccount[]
   journal: DbJournalEntry[]
   officeExpenses: DbOfficeExpense[]
+  supplierInvoices: DbSupplierInvoice[]
   /** Months up to and including this one are closed. */
   closedThrough: string | null
   periodEvents: DbPeriodEvent[]

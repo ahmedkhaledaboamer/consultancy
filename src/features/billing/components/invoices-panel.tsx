@@ -13,7 +13,8 @@ import { useFormat } from '@/lib/use-format'
 import { useList } from '@/lib/use-list-state'
 import { useInvoices } from '../hooks'
 import { INVOICE_STATUSES, type InvoiceItem } from '../types'
-import { EInvoiceBadge, InvoiceStatusBadge } from './badges'
+import { InvoiceStatusBadge } from './badges'
+import { EInvoiceLink } from './e-invoice-link'
 
 const FILTERS = ['search', 'client', 'status'] as const
 
@@ -94,7 +95,7 @@ function useInvoiceColumns({ withClient, withMatter }: { withClient: boolean; wi
       ) : '—',
     },
     { id: 'status', meta: { label: t('fields.status') }, enableSorting: true, cell: ({ row }) => <InvoiceStatusBadge status={row.original.status} /> },
-    { id: 'e_invoice', meta: { label: t('fields.eInvoice') }, enableSorting: false, cell: ({ row }) => <EInvoiceBadge status={row.original.e_invoice} /> },
+    { id: 'e_invoice', meta: { label: t('fields.eInvoice') }, enableSorting: false, cell: ({ row: { original } }) => <EInvoiceLink id={original.id} status={original.e_invoice} issued={original.issued_on !== null} /> },
     { id: 'total', meta: { label: t('fields.total'), align: 'end' }, enableSorting: true, cell: ({ row }) => <Money value={row.original.total} /> },
     { id: 'balance', meta: { label: t('fields.balance'), align: 'end' }, enableSorting: true, cell: ({ row }) => <Money value={row.original.balance} /> },
   ]

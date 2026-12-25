@@ -155,7 +155,7 @@ The body is `{ "message": "…" }`, ready to show. A 422 usually has `errors` as
 
 Uploading:
 
-The same three steps serve documents, papers of advocates and employees, and receipts of office expenses.
+The same three steps serve documents, papers of advocates and employees, receipts of office expenses and invoices of suppliers.
 
 1. `POST /uploads` with the name and size. The server checks the type and size and answers with an id.
 2. `PUT /uploads/{id}?offset=…` for each part of `chunk_bytes`. The answer says how much has arrived, so a broken upload continues where it stopped.
@@ -186,6 +186,7 @@ The frontend is ready for the points marked “ready”. The others also need wo
 | Virus scan | Scan each upload before anybody can open it | Not ready: there is no state for “being checked” |
 | Optimistic locking | See below | Not ready |
 | Audit log | One entry for every change, and for every look at a confidential file, a salary, a payslip of somebody else or the file of an identity paper: who, when, from where, before and after. The histories in the mock are short texts for readers and do not replace it | Nothing needed |
+| E-invoices | The file in the official format, the connection to the accredited service provider, its answers, and invoices of suppliers that arrive by themselves. Section 11 of `BACKEND-HANDOFF.md` has the details | Not built. People record by hand what they sent and what came back |
 | Reset of a password | The page that the link in the email opens, and its two requests | Not built |
 | Invitation | An email with a link that expires, and the page to choose a password. The mock sends nothing, and an invited person signs in with the demo password | Not built |
 | Setting up two factors | Enrolment, recovery codes and a lost device | Not built |
@@ -200,7 +201,7 @@ Today the last person to save wins. The proposal:
 - When it is no longer the present one, the server changes nothing and answers 409 with `{ "message": "…", "code": "stale_record", "current": { … } }`. The code tells it apart from other 409 answers.
 - The frontend keeps what was typed, says who changed the record, and offers to load the new version.
 
-First for: clients and KYC, matters, cases, hearings, deadlines, draft invoices, quotations, documents, tasks, draft journal entries, employees and their papers, draft payrolls, the permissions of a role, templates and the details of the firm. Issued invoices, payments, posted entries and posted client money never change, so they need none.
+First for: clients and KYC, matters, cases, hearings, deadlines, draft invoices, quotations, documents, tasks, draft journal entries, employees and their papers, draft payrolls, the permissions of a role, templates, the details of the firm, the settings for e-invoices and open invoices of suppliers. Issued invoices, payments, posted entries and posted client money never change, so they need none.
 
 ## Open questions
 
@@ -208,7 +209,7 @@ First for: clients and KYC, matters, cases, hearings, deadlines, draft invoices,
 
 1. **Typed text.** People type in one language, and the mock stores the same text for both. Should there be a second field, a translation, or one text with its language?
 2. **Creator and approver.** The mock keeps people from approving their own time, client money, leave and payroll. It allows one person to prepare and approve a KYC file, to draft and issue an invoice, to add and verify a deadline, to record a payment to an advocate, to type and post a journal entry, to record an office expense and to set a salary. Is that intended?
-3. **Billing for hidden matters.** An accountant can cancel a draft, record a payment and approve client money (as a partner) for a confidential matter without seeing what it is about. Creating, editing, issuing and crediting need access to the matter. Is this difference intended?
+3. **Billing for hidden matters.** An accountant can cancel a draft, record a payment, record an e-invoice as sent and approve client money (as a partner) for a confidential matter without seeing what it is about. Creating, editing, issuing and crediting need access to the matter. Is this difference intended?
 4. **Closing a matter.** It relies on a checklist that a person ticks. Should the server refuse it while there are open cases, deadlines, unbilled time, unpaid invoices or client money?
 5. **Removing a party** that a case names as opponent. The mock allows it.
 6. **Main contact.** Removing the main contact leaves a client without one.
@@ -228,15 +229,19 @@ First for: clients and KYC, matters, cases, hearings, deadlines, draft invoices,
 20. **New tax rates** start tomorrow at the earliest. A rate for today or for a day in the past cannot be entered. Is that enough?
 21. **Invited accounts.** How long is an invitation valid, and who can send it again or take it back? In the mock it never ends.
 22. **Notice on legal deadlines.** Every page with deadline rules says “Demo data - must be verified by a qualified lawyer”. The text is fixed, because a rule has no mark that a lawyer has checked it, as a kind of leave has with `verified`. Should rules get one, and who sets it?
+23. **Private persons as clients.** They need no e-invoice unless the form says that they buy the services for a business of their own. Who asks them, and is that enough proof?
+24. **Words on an e-invoice.** Lines carry general words such as “Professional services by the hour”, so nothing about a matter reaches the provider or the authority. The invoice that the client gets keeps the full text. Is that right?
+25. **Unpaid invoices of suppliers** are in no account and no report until somebody pays them, and they are paid as a whole. Should the books show what the firm owes, and are payments in parts needed?
+26. **Paying a supplier.** The accountant enters an invoice and also records its payment. Should somebody else approve it first?
 
 ### For the backend team
 
-23. **Paths.** `GET /consultants`, `GET /court-options` and `GET /leave-types` serve several modules or stand outside their own. Keep them where they are?
-24. **Numbers of records** such as `CL-…`, `INV-2026-0001` and `PAY-2026-01` are the ids in the addresses. Will the backend use them as keys, or add its own ids?
-25. **Life of a challenge token and of a session.** The mock sets no limit.
-26. **403 or 404** for a record that the user may not see. The mock answers 403, which confirms that the record exists. Only the portal answers 404.
-27. **A business rule in a 422 without a field**: archiving a client, approving KYC and issuing an invoice send only a message. Keep it, or give it a field?
-28. **Automatic entries of the books.** The mock works them out for each request. Will the backend do the same, or store an entry together with its document?
+27. **Paths.** `GET /consultants`, `GET /court-options` and `GET /leave-types` serve several modules or stand outside their own. Keep them where they are?
+28. **Numbers of records** such as `CL-…`, `INV-2026-0001` and `PAY-2026-01` are the ids in the addresses. Will the backend use them as keys, or add its own ids?
+29. **Life of a challenge token and of a session.** The mock sets no limit.
+30. **403 or 404** for a record that the user may not see. The mock answers 403, which confirms that the record exists. Only the portal answers 404.
+31. **A business rule in a 422 without a field**: archiving a client, approving KYC and issuing an invoice send only a message. Keep it, or give it a field?
+32. **Automatic entries of the books.** The mock works them out for each request. Will the backend do the same, or store an entry together with its document?
 
 ## All endpoints
 

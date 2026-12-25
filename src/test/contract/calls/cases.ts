@@ -1,5 +1,5 @@
 import { today } from '@/mocks/db/clock'
-import { as, send, upload } from '../harness'
+import { as, MATTER, send, upload } from '../harness'
 
 const NOTE = 'The dispute was settled'
 const YEAR = today().slice(0, 4)
@@ -11,9 +11,9 @@ const fields = {
 export default async function cases() {
   await send('getCourtOptions')
   await send('listCases', { query: { search: 'dubai', court: 'dubai_first_instance', level: 'first_instance', status: 'ongoing', sort: 'client' } })
-  await send('listCases', { query: { advocate: 'ADV-001', consultant: 'usr_002', matter: 'MAT-2025-005', per_page: 50 } })
+  await send('listCases', { query: { advocate: 'ADV-001', consultant: 'usr_002', matter: MATTER, per_page: 50 } })
   await send('listCaseMatters')
-  const { id } = await send<{ id: string }>('createCase', { body: { ...fields, matter_id: 'MAT-2025-005', level: 'first_instance', advocate_id: '' } })
+  const { id } = await send<{ id: string }>('createCase', { body: { ...fields, matter_id: MATTER, level: 'first_instance', advocate_id: '' } })
   const at = { path: { id } }
   await send('updateCase', { ...at, body: { ...fields, circuit_id: 'commercial_2' } })
   await send('updateCase', { ...at, body: { ...fields, type_id: '' }, status: 422 })

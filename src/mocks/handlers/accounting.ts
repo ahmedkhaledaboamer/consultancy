@@ -195,39 +195,55 @@ const entryAnswer = (user: DbUser, id: string, status = 200) => answer(toEntry(u
 // Office expenses
 
 function toOfficeExpense(user: DbUser, e: DbOfficeExpense): OfficeExpense {
+  const bill = db.supplierInvoices.find((row) => row.id === e.supplier_invoice_id)
   return {
     id: e.id, date: e.date, payee: e.payee, description: e.description, account: accountRef(e.account_id), paid_from: accountRef(e.paid_from),
     reference: e.reference, net: toMoney(e.net), tax_category: e.tax_category, tax_rate: toMoney(e.tax_rate), vat: toMoney(e.vat), total: toMoney(e.net + e.vat),
     receipt: e.receipt && { file_name: e.receipt.file_name, size: e.receipt.size }, recorded_by: person(e.created_by), entry_id: `AJ-${e.id}`,
     reversed: e.reversed && { reason: e.reversed.reason, date: e.reversed.date, by: person(e.reversed.by), entry_id: `AJ-${e.id}-R` },
     can_reverse: can(user, 'accounting.manage') && !e.reversed,
+    supplier_invoice: bill ? { id: bill.id, number: bill.number } : null,
   }
 }
 
-function readExpense(body: Body) {
+/** What a cost was for and how it was paid. Also for an invoice of a supplier. */
+export function readCost(body: Body) {
   const errors: Errors = {}
-  const [date, payee, description] = [text(body.date), text(body.payee), text(body.description)]
+  const [date, description] = [text(body.date), text(body.description)]
   const problem = dateError(date)
   if (problem) errors.date = problem
-  if (!payee) errors.payee = REQUIRED
   if (!description) errors.description = REQUIRED
   const [account, from] = [findAccount(body.account_id), findAccount(body.paid_from)]
   if (!account) errors.account_id = REQUIRED
   else if (!usesOf(account).includes('expense')) errors.account_id = account.active ? INVALID : INACTIVE
   if (!from) errors.paid_from = REQUIRED
   else if (!usesOf(from).includes('payment')) errors.paid_from = from.active ? INVALID : INACTIVE
+  return {
+    errors, values: { date, description: typed(description), account_id: account?.id ?? '', paid_from: from?.id ?? '', reference: text(body.reference) },
+  }
+}
+
+/** The amount before VAT and the VAT on it, at the rate of the day. */
+export function readAmount(body: Body, date: string, errors: Errors) {
   const net = parseHundredths(body.net)
   if (!net) errors.net = INVALID
   const category = db.taxCategories.find((c) => c.code === body.tax_category)
   if (!category) errors.tax_category = REQUIRED
-  const rate = category && DATE.test(date) ? rateOn(category.code, date) : 0
-  return {
-    errors,
-    values: {
-      date, payee, description: typed(description), account_id: account?.id ?? '', paid_from: from?.id ?? '', reference: text(body.reference),
-      net: net ?? 0, tax_category: category?.code ?? '', tax_rate: rate, vat: vatAt(net ?? 0, rate),
-    },
-  }
+  const tax_rate = category && DATE.test(date) ? rateOn(category.code, date) : 0
+  return { net: net ?? 0, tax_category: category?.code ?? '', tax_rate, vat: vatAt(net ?? 0, tax_rate) }
+}
+
+function readExpense(body: Body) {
+  const { errors, values } = readCost(body)
+  const payee = text(body.payee)
+  if (!payee) errors.payee = REQUIRED
+  return { errors, values: { ...values, payee, ...readAmount(body, values.date, errors) } }
+}
+
+export function addOfficeExpense(user: DbUser, values: Omit<DbOfficeExpense, 'id' | 'created_by' | 'created_at' | 'reversed'>): DbOfficeExpense {
+  const expense: DbOfficeExpense = { ...values, id: nextId('OEX-', db.officeExpenses), created_by: user.id, created_at: nowIso(), reversed: null }
+  db.officeExpenses.push(expense)
+  return expense
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -473,8 +489,10 @@ export const accountingHandlers = [
   })),
 
   http.post(url('/accounting/expenses/preview'), guarded('accounting.manage', async ({ request }) => {
-    const { values } = readExpense(await readBody(request))
-    return HttpResponse.json({ data: { tax_rate: toMoney(values.tax_rate), vat: toMoney(values.vat), total: toMoney(values.net + values.vat) } })
+    const body = await readBody(request)
+    const { net, tax_rate, vat: atRate } = readAmount(body, text(body.date), {})
+    const vat = parseHundredths(body.vat) ?? atRate
+    return HttpResponse.json({ data: { tax_rate: toMoney(tax_rate), vat: toMoney(vat), total: toMoney(net + vat) } })
   })),
 
   http.post(url('/accounting/expenses'), financial('accounting.manage', async ({ request, user }) => {
@@ -484,11 +502,7 @@ export const accountingHandlers = [
     if (error) errors.receipt = error
     if (bad(errors)) return invalid(request, errors)
     if (upload) takeUpload(upload)
-    const expense: DbOfficeExpense = {
-      ...values, id: nextId('OEX-', db.officeExpenses), receipt: upload && fileOf(upload), created_by: user.id, created_at: nowIso(), reversed: null,
-    }
-    db.officeExpenses.push(expense)
-    return answer(toOfficeExpense(user, expense), 201)
+    return answer(toOfficeExpense(user, addOfficeExpense(user, { ...values, receipt: upload && fileOf(upload), supplier_invoice_id: null })), 201)
   })),
 
   http.post(url('/accounting/expenses/:id/reverse'), financial('accounting.manage', async ({ request, params, user }) => {

@@ -4,15 +4,21 @@ import type { ActivityItem, IsoDate, IsoDateTime, LocalizedText, MatterRef, Mone
 export const INVOICE_STATUSES = ['draft', 'issued', 'partially_paid', 'paid', 'overdue', 'credited', 'cancelled'] as const
 export type InvoiceStatus = (typeof INVOICE_STATUSES)[number]
 
-export const E_INVOICE_STATUSES = ['not_sent', 'pending', 'accepted', 'rejected'] as const
+export const E_INVOICE_STATUSES = ['not_required', 'not_sent', 'pending', 'accepted', 'rejected'] as const
 export type EInvoiceStatus = (typeof E_INVOICE_STATUSES)[number]
+
+/** The reasons for a credit note in the rules for e-invoices. */
+export const CREDIT_KINDS = ['price_changed', 'tax_error', 'cancelled', 'returned', 'supply_changed', 'volume_discount'] as const
+export type CreditKind = (typeof CREDIT_KINDS)[number]
 
 export const QUOTATION_STATUSES = ['draft', 'sent', 'accepted', 'declined', 'expired', 'converted'] as const
 export type QuotationStatus = (typeof QUOTATION_STATUSES)[number]
 
 export const PAYMENT_METHODS = ['bank_transfer', 'cheque', 'card', 'cash'] as const
+/** How the client is asked to pay an invoice. */
+export type PaymentMeans = (typeof PAYMENT_METHODS)[number]
 /** Money from client funds arrives only through an approved transfer. */
-export type PaymentMethod = (typeof PAYMENT_METHODS)[number] | 'client_funds'
+export type PaymentMethod = PaymentMeans | 'client_funds'
 
 export const LINE_KINDS = ['time', 'expense', 'fixed', 'milestone', 'retainer', 'other'] as const
 export type LineKind = (typeof LINE_KINDS)[number]
@@ -146,7 +152,9 @@ export interface CreditNoteItem {
   invoice_id: string
   client: { id: string; name: LocalizedText }
   issued_on: IsoDate
+  kind: CreditKind
   reason: LocalizedText | null
+  e_invoice: EInvoiceStatus
   net: Money
   vat: Money
   total: Money
@@ -156,6 +164,7 @@ export interface Invoice extends Omit<InvoiceItem, 'client'> {
   client: Party
   supply_date: IsoDate
   payment_terms_days: number
+  payment_means: PaymentMeans
   notes: LocalizedText
   quotation_id: string | null
   lines: InvoiceLine[]
@@ -179,6 +188,12 @@ export interface CreditNote extends Omit<CreditNoteItem, 'client'> {
   client: Party
   matter: MatterRef
   invoice_issued_on: IsoDate
+  /** The day of the change it is about. The time limit for sending it counts from here. */
+  occurred_on: IsoDate
+  /** The value before VAT that was invoiced, less earlier credit notes. */
+  invoiced_net: Money
+  /** What that value should have been. */
+  correct_net: Money
   lines: InvoiceLine[]
   totals: Totals
   issued_by: Person
@@ -190,6 +205,7 @@ export interface InvoiceInput {
   matter_id: string
   supply_date: string
   payment_terms_days: string
+  payment_means: string
   notes: string
   lines: LineInput[]
 }
@@ -203,6 +219,8 @@ export interface PaymentInput {
 
 /** Amounts before VAT to credit, by line. */
 export interface CreditInput {
+  kind: string
+  occurred_on: string
   reason: string
   lines: { line_id: string; net: string }[]
 }

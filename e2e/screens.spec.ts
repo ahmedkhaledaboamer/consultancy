@@ -43,7 +43,7 @@ const screens: Record<string, (page: Page, options: Parameters<typeof open>[2]) 
       documents: '/documents', templates: '/documents/templates', 'PDF document': '/documents/DOC-0030', 'image document': '/documents/DOC-0029',
       'other document': '/documents/DOC-0013', tasks: '/tasks', 'task details': '/tasks/TSK-0001', 'week grid': '/timesheets', 'time entries': '/timesheets?tab=entries',
       'time approvals': '/timesheets?tab=approvals', invoices: '/billing', quotations: '/billing?tab=quotations', expenses: '/billing?tab=expenses',
-      'credit notes': '/billing?tab=credits', aging: '/billing?tab=aging', 'new invoice': '/billing/invoices/new', 'new quotation': '/billing/quotations/new',
+      'credit notes': '/billing?tab=credits', 'e-invoices': '/billing?tab=e-invoices', aging: '/billing?tab=aging', 'new invoice': '/billing/invoices/new', 'new quotation': '/billing/quotations/new',
       'fund balances': '/client-funds', 'fund movements': '/client-funds?tab=movements', 'fund approvals': '/client-funds?tab=approvals',
       'fund ledger': '/client-funds/CL-1002', 'fund statement': '/client-funds/statement?client=CL-1004',
     }).map(([name, path]) => [name, (page: Page, options: Parameters<typeof open>[2]) => open(page, path, options)]),
@@ -61,6 +61,20 @@ const screens: Record<string, (page: Page, options: Parameters<typeof open>[2]) 
         },
       ],
     ),
+  ),
+  ...Object.fromEntries(
+    Object.entries({
+      'e-invoice to send': 'status=not_sent&kind=invoice', 'e-invoice of a credit note': 'kind=credit_note', 'pending e-invoice': 'status=pending', 'rejected e-invoice': 'status=rejected',
+      'accepted e-invoice': 'status=accepted', 'invoice without e-invoice': 'status=not_required',
+    }).map(([name, filter]) => [
+      name,
+      async (page: Page, options: Parameters<typeof open>[2]) => {
+        await open(page, '/billing', options)
+        await expect(page.getByRole('table')).toBeVisible()
+        const [first] = await ask<{ id: string }[]>(page, `/e-invoices?${filter}`)
+        await page.goto(`/billing/e-invoices/${first!.id}`)
+      },
+    ]),
   ),
   'new matter': (page, options) => open(page, '/matters/new', options),
   ...Object.fromEntries(
@@ -136,7 +150,7 @@ for (const language of ['en', 'ar'] as const) {
 const EMPTY: Record<string, RegExp> = {
   '/clients': /No clients yet/, '/conflicts': /No checks have been run/, '/matters': /No matters yet/, '/documents': /No documents here yet/, '/tasks': /No tasks/,
   '/cases': /No cases to show/, '/hearings': /No hearings in these dates/, '/deadlines': /No deadlines to show/, '/advocates': /No advocates to show/,
-  '/timesheets?tab=entries': /No time entries here/, '/billing': /No invoices here/, '/client-funds': /No money is held for clients/,
+  '/timesheets?tab=entries': /No time entries here/, '/billing': /No invoices here/, '/billing?tab=e-invoices': /No e-invoices here/, '/client-funds': /No money is held for clients/,
 }
 
 for (const path of Object.keys(EMPTY)) {

@@ -12,7 +12,10 @@ const LINES = {
   'lines.*.discount_value': 'With a discount: up to 100 percent, or up to the amount of the line.',
   'lines.*.tax_category': 'One of the tax categories in the settings.',
 }
-const INVOICE = { ...PLACE, supply_date: 'Required, `YYYY-MM-DD`.', payment_terms_days: '0 to 999.', ...LINES }
+const INVOICE = {
+  ...PLACE, supply_date: 'Required, `YYYY-MM-DD`.', payment_terms_days: '0 to 999.',
+  payment_means: 'How the client is asked to pay: `bank_transfer`, `cheque`, `card` or `cash`.', ...LINES,
+}
 const QUOTATION = {
   ...PLACE, title: REQUIRED, valid_until: 'Required, today or later.', ...LINES,
   'lines.*.description': REQUIRED, 'lines.*.quantity': 'A positive number.', 'lines.*.unit_price': 'A decimal string above zero.',
@@ -24,6 +27,7 @@ const EXPENSE = {
 }
 const NOT_ISSUED = { 409: 'The invoice is a draft or cancelled. Also while a request with the same key is still running.' }
 const WRONG_STEP = { 409: 'The quotation is not at that stage, or its validity has ended. Also while a request with the same key is still running.' }
+const KEPT = 'The details of the firm and the client are stored with it. Later changes do not reach it, except while its e-invoice still has to be sent: recording that stores them again.'
 const NUMBERS = 'Numbers run by year without a gap, such as `INV-2026-0001`. A cancelled draft keeps its number.'
 
 export const billing: ContractModule = {
@@ -97,7 +101,8 @@ export const billing: ContractModule = {
       ok: { status: 200, one: 'Invoice' },
       rules: [
         'The status is worked out from the balance and the due date: partially paid, paid, overdue and credited are never set by hand.',
-        'An issued invoice shows the firm as it was on the issue date. A draft shows it as it is now.',
+        'An issued invoice shows the firm and the client as they are stored with it. A draft shows them as they are now.',
+        '`e_invoice` is the status of its e-invoice. A draft shows what it would be if it were issued today.',
       ],
     },
     {
@@ -117,7 +122,8 @@ export const billing: ContractModule = {
       ok: { status: 200, one: 'Invoice' },
       rules: ['The issue date is today, and the due date follows from the payment terms.', 'The person who made the draft may also issue it. See the open questions.'],
       effects: [
-        'The time on the invoice becomes `billed`.', 'The details of the firm are stored with the invoice.', 'The entry is in the books, dated today.',
+        'The time on the invoice becomes `billed`.', KEPT, 'The entry is in the books, dated today.',
+        'It needs an e-invoice, unless the client is a private person or the start date in the settings has not come. Then everybody with `billing.manage` is notified, except the user.',
         'The people of the client find it in their portal and are notified with its number, unless the matter is confidential.',
       ],
       audit: 'Invoice issued (history of the invoice)',
@@ -149,18 +155,23 @@ export const billing: ContractModule = {
       id: 'createCreditNote', method: 'post', path: '/billing/invoices/{id}/credit-notes', service: ['billingApi.credit'], access: 'billing.approve', matter: VISIBLE, financial: true,
       summary: 'Issues a credit note against an issued invoice.',
       body: 'CreditInput',
-      validation: { reason: REASON, lines: 'At least one amount.', 'lines.*.net': 'Before VAT, up to what is left to credit on the line.' },
+      validation: {
+        kind: 'Required, one of the reasons for a credit note in the rules for e-invoices.',
+        occurred_on: 'Required, the day of the change. Not in the future, and not before the supply date of the invoice or its issue date, whichever came first.',
+        reason: REASON, lines: 'At least one amount.',
+        'lines.*.net': 'Before VAT, up to what is left to credit on the line.',
+      },
       errors: NOT_ISSUED,
       ok: { status: 201, one: 'CreditNote' },
       rules: ['VAT follows the rate of the original line. The last credit on a line takes the VAT that is left.', 'Time on a credited line stays `billed`. See the open questions.', 'When more was paid and credited than invoiced, `owed_to_client` shows it. There is no refund flow.'],
-      effects: ['The details of the firm are stored with the credit note.', 'The entry is in the books, dated today.'],
+      effects: [KEPT, 'The entry is in the books, dated today.', 'It needs an e-invoice when its invoice does. Then everybody with `billing.manage` is notified, except the user.'],
       audit: 'Credit note {id} issued (history of the invoice)',
     },
     {
       id: 'getReceipt', method: 'get', path: '/billing/receipts/{id}', service: ['billingApi.receipt'], access: 'billing.view',
       summary: 'One payment as a receipt to print.',
       ok: { status: 200, one: 'Receipt' },
-      rules: ['It shows the present details of the firm, not those of the payment date.'],
+      rules: ['It shows the present details of the firm and the client, not those of the payment date.'],
     },
     {
       id: 'listCreditNotes', method: 'get', path: '/billing/credit-notes', service: ['billingApi.creditNotes'], access: 'billing.view', matter: MASKED,
@@ -171,7 +182,10 @@ export const billing: ContractModule = {
       id: 'getCreditNote', method: 'get', path: '/billing/credit-notes/{id}', service: ['billingApi.creditNote'], access: 'billing.view', matter: MASKED,
       summary: 'One credit note.',
       ok: { status: 200, one: 'CreditNote' },
-      rules: ['It shows the firm as it was on the issue date.'],
+      rules: [
+        'It shows the firm and the client as they are stored with it.',
+        '`invoiced_net` and `correct_net` are the value on the invoice and the right one, which a tax credit note has to show. A later note starts from what the earlier ones left.',
+      ],
     },
     {
       id: 'listQuotations', method: 'get', path: '/billing/quotations', service: ['billingApi.quotations'], access: 'billing.view', matter: MASKED,
@@ -220,7 +234,10 @@ export const billing: ContractModule = {
       summary: 'Makes a draft invoice from an accepted quotation. Only once.',
       errors: WRONG_STEP,
       ok: { status: 201, one: 'Invoice' },
-      rules: ['The lines do not count towards an agreed fixed fee or milestone. See the open questions.', 'The supply date is today, and VAT is worked out again with the rates of today.'],
+      rules: [
+        'The lines do not count towards an agreed fixed fee or milestone. See the open questions.', 'The supply date is today, and VAT is worked out again with the rates of today.',
+        'The client is asked to pay by bank transfer. The draft can be changed.',
+      ],
       effects: ['The quotation becomes `converted`.', 'Notifies the people who can issue the invoice.'],
       audit: 'Draft created (history of the invoice)',
     },

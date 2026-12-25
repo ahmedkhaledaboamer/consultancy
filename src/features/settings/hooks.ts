@@ -3,7 +3,7 @@ import type { Permission, Role } from '@/lib/permissions'
 import { sessionKey } from '@/lib/query-client'
 import { useApiMutation } from '@/lib/use-api-mutation'
 import { settingsApi } from './api'
-import type { FirmInput, TaxRateInput, TemplateEditInput, UserFilters, UserInput } from './types'
+import type { EInvoicingInput, FirmInput, TaxRateInput, TemplateEditInput, UserFilters, UserInput } from './types'
 
 export const useUsers = (filters: UserFilters) =>
   useQuery({ queryKey: ['settings', 'users', filters], queryFn: ({ signal }) => settingsApi.users(filters, signal), placeholderData: keepPreviousData })
@@ -13,6 +13,8 @@ export const useSettingsTemplates = () => useQuery({ queryKey: ['settings', 'tem
 export const useSettingsTemplate = (id: string) =>
   useQuery({ queryKey: ['settings', 'template', id], queryFn: ({ signal }) => settingsApi.template(id, signal), enabled: id !== '' })
 export const useFirm = () => useQuery({ queryKey: ['settings', 'firm'], queryFn: ({ signal }) => settingsApi.firm(signal) })
+export const useEInvoicingSettings = () =>
+  useQuery({ queryKey: ['settings', 'e-invoicing'], queryFn: ({ signal }) => settingsApi.eInvoicing(signal) })
 export const useSettingsActivity = (area: string) =>
   useQuery({ queryKey: ['settings', 'activity', area], queryFn: ({ signal }) => settingsApi.activity(area, signal) })
 
@@ -41,3 +43,4 @@ export const useSaveTemplate = (id?: string) =>
   useApiMutation((input: TemplateEditInput) => (id ? settingsApi.updateTemplate(id, input) : settingsApi.createTemplate(input)))
 export const useSetTemplateActive = () => useApiMutation(({ id, active }: { id: string; active: boolean }) => settingsApi.setTemplateActive(id, active))
 export const useSaveFirm = () => useApiMutation((input: FirmInput) => settingsApi.updateFirm(input))
+export const useSaveEInvoicing = () => useApiMutation((input: EInvoicingInput) => settingsApi.updateEInvoicing(input))

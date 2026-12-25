@@ -1,24 +1,24 @@
 import { vi } from 'vitest'
 import { db } from '@/mocks/db'
 import { today } from '@/mocks/db/clock'
-import { as, send, upload } from '../harness'
+import { as, MATTER, send, upload } from '../harness'
 
 const REASON = 'Checked against the file'
 
 export default async function documents() {
   await send('getDocumentSettings')
   await send('getDocumentFolders')
-  await send('getDocumentFolders', { query: { client: 'CL-1006', matter: 'MAT-2025-005', folder: 'FLD-001' } })
+  await send('getDocumentFolders', { query: { client: 'CL-1006', matter: MATTER, folder: 'FLD-001' } })
   await send('getDocumentFolders', { query: { client: 'NOPE' }, status: 404 })
   await send('createDocumentFolder', { body: { name: 'Sample folder', client_id: 'CL-1006', matter_id: '' } })
   await send('createDocumentFolder', { body: { name: 'Sample folder', client_id: 'CL-1006', matter_id: '' }, status: 422 })
   await send('createDocumentFolder', { body: { name: 'Sample folder', client_id: 'NOPE', matter_id: '' }, status: 404 })
-  await send('listDocuments', { query: { client: 'CL-1006', matter: 'MAT-2025-005', sort: 'title', per_page: 20 } })
+  await send('listDocuments', { query: { client: 'CL-1006', matter: MATTER, sort: 'title', per_page: 20 } })
   await send('listDocuments', { query: { search: 'report', status: 'approved', category: 'evidence', folder: 'FLD-001' } })
   await send('listDocuments', { query: { show: 'archived' } })
 
   const terms = { parties: 'Sample Seller and Sample Buyer', starts_on: today(), ends_on: '2030-12-31', renewal_notice_days: '30', value: '10000.00' }
-  const details = { title: 'Sample contract', client_id: 'CL-1006', matter_id: 'MAT-2025-005', folder_id: 'FLD-001', category: 'contract', confidential: false, contract: terms }
+  const details = { title: 'Sample contract', client_id: 'CL-1006', matter_id: MATTER, folder_id: 'FLD-001', category: 'contract', confidential: false, contract: terms }
   const { id } = await send<{ id: string }>('createDocument', { body: { ...details, upload_id: await upload() } })
   await send('createDocument', { body: details, status: 422 })
   await send('updateDocument', { path: { id }, body: { ...details, title: 'Sample contract, signed copy' } })
@@ -47,7 +47,7 @@ export default async function documents() {
   await send('unarchiveDocument', { path: { id: 'DOC-0001' }, status: 409 })
 
   await send('listDocumentTemplates')
-  const choice = { client_id: 'CL-1006', matter_id: 'MAT-2025-005', date: today() }
+  const choice = { client_id: 'CL-1006', matter_id: MATTER, date: today() }
   await send('previewDocumentTemplate', { path: { id: 'nda-en' }, body: choice })
   await send('previewDocumentTemplate', { path: { id: 'closing-ar' }, body: { client_id: '', matter_id: '', date: '' } })
   await send('createDocumentFromTemplate', { path: { id: 'nda-en' }, body: { client_id: '', matter_id: '', date: '' }, status: 422 })

@@ -1,4 +1,6 @@
-import type { BalanceSheet, EntryLineInput, OfficeExpenseInput, ProfitLoss, Reconciliation, TrialBalance, VatSummary } from '@/features/accounting/types'
+import type {
+  BalanceSheet, EntryLineInput, OfficeExpenseInput, ProfitLoss, Reconciliation, SupplierInvoiceInput, TrialBalance, VatSummary,
+} from '@/features/accounting/types'
 import type { Money } from '@/lib/types'
 
 export interface AccountStatusRequest {
@@ -18,6 +20,8 @@ export interface ExpensePreviewRequest {
   date: string
   net: string
   tax_category: string
+  /** What the invoice says, when the supplier rounded in another way. */
+  vat?: string
 }
 
 export interface ExpensePreview {
@@ -29,6 +33,9 @@ export interface ExpensePreview {
 
 /** The form with the file replaced by the id of its upload. */
 export type OfficeExpenseRequest = Omit<OfficeExpenseInput, 'receipt'> & { receipt: string | null }
+
+/** The form with the file replaced by the id of its upload. */
+export type SupplierInvoiceRequest = Omit<SupplierInvoiceInput, 'file'> & { file: string | null }
 
 export interface ClosePeriodRequest {
   /** `YYYY-MM` */

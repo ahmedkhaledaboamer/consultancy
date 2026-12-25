@@ -15,7 +15,7 @@ import { useFormSubmit } from '@/lib/use-form-submit'
 import { useFormat } from '@/lib/use-format'
 import { isMoney, money, optionalMoney, reason, requiredDate, requiredText } from '@/lib/validation'
 import { useCreditInvoice, usePreview, useRecordPayment } from '../hooks'
-import { PAYMENT_METHODS, type Invoice, type PaymentMethod } from '../types'
+import { CREDIT_KINDS, PAYMENT_METHODS, type Invoice, type PaymentMethod } from '../types'
 import { TotalsList } from './totals'
 
 const paymentSchema = z.object({ amount: money, paid_on: requiredDate, method: requiredText, reference: requiredText })
@@ -57,7 +57,7 @@ export function PaymentDialog({ invoice, onClose }: { invoice: Invoice; onClose:
   )
 }
 
-const creditSchema = z.object({ reason, lines: z.array(z.object({ line_id: z.string(), net: optionalMoney })) })
+const creditSchema = z.object({ kind: requiredText, occurred_on: requiredDate, reason, lines: z.array(z.object({ line_id: z.string(), net: optionalMoney })) })
 type CreditForm = z.infer<typeof creditSchema>
 
 /** Asks for the amounts, shows what the API makes of them, and issues only after a second look. */
@@ -69,7 +69,7 @@ export function CreditDialog({ invoice, onClose }: { invoice: Invoice; onClose: 
   const [confirming, setConfirming] = useState<CreditForm>()
   const form = useForm({
     resolver: zodResolver(creditSchema),
-    defaultValues: { reason: '', lines: invoice.lines.map((line) => ({ line_id: line.id, net: '' })) },
+    defaultValues: { kind: '', occurred_on: '', reason: '', lines: invoice.lines.map((line) => ({ line_id: line.id, net: '' })) },
   })
   const settled = JSON.parse(useDebounced(JSON.stringify(useWatch({ control: form.control, name: 'lines' })), 300)) as CreditForm['lines']
   const filled = settled.some((line) => line.net) && settled.every((line) => isMoney(line.net.trim()))
@@ -91,6 +91,8 @@ export function CreditDialog({ invoice, onClose }: { invoice: Invoice; onClose: 
         onSubmit={(event) => void review(event)}
         onClose={onClose}
       >
+        <SelectField name="kind" label={t('credit.kindLabel')} options={CREDIT_KINDS.map((value) => ({ value, label: t(`credit.kind.${value}`) }))} />
+        <TextField name="occurred_on" label={t('credit.occurred')} hint={t('credit.occurredHint')} type="date" script="code" />
         <TextAreaField name="reason" label={t('fields.reason')} />
         <ol className="divide-y rounded-lg border">
           {invoice.lines.map((line, index) => (
@@ -111,6 +113,8 @@ export function CreditDialog({ invoice, onClose }: { invoice: Invoice; onClose: 
           facts={[
             { label: t('fields.client'), value: format.text(invoice.client.name) },
             { label: t('fields.invoice'), value: <Ref>{invoice.id}</Ref> },
+            { label: t('credit.kindLabel'), value: CREDIT_KINDS.filter((value) => value === confirming.kind).map((value) => t(`credit.kind.${value}`)) },
+            { label: t('credit.occurred'), value: format.date(confirming.occurred_on) },
             ...(preview.data ? [{ label: t('totals.total'), value: <Money value={preview.data.totals.total} /> }] : []),
           ]}
           onConfirm={async () => {

@@ -1,5 +1,5 @@
 import { db } from '@/mocks/db'
-import { as, send } from '../harness'
+import { as, MATTER, send } from '../harness'
 
 export default async function portal() {
   as('client')
@@ -14,7 +14,7 @@ export default async function portal() {
   await send('listPortalInvoices', { query: { status: 'overdue', sort: '-balance' } })
   await send('getPortalInvoice', { path: { id: invoice!.id } })
   // Another client’s matter does not exist here.
-  await send('getPortalMatter', { path: { id: 'MAT-2025-005' }, status: 404 })
+  await send('getPortalMatter', { path: { id: MATTER }, status: 404 })
 
   // An account that lost its client sees nothing at all.
   delete db.users.find((user) => user.demo && user.role === 'client')!.client_id

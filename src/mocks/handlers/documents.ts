@@ -53,10 +53,13 @@ async function isGenuine(file: Blob, fileName: string): Promise<boolean> {
   return !signature || signature.every((byte, i) => start[i] === byte)
 }
 
-const storedBytes = () =>
-  sum(db.documents.flatMap((d) => d.versions).map((version) => (version.key && !version.restored_from ? version.size : 0))) +
-  sum(db.advocateFiles.map((file) => file.size)) +
-  sum([...db.officeExpenses.map((e) => e.receipt), ...db.employeeDocuments.map((d) => d.file)].map((file) => file?.size ?? 0))
+function storedBytes(): number {
+  const others = [...db.officeExpenses.map((e) => e.receipt), ...db.supplierInvoices.map((s) => s.file), ...db.employeeDocuments.map((d) => d.file)]
+  // The expense for a supplier's invoice shows the file of that invoice.
+  const sizes = new Map(others.flatMap((file) => (file ? [[file.key, file.size]] : [])))
+  return sum(db.documents.flatMap((d) => d.versions).map((version) => (version.key && !version.restored_from ? version.size : 0))) +
+    sum(db.advocateFiles.map((file) => file.size)) + sum([...sizes.values()])
+}
 
 
 // ---------------------------------------------------------------------------------------------

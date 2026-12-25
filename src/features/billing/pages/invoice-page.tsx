@@ -14,7 +14,8 @@ import { StatusBadge } from '@/components/common/status-badge'
 import { RowsSkeleton, Widget } from '@/components/common/widget'
 import { Button } from '@/components/ui/button'
 import { useFormat } from '@/lib/use-format'
-import { EInvoiceBadge, InvoiceStatusBadge } from '../components/badges'
+import { InvoiceStatusBadge } from '../components/badges'
+import { EInvoiceLink } from '../components/e-invoice-link'
 import { CreditDialog, PaymentDialog } from '../components/invoice-dialogs'
 import { LinesTable } from '../components/lines-table'
 import { TotalsList } from '../components/totals'
@@ -64,7 +65,7 @@ function InvoiceView({ invoice }: { invoice: Invoice }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm">
           <InvoiceStatusBadge status={status} />
           {status === 'overdue' && <span className="text-destructive">{t('list.late', { count: invoice.days_overdue })}</span>}
-          <span className="flex items-center gap-1.5"><span className="text-muted-foreground">{t('fields.eInvoice')}:</span><EInvoiceBadge status={invoice.e_invoice} /></span>
+          <span className="flex items-center gap-1.5"><span className="text-muted-foreground">{t('fields.eInvoice')}:</span><EInvoiceLink id={invoice.id} status={invoice.e_invoice} issued={invoice.issued_on !== null} /></span>
           <span className="text-muted-foreground">{t('eInvoice.hint')}</span>
         </div>
       </header>
@@ -93,6 +94,7 @@ function InvoiceView({ invoice }: { invoice: Invoice }) {
                 { label: t('fields.due'), value: invoice.due_on && format.date(invoice.due_on) },
                 { label: t('fields.supply'), value: format.date(invoice.supply_date) },
                 { label: t('fields.terms'), value: format.number(invoice.payment_terms_days) },
+                { label: t('fields.paymentMeans'), value: t(`method.${invoice.payment_means}`) },
                 { label: t('fields.createdBy'), value: format.text(invoice.created_by.name) },
                 ...(invoice.issued_by ? [{ label: t('fields.issuedBy'), value: format.text(invoice.issued_by.name) }] : []),
                 ...(format.text(invoice.notes) ? [{ label: t('fields.notes'), value: <bdi>{format.text(invoice.notes)}</bdi>, wide: true }] : []),
@@ -194,7 +196,11 @@ function CreditNotes({ invoice }: { invoice: Invoice }) {
         {invoice.credit_notes.map((note) => (
           <li key={note.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
             <div>
-              <Link to={`/billing/credit-notes/${note.id}`} className="font-medium text-primary underline-offset-4 hover:underline"><Ref>{note.id}</Ref></Link>
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <Link to={`/billing/credit-notes/${note.id}`} className="font-medium text-primary underline-offset-4 hover:underline"><Ref>{note.id}</Ref></Link>
+                <EInvoiceLink id={note.id} status={note.e_invoice} />
+              </p>
+              <p>{t(`credit.kind.${note.kind}`)}</p>
               <p className="text-muted-foreground">{format.date(note.issued_on)} · {note.reason ? <bdi>{format.text(note.reason)}</bdi> : t('invoice.hidden')}</p>
             </div>
             <Money value={note.total} />

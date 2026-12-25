@@ -91,7 +91,10 @@ function CreditNoteSheet({ note }: { note: CreditNote }) {
       <MatterLine matter={note.matter} />
       <p className="pb-4"><span className="print-muted"><Bilingual text={both('print.reason')} />:</span> <Bilingual text={note.reason ?? both('invoice.hidden')} /></p>
       <SheetLines lines={note.lines} hidden={both('invoice.hidden')} />
-      <SheetTotals totals={note.totals} />
+      <SheetTotals
+        totals={note.totals}
+        extra={[{ label: both('print.invoicedValue'), value: note.invoiced_net }, { label: both('print.correctValue'), value: note.correct_net }]}
+      />
       <SheetFooter firm={note.firm} />
     </PrintSheet>
   )

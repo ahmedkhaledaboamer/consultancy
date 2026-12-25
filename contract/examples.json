@@ -32,7 +32,7 @@
   },
   "addAdvocateDocument": {
     "request": {
-      "file": "UPL-1798181861071-0"
+      "file": "UPL-1798196806898-0"
     },
     "response": {
       "data": {
@@ -49,13 +49,13 @@
             "ar": "هدى الريان"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:41+04:00"
+        "uploaded_at": "2026-12-25T15:06:46+04:00"
       }
     }
   },
   "addCaseDocument": {
     "request": {
-      "file": "UPL-1798181865873-0"
+      "file": "UPL-1798196809204-0"
     },
     "response": {
       "data": {
@@ -72,7 +72,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:45+04:00"
+        "uploaded_at": "2026-12-25T15:06:49+04:00"
       }
     }
   },
@@ -230,7 +230,7 @@
   },
   "addDocumentVersion": {
     "request": {
-      "upload_id": "UPL-1798181873274-0",
+      "upload_id": "UPL-1798196812662-0",
       "note": "Corrected"
     },
     "response": {
@@ -252,7 +252,7 @@
           }
         },
         "category": "contract",
-        "updated_at": "2026-12-25T10:57:53+04:00",
+        "updated_at": "2026-12-25T15:06:52+04:00",
         "restricted": false,
         "title": {
           "en": "Sample contract, signed copy",
@@ -281,7 +281,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:53+04:00",
+        "created_at": "2026-12-25T15:06:52+04:00",
         "contract": {
           "parties": {
             "en": "Sample Seller and Sample Buyer",
@@ -311,7 +311,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "uploaded_at": "2026-12-25T10:57:53+04:00"
+            "uploaded_at": "2026-12-25T15:06:52+04:00"
           }
         ],
         "shared": null,
@@ -334,7 +334,7 @@
       "number": "P0000001",
       "issued_on": "2025-11-20",
       "expires_on": "2030-04-08",
-      "file": "UPL-1798181878071-0"
+      "file": "UPL-1798196815594-0"
     },
     "response": {
       "data": {
@@ -547,7 +547,7 @@
             }
           }
         ],
-        "created_at": "2026-12-25T10:57:58+04:00",
+        "created_at": "2026-12-25T15:06:55+04:00",
         "submitted_at": null,
         "approved": null,
         "returned": null,
@@ -600,7 +600,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "requested_at": "2026-12-25T10:57:55+04:00",
+        "requested_at": "2026-12-25T15:06:54+04:00",
         "decided_by": {
           "id": "usr_001",
           "name": {
@@ -608,7 +608,7 @@
             "ar": "هدى الريان"
           }
         },
-        "decided_at": "2026-12-25T10:57:55+04:00",
+        "decided_at": "2026-12-25T15:06:54+04:00",
         "rejection": null,
         "reverses": null,
         "reversed_by": null,
@@ -661,8 +661,8 @@
             }
           }
         ],
-        "created_at": "2026-12-25T10:57:58+04:00",
-        "submitted_at": "2026-12-25T10:57:58+04:00",
+        "created_at": "2026-12-25T15:06:55+04:00",
+        "submitted_at": "2026-12-25T15:06:55+04:00",
         "approved": {
           "by": {
             "id": "usr_002",
@@ -671,7 +671,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "at": "2026-12-25T10:57:58+04:00"
+          "at": "2026-12-25T15:06:55+04:00"
         },
         "returned": null,
         "paid": null,
@@ -724,9 +724,20 @@
         "open_matters": 0,
         "created_on": "2026-12-25",
         "address": {
-          "en": "Sample street 2, Dubai",
-          "ar": "Sample street 2, Dubai"
+          "en": "Sample street 2",
+          "ar": "Sample street 2"
         },
+        "city": {
+          "en": "Sharjah",
+          "ar": "Sharjah"
+        },
+        "emirate": "sharjah",
+        "region": {
+          "en": "",
+          "ar": ""
+        },
+        "country": "AE",
+        "participant_id": null,
         "preferred_language": "ar",
         "source": "referral",
         "individual": null,
@@ -783,7 +794,7 @@
                   "ar": "خالد السهيل"
                 }
               },
-              "created_at": "2026-12-25T10:57:47+04:00"
+              "created_at": "2026-12-25T15:06:49+04:00"
             }
           ]
         },
@@ -820,7 +831,7 @@
           }
         },
         "category": "contract",
-        "updated_at": "2026-12-25T10:57:53+04:00",
+        "updated_at": "2026-12-25T15:06:52+04:00",
         "restricted": false,
         "title": {
           "en": "Sample contract, signed copy",
@@ -849,7 +860,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:53+04:00",
+        "created_at": "2026-12-25T15:06:52+04:00",
         "contract": {
           "parties": {
             "en": "Sample Seller and Sample Buyer",
@@ -879,7 +890,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "uploaded_at": "2026-12-25T10:57:53+04:00"
+            "uploaded_at": "2026-12-25T15:06:52+04:00"
           }
         ],
         "shared": null,
@@ -895,7 +906,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "at": "2026-12-25T10:57:53+04:00"
+          "at": "2026-12-25T15:06:52+04:00"
         },
         "allowed_statuses": [],
         "can": {
@@ -1089,7 +1100,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "created_at": "2026-12-25T10:58:06+04:00"
+            "created_at": "2026-12-25T15:06:59+04:00"
           }
         ],
         "attachments": [
@@ -1116,7 +1127,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:58:05+04:00",
+        "created_at": "2026-12-25T15:06:59+04:00",
         "completed_at": null
       }
     }
@@ -1135,8 +1146,8 @@
             "ar": "النخلة الذهبية للمقاولات ذ.م.م"
           },
           "address": {
-            "en": "Office 142, Business Bay, Dubai",
-            "ar": "مكتب 142، الخليج التجاري، دبي"
+            "en": "Office 142, Business Bay, Dubai, UAE",
+            "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
           },
           "trn": "100200540738003"
         },
@@ -1152,11 +1163,12 @@
         "due_on": null,
         "days_overdue": 0,
         "status": "cancelled",
-        "e_invoice": "not_sent",
+        "e_invoice": "not_required",
         "total": "945.00",
         "balance": "0.00",
         "supply_date": "2026-12-25",
         "payment_terms_days": 30,
+        "payment_means": "bank_transfer",
         "notes": {
           "en": "Thank you",
           "ar": "Thank you"
@@ -1214,7 +1226,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:43+04:00",
+        "created_at": "2026-12-25T15:06:48+04:00",
         "issued_by": null,
         "cancelled": {
           "reason": {
@@ -1228,7 +1240,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "at": "2026-12-25T10:57:44+04:00"
+          "at": "2026-12-25T15:06:48+04:00"
         },
         "firm": {
           "name": {
@@ -1268,7 +1280,7 @@
               "en": "Khalid Al Suhail",
               "ar": "خالد السهيل"
             },
-            "created_at": "2026-12-25T10:57:44+04:00"
+            "created_at": "2026-12-25T15:06:48+04:00"
           }
         ],
         "can": {
@@ -1514,7 +1526,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "at": "2026-12-25T10:57:51+04:00"
+            "at": "2026-12-25T15:06:51+04:00"
           }
         ],
         "can_verify": true,
@@ -1546,7 +1558,7 @@
           }
         },
         "category": "contract",
-        "updated_at": "2026-12-25T10:57:53+04:00",
+        "updated_at": "2026-12-25T15:06:52+04:00",
         "restricted": false,
         "title": {
           "en": "Sample contract, signed copy",
@@ -1575,7 +1587,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:53+04:00",
+        "created_at": "2026-12-25T15:06:52+04:00",
         "contract": {
           "parties": {
             "en": "Sample Seller and Sample Buyer",
@@ -1605,7 +1617,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "uploaded_at": "2026-12-25T10:57:53+04:00"
+            "uploaded_at": "2026-12-25T15:06:52+04:00"
           }
         ],
         "shared": null,
@@ -1787,7 +1799,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "created_at": "2026-12-25T10:58:06+04:00"
+            "created_at": "2026-12-25T15:06:59+04:00"
           }
         ],
         "attachments": [],
@@ -1803,8 +1815,8 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:58:05+04:00",
-        "completed_at": "2026-12-25T10:58:06+04:00"
+        "created_at": "2026-12-25T15:06:59+04:00",
+        "completed_at": "2026-12-25T15:06:59+04:00"
       }
     }
   },
@@ -1834,7 +1846,7 @@
               "ar": "هدى الريان"
             }
           },
-          "at": "2026-12-25T10:58:04+04:00"
+          "at": "2026-12-25T15:06:58+04:00"
         },
         "title": "Letter",
         "paragraphs": [
@@ -1913,7 +1925,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:58:05+04:00",
+        "created_at": "2026-12-25T15:06:59+04:00",
         "completed_at": null
       }
     }
@@ -1930,7 +1942,7 @@
           {
             "month": "2026-12",
             "closed": false,
-            "entries": 21,
+            "entries": 23,
             "drafts": 1,
             "can": {
               "close": false,
@@ -1951,7 +1963,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "at": "2026-12-25T10:57:39+04:00"
+            "at": "2026-12-25T15:06:46+04:00"
           }
         ]
       }
@@ -2018,7 +2030,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "created_at": "2026-12-25T10:58:06+04:00"
+            "created_at": "2026-12-25T15:06:59+04:00"
           }
         ],
         "attachments": [],
@@ -2034,7 +2046,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:58:05+04:00",
+        "created_at": "2026-12-25T15:06:59+04:00",
         "completed_at": null
       }
     }
@@ -2042,7 +2054,7 @@
   "completeDeadline": {
     "request": {
       "note": "Filed today",
-      "proof": "UPL-1798181871744-0"
+      "proof": "UPL-1798196811976-0"
     },
     "response": {
       "data": {
@@ -2097,7 +2109,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "at": "2026-12-25T10:57:51+04:00",
+          "at": "2026-12-25T15:06:51+04:00",
           "note": {
             "en": "Filed today",
             "ar": "Filed today"
@@ -2116,7 +2128,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "uploaded_at": "2026-12-25T10:57:51+04:00"
+            "uploaded_at": "2026-12-25T15:06:51+04:00"
           }
         },
         "history": [
@@ -2135,7 +2147,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "at": "2026-12-25T10:57:51+04:00"
+            "at": "2026-12-25T15:06:51+04:00"
           }
         ],
         "can_verify": false,
@@ -2155,8 +2167,8 @@
             "ar": "النخلة الذهبية للمقاولات ذ.م.م"
           },
           "address": {
-            "en": "Office 142, Business Bay, Dubai",
-            "ar": "مكتب 142، الخليج التجاري، دبي"
+            "en": "Office 142, Business Bay, Dubai, UAE",
+            "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
           },
           "trn": "100200540738003"
         },
@@ -2177,6 +2189,7 @@
         "balance": "0.00",
         "supply_date": "2026-12-25",
         "payment_terms_days": 30,
+        "payment_means": "bank_transfer",
         "notes": {
           "en": "",
           "ar": ""
@@ -2234,7 +2247,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:44+04:00",
+        "created_at": "2026-12-25T15:06:48+04:00",
         "issued_by": null,
         "cancelled": null,
         "firm": {
@@ -2275,7 +2288,7 @@
               "en": "Khalid Al Suhail",
               "ar": "خالد السهيل"
             },
-            "created_at": "2026-12-25T10:57:44+04:00"
+            "created_at": "2026-12-25T15:06:48+04:00"
           }
         ],
         "can": {
@@ -2409,7 +2422,7 @@
         }
       ],
       "signed_on": "2026-12-25",
-      "document": "UPL-1798181860937-0"
+      "document": "UPL-1798196806875-0"
     },
     "response": {
       "data": {
@@ -2463,7 +2476,7 @@
               "ar": "هدى الريان"
             }
           },
-          "uploaded_at": "2026-12-25T10:57:41+04:00"
+          "uploaded_at": "2026-12-25T15:06:46+04:00"
         }
       }
     }
@@ -2596,7 +2609,12 @@
       "consultant_id": "usr_003",
       "phone": "+971 4 000 0000",
       "email": "office@client.example",
-      "address": "Sample street 2, Dubai",
+      "address": "Sample street 2",
+      "city": "Riyadh",
+      "emirate": "",
+      "region": "Riyadh Province",
+      "country": "SA",
+      "participant_id": "",
       "preferred_language": "ar",
       "source": "referral",
       "licence_number": "L-00001",
@@ -2636,9 +2654,20 @@
         "open_matters": 0,
         "created_on": "2026-12-25",
         "address": {
-          "en": "Sample street 2, Dubai",
-          "ar": "Sample street 2, Dubai"
+          "en": "Sample street 2",
+          "ar": "Sample street 2"
         },
+        "city": {
+          "en": "Riyadh",
+          "ar": "Riyadh"
+        },
+        "emirate": null,
+        "region": {
+          "en": "Riyadh Province",
+          "ar": "Riyadh Province"
+        },
+        "country": "SA",
+        "participant_id": null,
         "preferred_language": "ar",
         "source": "referral",
         "individual": null,
@@ -2693,6 +2722,8 @@
   },
   "createCreditNote": {
     "request": {
+      "kind": "price_changed",
+      "occurred_on": "2026-12-25",
       "reason": "Agreed with the client",
       "lines": [
         {
@@ -2712,16 +2743,18 @@
             "ar": "النخلة الذهبية للمقاولات ذ.م.م"
           },
           "address": {
-            "en": "Office 142, Business Bay, Dubai",
-            "ar": "مكتب 142، الخليج التجاري، دبي"
+            "en": "Office 142, Business Bay, Dubai, UAE",
+            "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
           },
           "trn": "100200540738003"
         },
         "issued_on": "2026-12-25",
+        "kind": "price_changed",
         "reason": {
           "en": "Agreed with the client",
           "ar": "Agreed with the client"
         },
+        "e_invoice": "not_sent",
         "net": "50.00",
         "vat": "2.50",
         "total": "52.50",
@@ -2734,6 +2767,9 @@
           }
         },
         "invoice_issued_on": "2026-12-25",
+        "occurred_on": "2026-12-25",
+        "invoiced_net": "4837.50",
+        "correct_net": "4787.50",
         "lines": [
           {
             "id": "L2",
@@ -2896,7 +2932,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "at": "2026-12-25T10:57:51+04:00"
+            "at": "2026-12-25T15:06:51+04:00"
           }
         ],
         "can_verify": true,
@@ -2963,7 +2999,7 @@
         "renewal_notice_days": "30",
         "value": "10000.00"
       },
-      "upload_id": "UPL-1798181873116-0"
+      "upload_id": "UPL-1798196812597-0"
     },
     "response": {
       "data": {
@@ -2984,7 +3020,7 @@
           }
         },
         "category": "contract",
-        "updated_at": "2026-12-25T10:57:53+04:00",
+        "updated_at": "2026-12-25T15:06:52+04:00",
         "restricted": false,
         "title": {
           "en": "Sample contract",
@@ -3013,7 +3049,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:53+04:00",
+        "created_at": "2026-12-25T15:06:52+04:00",
         "contract": {
           "parties": {
             "en": "Sample Seller and Sample Buyer",
@@ -3043,7 +3079,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "uploaded_at": "2026-12-25T10:57:53+04:00"
+            "uploaded_at": "2026-12-25T15:06:52+04:00"
           }
         ],
         "shared": null,
@@ -3101,7 +3137,7 @@
           }
         },
         "category": "contract",
-        "updated_at": "2026-12-25T10:57:53+04:00",
+        "updated_at": "2026-12-25T15:06:52+04:00",
         "restricted": false,
         "title": {
           "en": "Confidentiality undertaking, Golden Palm Contracting LLC",
@@ -3115,7 +3151,7 @@
         "version": 1,
         "file_name": "nda-en-MAT-2025-005.docx",
         "kind": "other",
-        "size": 2770,
+        "size": 2775,
         "alert": null,
         "created_by": {
           "id": "usr_002",
@@ -3124,7 +3160,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:53+04:00",
+        "created_at": "2026-12-25T15:06:52+04:00",
         "contract": null,
         "versions": [
           {
@@ -3132,7 +3168,7 @@
             "file_name": "nda-en-MAT-2025-005.docx",
             "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             "kind": "other",
-            "size": 2770,
+            "size": 2775,
             "note": {
               "en": "",
               "ar": ""
@@ -3145,7 +3181,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "uploaded_at": "2026-12-25T10:57:53+04:00"
+            "uploaded_at": "2026-12-25T15:06:52+04:00"
           }
         ],
         "shared": null,
@@ -3379,6 +3415,7 @@
       "matter_id": "MAT-2025-005",
       "supply_date": "2026-12-25",
       "payment_terms_days": "30",
+      "payment_means": "bank_transfer",
       "notes": "Thank you",
       "lines": [
         {
@@ -3403,8 +3440,8 @@
             "ar": "النخلة الذهبية للمقاولات ذ.م.م"
           },
           "address": {
-            "en": "Office 142, Business Bay, Dubai",
-            "ar": "مكتب 142، الخليج التجاري، دبي"
+            "en": "Office 142, Business Bay, Dubai, UAE",
+            "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
           },
           "trn": "100200540738003"
         },
@@ -3425,6 +3462,7 @@
         "balance": "0.00",
         "supply_date": "2026-12-25",
         "payment_terms_days": 30,
+        "payment_means": "bank_transfer",
         "notes": {
           "en": "Thank you",
           "ar": "Thank you"
@@ -3482,7 +3520,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:43+04:00",
+        "created_at": "2026-12-25T15:06:48+04:00",
         "issued_by": null,
         "cancelled": null,
         "firm": {
@@ -3523,7 +3561,7 @@
               "en": "Khalid Al Suhail",
               "ar": "خالد السهيل"
             },
-            "created_at": "2026-12-25T10:57:43+04:00"
+            "created_at": "2026-12-25T15:06:48+04:00"
           }
         ],
         "can": {
@@ -3593,7 +3631,7 @@
             "ar": "رافي مينون"
           }
         },
-        "created_at": "2026-12-25T10:57:38+04:00",
+        "created_at": "2026-12-25T15:06:45+04:00",
         "posted_by": null,
         "posted_at": null,
         "can": {
@@ -3690,7 +3728,7 @@
       "reference": "BILL-204",
       "net": "320.00",
       "tax_category": "standard",
-      "receipt": "UPL-1798181859236-0"
+      "receipt": "UPL-1798196805956-0"
     },
     "response": {
       "data": {
@@ -3736,7 +3774,8 @@
         },
         "entry_id": "AJ-OEX-0053",
         "reversed": null,
-        "can_reverse": true
+        "can_reverse": true,
+        "supplier_invoice": null
       }
     }
   },
@@ -3783,7 +3822,7 @@
             }
           }
         ],
-        "created_at": "2026-12-25T10:57:58+04:00",
+        "created_at": "2026-12-25T15:06:55+04:00",
         "submitted_at": null,
         "approved": null,
         "returned": null,
@@ -3940,7 +3979,7 @@
               "ar": "هدى الريان"
             }
           },
-          "at": "2026-12-25T10:58:04+04:00"
+          "at": "2026-12-25T15:06:58+04:00"
         },
         "title": "Letter to {{client_name}}",
         "paragraphs": [
@@ -3955,6 +3994,55 @@
             }
           }
         ]
+      }
+    }
+  },
+  "createSupplierInvoice": {
+    "request": {
+      "supplier": "Sample Print LLC",
+      "trn": "100999999900003",
+      "number": "SP-1",
+      "issued_on": "2026-12-25",
+      "due_on": "2027-01-24",
+      "net": "200.00",
+      "tax_category": "standard",
+      "vat": "",
+      "file": "UPL-1798196806065-0"
+    },
+    "response": {
+      "data": {
+        "id": "SIN-0006",
+        "supplier": "Sample Print LLC",
+        "trn": "100999999900003",
+        "number": "SP-1",
+        "issued_on": "2026-12-25",
+        "due_on": "2027-01-24",
+        "overdue": false,
+        "net": "200.00",
+        "tax_category": "standard",
+        "tax_rate": "5.00",
+        "vat": "10.00",
+        "vat_typed": null,
+        "total": "210.00",
+        "file": {
+          "file_name": "invoice.pdf",
+          "size": 14
+        },
+        "status": "open",
+        "expense_id": null,
+        "refused": null,
+        "received_by": {
+          "id": "usr_004",
+          "name": {
+            "en": "Ravi Menon",
+            "ar": "رافي مينون"
+          }
+        },
+        "can": {
+          "edit": true,
+          "pay": true,
+          "refuse": true
+        }
       }
     }
   },
@@ -4030,7 +4118,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:58:05+04:00",
+        "created_at": "2026-12-25T15:06:59+04:00",
         "completed_at": null
       }
     }
@@ -4131,7 +4219,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "recorded_at": "2026-12-25T10:57:56+04:00"
+          "recorded_at": "2026-12-25T15:06:54+04:00"
         },
         "actions": [
           {
@@ -4487,9 +4575,20 @@
         "open_matters": 0,
         "created_on": "2026-12-25",
         "address": {
-          "en": "Sample street 2, Dubai",
-          "ar": "Sample street 2, Dubai"
+          "en": "Sample street 2",
+          "ar": "Sample street 2"
         },
+        "city": {
+          "en": "Sharjah",
+          "ar": "Sharjah"
+        },
+        "emirate": "sharjah",
+        "region": {
+          "en": "",
+          "ar": ""
+        },
+        "country": "AE",
+        "participant_id": null,
         "preferred_language": "ar",
         "source": "referral",
         "individual": null,
@@ -4546,7 +4645,7 @@
                   "ar": "خالد السهيل"
                 }
               },
-              "created_at": "2026-12-25T10:57:47+04:00"
+              "created_at": "2026-12-25T15:06:49+04:00"
             }
           ]
         },
@@ -4581,7 +4680,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:48+04:00",
+        "created_at": "2026-12-25T15:06:50+04:00",
         "matches": [
           {
             "role": "client",
@@ -4623,7 +4722,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "created_at": "2026-12-25T10:57:48+04:00"
+            "created_at": "2026-12-25T15:06:50+04:00"
           }
         ],
         "allowed_decisions": [
@@ -4662,7 +4761,7 @@
             "ar": "مريم الزيودي"
           }
         },
-        "requested_at": "2026-12-25T10:57:58+04:00",
+        "requested_at": "2026-12-25T15:06:55+04:00",
         "decided_by": {
           "id": "usr_002",
           "name": {
@@ -4670,7 +4769,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "decided_at": "2026-12-25T10:57:58+04:00",
+        "decided_at": "2026-12-25T15:06:55+04:00",
         "rejection": null,
         "can": {
           "approve": false,
@@ -4762,8 +4861,8 @@
             "ar": "خالد السهيل"
           }
         },
-        "sent_at": "2026-12-25T10:57:44+04:00",
-        "accepted_at": "2026-12-25T10:57:44+04:00",
+        "sent_at": "2026-12-25T15:06:48+04:00",
+        "accepted_at": "2026-12-25T15:06:48+04:00",
         "can": {
           "edit": false,
           "send": false,
@@ -4781,6 +4880,7 @@
   "downloadEmployeeDocument": {},
   "downloadExpenseReceipt": {},
   "downloadPortalDocument": {},
+  "downloadSupplierInvoiceFile": {},
   "findDuplicateClients": {
     "response": {
       "data": []
@@ -4832,7 +4932,7 @@
           {
             "month": "2026-12",
             "closed": false,
-            "entries": 21,
+            "entries": 23,
             "drafts": 1,
             "can": {
               "close": false,
@@ -4891,7 +4991,7 @@
           },
           "placeholder": true
         },
-        "prepared_at": "2026-12-25T10:57:39+04:00",
+        "prepared_at": "2026-12-25T15:06:46+04:00",
         "rows": [
           {
             "account": {
@@ -4906,16 +5006,16 @@
             "client_money": false,
             "opening": "506125.50",
             "opening_side": "debit",
-            "debit": "790177.50",
-            "credit": "1007229.00",
+            "debit": "790387.51",
+            "credit": "1007439.01",
             "closing": "289074.00",
             "closing_side": "debit"
           }
         ],
         "total_debit": "1927295.00",
         "total_credit": "1927295.00",
-        "movement_debit": "3913190.50",
-        "movement_credit": "3913190.50",
+        "movement_debit": "3913610.52",
+        "movement_credit": "3913610.52",
         "balanced": true
       }
     }
@@ -5262,9 +5362,20 @@
         "open_matters": 0,
         "created_on": "2026-12-25",
         "address": {
-          "en": "Sample street 2, Dubai",
-          "ar": "Sample street 2, Dubai"
+          "en": "Sample street 2",
+          "ar": "Sample street 2"
         },
+        "city": {
+          "en": "Riyadh",
+          "ar": "Riyadh"
+        },
+        "emirate": null,
+        "region": {
+          "en": "Riyadh Province",
+          "ar": "Riyadh Province"
+        },
+        "country": "SA",
+        "participant_id": null,
         "preferred_language": "ar",
         "source": "referral",
         "individual": null,
@@ -5340,7 +5451,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:48+04:00",
+        "created_at": "2026-12-25T15:06:50+04:00",
         "matches": [
           {
             "role": "client",
@@ -5459,16 +5570,18 @@
             "ar": "النخلة الذهبية للمقاولات ذ.م.م"
           },
           "address": {
-            "en": "Office 142, Business Bay, Dubai",
-            "ar": "مكتب 142، الخليج التجاري، دبي"
+            "en": "Office 142, Business Bay, Dubai, UAE",
+            "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
           },
           "trn": "100200540738003"
         },
         "issued_on": "2026-12-25",
+        "kind": "price_changed",
         "reason": {
           "en": "Agreed with the client",
           "ar": "Agreed with the client"
         },
+        "e_invoice": "not_sent",
         "net": "50.00",
         "vat": "2.50",
         "total": "52.50",
@@ -5481,6 +5594,9 @@
           }
         },
         "invoice_issued_on": "2026-12-25",
+        "occurred_on": "2026-12-25",
+        "invoiced_net": "4837.50",
+        "correct_net": "4787.50",
         "lines": [
           {
             "id": "L2",
@@ -5619,7 +5735,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "at": "2026-12-25T10:57:51+04:00"
+            "at": "2026-12-25T15:06:51+04:00"
           }
         ],
         "can_verify": true,
@@ -5648,7 +5764,7 @@
           }
         },
         "category": "contract",
-        "updated_at": "2026-12-25T10:57:53+04:00",
+        "updated_at": "2026-12-25T15:06:52+04:00",
         "restricted": false,
         "title": {
           "en": "Sample contract, signed copy",
@@ -5677,7 +5793,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:53+04:00",
+        "created_at": "2026-12-25T15:06:52+04:00",
         "contract": {
           "parties": {
             "en": "Sample Seller and Sample Buyer",
@@ -5707,7 +5823,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "uploaded_at": "2026-12-25T10:57:53+04:00"
+            "uploaded_at": "2026-12-25T15:06:52+04:00"
           }
         ],
         "shared": null,
@@ -5751,6 +5867,180 @@
         "chunk_bytes": 524288,
         "extensions": [
           "pdf"
+        ]
+      }
+    }
+  },
+  "getEInvoice": {
+    "response": {
+      "data": {
+        "id": "INV-2026-0021",
+        "kind": "invoice",
+        "client": {
+          "id": "CL-1025",
+          "name": {
+            "en": "Terra Verde Landscaping LLC",
+            "ar": "تيرا فيردي لتنسيق الحدائق ذ.م.م"
+          }
+        },
+        "issued_on": "2026-10-10",
+        "total": "18112.50",
+        "status": "accepted",
+        "exemption": null,
+        "send_by": null,
+        "late": false,
+        "sent_on": "2026-10-15",
+        "reference": "PRV-888451",
+        "matter": {
+          "restricted": false,
+          "id": "MAT-2026-027",
+          "title": {
+            "en": "Municipal maintenance contract",
+            "ar": "عقد صيانة بلدية"
+          }
+        },
+        "supply_date": "2026-10-10",
+        "due_on": "2026-11-09",
+        "payment_means": "bank_transfer",
+        "corrects": null,
+        "marks": [
+          "continuous_supply"
+        ],
+        "provider": "Example E-Invoicing Provider",
+        "seller": {
+          "name": {
+            "en": "Epixaura Legal Consultancy",
+            "ar": "إبيكسورا للاستشارات القانونية"
+          },
+          "electronic_address": "0235:1000000000",
+          "trn": "100000000000003",
+          "address": {
+            "en": "Office 000, Example Tower, Business Bay",
+            "ar": "مكتب 000، برج المثال، الخليج التجاري"
+          },
+          "city": {
+            "en": "Dubai",
+            "ar": "دبي"
+          },
+          "subdivision": {
+            "en": "Dubai",
+            "ar": "دبي"
+          },
+          "country": "AE",
+          "licence": "000000",
+          "placeholder": true
+        },
+        "buyer": {
+          "name": {
+            "en": "Terra Verde Landscaping LLC",
+            "ar": "تيرا فيردي لتنسيق الحدائق ذ.م.م"
+          },
+          "electronic_address": "0235:9900000098",
+          "trn": "100201303075003",
+          "address": {
+            "en": "Office 275, Deira",
+            "ar": "مكتب 275، ديرة"
+          },
+          "city": {
+            "en": "Dubai",
+            "ar": "دبي"
+          },
+          "subdivision": {
+            "en": "Dubai",
+            "ar": "دبي"
+          },
+          "country": "AE",
+          "on_network": false
+        },
+        "lines": [
+          {
+            "id": "L1",
+            "item": {
+              "en": "Legal consultancy services",
+              "ar": "خدمات استشارات قانونية"
+            },
+            "description": {
+              "en": "Stage payment of the agreed fee",
+              "ar": "دفعة مرحلية من الأتعاب المتفق عليها"
+            },
+            "quantity": "1",
+            "unit": "one",
+            "unit_price": "15000.00",
+            "discount": "0.00",
+            "net": "15000.00",
+            "tax_category": "standard",
+            "tax_rate": "5.00",
+            "vat": "750.00",
+            "total": "15750.00"
+          }
+        ],
+        "totals": {
+          "subtotal": "17250.00",
+          "discount": "0.00",
+          "net": "17250.00",
+          "vat": "862.50",
+          "total": "18112.50",
+          "taxes": [
+            {
+              "category": "standard",
+              "name": {
+                "en": "Standard rate",
+                "ar": "النسبة الأساسية"
+              },
+              "rate": "5.00",
+              "net": "17250.00",
+              "vat": "862.50"
+            }
+          ]
+        },
+        "missing": [],
+        "attempts": [
+          {
+            "sent_on": "2026-10-15",
+            "reference": "PRV-888451",
+            "by": {
+              "id": "usr_004",
+              "name": {
+                "en": "Ravi Menon",
+                "ar": "رافي مينون"
+              }
+            },
+            "at": "2026-10-15T13:00:00+04:00",
+            "answer": {
+              "outcome": "accepted",
+              "answered_on": "2026-10-16",
+              "reason": null,
+              "by": {
+                "id": "usr_004",
+                "name": {
+                  "en": "Ravi Menon",
+                  "ar": "رافي مينون"
+                }
+              },
+              "at": "2026-10-16T09:20:00+04:00"
+            }
+          }
+        ],
+        "can": {
+          "send": false,
+          "answer": true
+        }
+      }
+    }
+  },
+  "getEInvoicingSettings": {
+    "response": {
+      "data": {
+        "provider": "Sample Provider",
+        "participant_id": "1009999999",
+        "starts_on": "2027-01-24",
+        "send_within_days": 14,
+        "official_dates": [
+          {
+            "size": "large",
+            "appoint_by": "2026-10-30",
+            "required_from": "2027-01-01"
+          }
         ]
       }
     }
@@ -5867,9 +6157,14 @@
           "ar": "إبيكسورا للاستشارات القانونية"
         },
         "address": {
-          "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
-          "ar": "مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة"
+          "en": "Office 000, Example Tower, Business Bay",
+          "ar": "مكتب 000، برج المثال، الخليج التجاري"
         },
+        "city": {
+          "en": "Dubai",
+          "ar": "دبي"
+        },
+        "emirate": "dubai",
         "trn": "100000000000003",
         "licence": "000000",
         "phone": "+971 4 555 0000",
@@ -5936,8 +6231,8 @@
             "ar": "النخلة الذهبية للمقاولات ذ.م.م"
           },
           "address": {
-            "en": "Office 142, Business Bay, Dubai",
-            "ar": "مكتب 142، الخليج التجاري، دبي"
+            "en": "Office 142, Business Bay, Dubai, UAE",
+            "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
           },
           "trn": "100200540738003"
         },
@@ -6033,7 +6328,7 @@
           },
           "placeholder": true
         },
-        "prepared_at": "2026-12-25T10:57:55+04:00"
+        "prepared_at": "2026-12-25T15:06:54+04:00"
       }
     }
   },
@@ -6145,7 +6440,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "recorded_at": "2026-12-25T10:57:56+04:00"
+          "recorded_at": "2026-12-25T15:06:54+04:00"
         },
         "actions": [
           {
@@ -6214,8 +6509,8 @@
             "ar": "النخلة الذهبية للمقاولات ذ.م.م"
           },
           "address": {
-            "en": "Office 142, Business Bay, Dubai",
-            "ar": "مكتب 142، الخليج التجاري، دبي"
+            "en": "Office 142, Business Bay, Dubai, UAE",
+            "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
           },
           "trn": "100200540738003"
         },
@@ -6236,6 +6531,7 @@
         "balance": "4926.88",
         "supply_date": "2026-12-25",
         "payment_terms_days": 30,
+        "payment_means": "bank_transfer",
         "notes": {
           "en": "Thank you for your trust",
           "ar": "Thank you for your trust"
@@ -6313,10 +6609,12 @@
               }
             },
             "issued_on": "2026-12-25",
+            "kind": "price_changed",
             "reason": {
               "en": "Agreed with the client",
               "ar": "Agreed with the client"
             },
+            "e_invoice": "not_sent",
             "net": "50.00",
             "vat": "2.50",
             "total": "52.50"
@@ -6329,7 +6627,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:43+04:00",
+        "created_at": "2026-12-25T15:06:48+04:00",
         "issued_by": {
           "id": "usr_002",
           "name": {
@@ -6376,7 +6674,7 @@
               "en": "Khalid Al Suhail",
               "ar": "خالد السهيل"
             },
-            "created_at": "2026-12-25T10:57:43+04:00"
+            "created_at": "2026-12-25T15:06:48+04:00"
           }
         ],
         "can": {
@@ -6433,7 +6731,7 @@
             "ar": "رافي مينون"
           }
         },
-        "created_at": "2026-12-25T10:57:38+04:00",
+        "created_at": "2026-12-25T15:06:45+04:00",
         "posted_by": {
           "id": "usr_004",
           "name": {
@@ -6441,7 +6739,7 @@
             "ar": "رافي مينون"
           }
         },
-        "posted_at": "2026-12-25T10:57:39+04:00",
+        "posted_at": "2026-12-25T15:06:45+04:00",
         "can": {
           "edit": false,
           "post": false,
@@ -6755,8 +7053,8 @@
             }
           }
         ],
-        "created_at": "2026-12-25T10:57:58+04:00",
-        "submitted_at": "2026-12-25T10:57:58+04:00",
+        "created_at": "2026-12-25T15:06:55+04:00",
+        "submitted_at": "2026-12-25T15:06:55+04:00",
         "approved": {
           "by": {
             "id": "usr_002",
@@ -6765,7 +7063,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "at": "2026-12-25T10:57:58+04:00"
+          "at": "2026-12-25T15:06:55+04:00"
         },
         "returned": null,
         "paid": {
@@ -6871,8 +7169,8 @@
             "ar": "الجزيري للتجارة العامة ذ.م.م"
           },
           "address": {
-            "en": "Office 107, Deira, Dubai",
-            "ar": "مكتب 107، ديرة، دبي"
+            "en": "Office 107, Deira, Dubai, UAE",
+            "ar": "مكتب 107، ديرة، دبي، الإمارات العربية المتحدة"
           },
           "trn": "100200340123003"
         },
@@ -7117,8 +7415,8 @@
             "ar": "خالد السهيل"
           }
         },
-        "sent_at": "2026-12-25T10:57:44+04:00",
-        "accepted_at": "2026-12-25T10:57:44+04:00",
+        "sent_at": "2026-12-25T15:06:48+04:00",
+        "accepted_at": "2026-12-25T15:06:48+04:00",
         "can": {
           "edit": false,
           "send": false,
@@ -7156,8 +7454,8 @@
             "ar": "النخلة الذهبية للمقاولات ذ.م.م"
           },
           "address": {
-            "en": "Office 142, Business Bay, Dubai",
-            "ar": "مكتب 142، الخليج التجاري، دبي"
+            "en": "Office 142, Business Bay, Dubai, UAE",
+            "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
           },
           "trn": "100200540738003"
         },
@@ -7347,7 +7645,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "created_at": "2026-12-25T10:58:06+04:00"
+            "created_at": "2026-12-25T15:06:59+04:00"
           }
         ],
         "attachments": [],
@@ -7363,8 +7661,8 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:58:05+04:00",
-        "completed_at": "2026-12-25T10:58:06+04:00"
+        "created_at": "2026-12-25T15:06:59+04:00",
+        "completed_at": "2026-12-25T15:06:59+04:00"
       }
     }
   },
@@ -7527,8 +7825,8 @@
             "ar": "النخلة الذهبية للمقاولات ذ.م.م"
           },
           "address": {
-            "en": "Office 142, Business Bay, Dubai",
-            "ar": "مكتب 142، الخليج التجاري، دبي"
+            "en": "Office 142, Business Bay, Dubai, UAE",
+            "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
           },
           "trn": "100200540738003"
         },
@@ -7549,6 +7847,7 @@
         "balance": "5079.38",
         "supply_date": "2026-12-25",
         "payment_terms_days": 30,
+        "payment_means": "bank_transfer",
         "notes": {
           "en": "Thank you for your trust",
           "ar": "Thank you for your trust"
@@ -7606,7 +7905,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:43+04:00",
+        "created_at": "2026-12-25T15:06:48+04:00",
         "issued_by": {
           "id": "usr_002",
           "name": {
@@ -7653,7 +7952,7 @@
               "en": "Khalid Al Suhail",
               "ar": "خالد السهيل"
             },
-            "created_at": "2026-12-25T10:57:43+04:00"
+            "created_at": "2026-12-25T15:06:48+04:00"
           }
         ],
         "can": {
@@ -7840,7 +8139,7 @@
               "ar": "هدى الريان"
             }
           },
-          "uploaded_at": "2026-12-25T10:57:41+04:00"
+          "uploaded_at": "2026-12-25T15:06:46+04:00"
         }
       ]
     }
@@ -7943,7 +8242,7 @@
             "en": "Next court level added",
             "ar": "أُضيفت درجة التقاضي التالية"
           },
-          "created_at": "2026-12-25T10:57:46+04:00",
+          "created_at": "2026-12-25T15:06:49+04:00",
           "actor": {
             "en": "Khalid Al Suhail",
             "ar": "خالد السهيل"
@@ -8024,7 +8323,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "uploaded_at": "2026-12-25T10:57:45+04:00"
+          "uploaded_at": "2026-12-25T15:06:49+04:00"
         }
       ]
     }
@@ -8076,7 +8375,7 @@
             "en": "Client restored",
             "ar": "استُعيد العميل من الأرشيف"
           },
-          "created_at": "2026-12-25T10:57:47+04:00",
+          "created_at": "2026-12-25T15:06:50+04:00",
           "actor": {
             "en": "Khalid Al Suhail",
             "ar": "خالد السهيل"
@@ -8192,10 +8491,12 @@
             }
           },
           "issued_on": "2026-12-19",
+          "kind": "price_changed",
           "reason": {
             "en": "Time was charged twice for the same meeting",
             "ar": "احتُسب وقت الاجتماع نفسه مرتين"
           },
+          "e_invoice": "not_sent",
           "net": "1200.00",
           "vat": "60.00",
           "total": "1260.00"
@@ -8380,6 +8681,44 @@
           "language": "ar"
         }
       ]
+    }
+  },
+  "listEInvoices": {
+    "response": {
+      "data": [
+        {
+          "id": "INV-2026-0026",
+          "kind": "invoice",
+          "client": {
+            "id": "CL-1010",
+            "name": {
+              "en": "Al Waha Medical Centre LLC",
+              "ar": "مركز الواحة الطبي ذ.م.م"
+            }
+          },
+          "issued_on": "2026-11-19",
+          "total": "14910.00",
+          "status": "rejected",
+          "exemption": null,
+          "send_by": "2026-12-03",
+          "late": true,
+          "sent_on": "2026-11-20",
+          "reference": "PRV-890510"
+        }
+      ],
+      "meta": {
+        "current_page": 1,
+        "last_page": 1,
+        "per_page": 10,
+        "total": 1,
+        "counts": {
+          "not_sent": 2,
+          "late": 1,
+          "pending": 1,
+          "rejected": 1
+        },
+        "starts_on": "2026-08-27"
+      }
     }
   },
   "listEmployeeDocuments": {
@@ -8757,7 +9096,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "uploaded_at": "2026-12-25T10:57:46+04:00"
+            "uploaded_at": "2026-12-25T15:06:49+04:00"
           },
           "recorded_by": {
             "id": "usr_002",
@@ -8873,7 +9212,7 @@
             "en": "Status changed to Conflict review",
             "ar": "تغيّرت الحالة إلى مراجعة التعارض"
           },
-          "created_at": "2026-12-25T10:58:00+04:00",
+          "created_at": "2026-12-25T15:06:56+04:00",
           "actor": {
             "en": "Khalid Al Suhail",
             "ar": "خالد السهيل"
@@ -9004,7 +9343,8 @@
           },
           "entry_id": "AJ-OEX-0004",
           "reversed": null,
-          "can_reverse": true
+          "can_reverse": true,
+          "supplier_invoice": null
         }
       ],
       "meta": {
@@ -9041,7 +9381,7 @@
             "due_on": "2027-01-08",
             "days_overdue": 0,
             "status": "issued",
-            "e_invoice": "pending",
+            "e_invoice": "accepted",
             "total": "37380.00",
             "balance": "36120.00"
           }
@@ -9196,16 +9536,16 @@
     "response": {
       "data": [
         {
-          "id": "SET-0005",
+          "id": "SET-0015",
           "description": {
-            "en": "Sample Colleague activated again",
-            "ar": "أُعيد تفعيل حساب زميل تجريبي"
+            "en": "Changed: first day",
+            "ar": "تغيّر: أول يوم"
           },
           "actor": {
             "en": "Huda Al Rayyan",
             "ar": "هدى الريان"
           },
-          "created_at": "2026-12-25T10:58:04+04:00"
+          "created_at": "2026-12-25T15:06:58+04:00"
         }
       ]
     }
@@ -9239,6 +9579,49 @@
             }
           }
         ]
+      }
+    }
+  },
+  "listSupplierInvoices": {
+    "response": {
+      "data": [
+        {
+          "id": "SIN-0002",
+          "supplier": "Example Legal Books",
+          "trn": null,
+          "number": "LB-7705",
+          "issued_on": "2026-11-20",
+          "due_on": "2026-12-20",
+          "overdue": true,
+          "net": "620.00",
+          "tax_category": "exempt",
+          "tax_rate": "0.00",
+          "vat": "0.00",
+          "vat_typed": null,
+          "total": "620.00",
+          "file": null,
+          "status": "open",
+          "expense_id": null,
+          "refused": null,
+          "received_by": {
+            "id": "usr_004",
+            "name": {
+              "en": "Ravi Menon",
+              "ar": "رافي مينون"
+            }
+          },
+          "can": {
+            "edit": true,
+            "pay": true,
+            "refuse": true
+          }
+        }
+      ],
+      "meta": {
+        "current_page": 1,
+        "last_page": 1,
+        "per_page": 10,
+        "total": 1
       }
     }
   },
@@ -9476,8 +9859,8 @@
             }
           }
         ],
-        "created_at": "2026-12-25T10:57:58+04:00",
-        "submitted_at": "2026-12-25T10:57:58+04:00",
+        "created_at": "2026-12-25T15:06:55+04:00",
+        "submitted_at": "2026-12-25T15:06:55+04:00",
         "approved": {
           "by": {
             "id": "usr_002",
@@ -9486,7 +9869,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "at": "2026-12-25T10:57:58+04:00"
+          "at": "2026-12-25T15:06:55+04:00"
         },
         "returned": null,
         "paid": {
@@ -9506,6 +9889,51 @@
           "approve": false,
           "pay": false,
           "blocked": null
+        }
+      }
+    }
+  },
+  "paySupplierInvoice": {
+    "request": {
+      "date": "2026-12-25",
+      "description": "Printing",
+      "account_id": "ACC-5230",
+      "paid_from": "ACC-1110",
+      "reference": "FT-9001"
+    },
+    "response": {
+      "data": {
+        "id": "SIN-0006",
+        "supplier": "Sample Print LLC",
+        "trn": "100999999900003",
+        "number": "SP-1",
+        "issued_on": "2026-12-25",
+        "due_on": "2027-01-24",
+        "overdue": false,
+        "net": "200.00",
+        "tax_category": "standard",
+        "tax_rate": "5.00",
+        "vat": "10.01",
+        "vat_typed": "10.01",
+        "total": "210.01",
+        "file": {
+          "file_name": "invoice.pdf",
+          "size": 14
+        },
+        "status": "paid",
+        "expense_id": "OEX-0054",
+        "refused": null,
+        "received_by": {
+          "id": "usr_004",
+          "name": {
+            "en": "Ravi Menon",
+            "ar": "رافي مينون"
+          }
+        },
+        "can": {
+          "edit": false,
+          "pay": false,
+          "refuse": false
         }
       }
     }
@@ -9554,7 +9982,7 @@
             "ar": "رافي مينون"
           }
         },
-        "created_at": "2026-12-25T10:57:38+04:00",
+        "created_at": "2026-12-25T15:06:45+04:00",
         "posted_by": {
           "id": "usr_004",
           "name": {
@@ -9562,7 +9990,7 @@
             "ar": "رافي مينون"
           }
         },
-        "posted_at": "2026-12-25T10:57:39+04:00",
+        "posted_at": "2026-12-25T15:06:45+04:00",
         "can": {
           "edit": false,
           "post": false,
@@ -9826,7 +10254,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "at": "2026-12-25T10:57:51+04:00"
+            "at": "2026-12-25T15:06:51+04:00"
           }
         ],
         "can_verify": true,
@@ -9902,6 +10330,310 @@
           }
         ],
         "document": null
+      }
+    }
+  },
+  "recordEInvoiceAnswer": {
+    "request": {
+      "outcome": "rejected",
+      "answered_on": "2026-12-25",
+      "reason": "The city of the buyer does not exist"
+    },
+    "response": {
+      "data": {
+        "id": "INV-2026-0026",
+        "kind": "invoice",
+        "client": {
+          "id": "CL-1010",
+          "name": {
+            "en": "Al Waha Medical Centre LLC",
+            "ar": "مركز الواحة الطبي ذ.م.م"
+          }
+        },
+        "issued_on": "2026-11-19",
+        "total": "14910.00",
+        "status": "rejected",
+        "exemption": null,
+        "send_by": "2026-12-03",
+        "late": true,
+        "sent_on": "2026-12-25",
+        "reference": "PRV-1",
+        "matter": {
+          "restricted": true,
+          "id": null,
+          "title": null
+        },
+        "supply_date": "2026-11-19",
+        "due_on": "2026-12-19",
+        "payment_means": "bank_transfer",
+        "corrects": null,
+        "marks": [],
+        "provider": "Example E-Invoicing Provider",
+        "seller": {
+          "name": {
+            "en": "Epixaura Legal Consultancy",
+            "ar": "إبيكسورا للاستشارات القانونية"
+          },
+          "electronic_address": "0235:1000000000",
+          "trn": "100000000000003",
+          "address": {
+            "en": "Office 000, Example Tower, Business Bay",
+            "ar": "مكتب 000، برج المثال، الخليج التجاري"
+          },
+          "city": {
+            "en": "Dubai",
+            "ar": "دبي"
+          },
+          "subdivision": {
+            "en": "Dubai",
+            "ar": "دبي"
+          },
+          "country": "AE",
+          "licence": "000000",
+          "placeholder": true
+        },
+        "buyer": {
+          "name": {
+            "en": "Al Waha Medical Centre LLC",
+            "ar": "مركز الواحة الطبي ذ.م.م"
+          },
+          "electronic_address": "0235:1002007012",
+          "trn": "100200701230003",
+          "address": {
+            "en": "Office 170, Jumeirah Lakes Towers",
+            "ar": "مكتب 170، أبراج بحيرات الجميرا"
+          },
+          "city": {
+            "en": "Dubai",
+            "ar": "دبي"
+          },
+          "subdivision": {
+            "en": "Dubai",
+            "ar": "دبي"
+          },
+          "country": "AE",
+          "on_network": true
+        },
+        "lines": [
+          {
+            "id": "L1",
+            "item": {
+              "en": "Legal consultancy services",
+              "ar": "خدمات استشارات قانونية"
+            },
+            "description": {
+              "en": "Professional services by the hour",
+              "ar": "خدمات مهنية محتسبة بالساعة"
+            },
+            "quantity": "3:00",
+            "unit": "hour",
+            "unit_price": "1250.00",
+            "discount": "0.00",
+            "net": "3750.00",
+            "tax_category": "standard",
+            "tax_rate": "5.00",
+            "vat": "187.50",
+            "total": "3937.50"
+          }
+        ],
+        "totals": {
+          "subtotal": "14200.00",
+          "discount": "0.00",
+          "net": "14200.00",
+          "vat": "710.00",
+          "total": "14910.00",
+          "taxes": [
+            {
+              "category": "standard",
+              "name": {
+                "en": "Standard rate",
+                "ar": "النسبة الأساسية"
+              },
+              "rate": "5.00",
+              "net": "14200.00",
+              "vat": "710.00"
+            }
+          ]
+        },
+        "missing": [],
+        "attempts": [
+          {
+            "sent_on": "2026-12-25",
+            "reference": "PRV-1",
+            "by": {
+              "id": "usr_004",
+              "name": {
+                "en": "Ravi Menon",
+                "ar": "رافي مينون"
+              }
+            },
+            "at": "2026-12-25T15:06:53+04:00",
+            "answer": {
+              "outcome": "rejected",
+              "answered_on": "2026-12-25",
+              "reason": {
+                "en": "The city of the buyer does not exist",
+                "ar": "The city of the buyer does not exist"
+              },
+              "by": {
+                "id": "usr_004",
+                "name": {
+                  "en": "Ravi Menon",
+                  "ar": "رافي مينون"
+                }
+              },
+              "at": "2026-12-25T15:06:53+04:00"
+            }
+          }
+        ],
+        "can": {
+          "send": true,
+          "answer": true
+        }
+      }
+    }
+  },
+  "recordEInvoiceSent": {
+    "request": {
+      "sent_on": "2026-12-25",
+      "reference": "PRV-1"
+    },
+    "response": {
+      "data": {
+        "id": "INV-2026-0026",
+        "kind": "invoice",
+        "client": {
+          "id": "CL-1010",
+          "name": {
+            "en": "Al Waha Medical Centre LLC",
+            "ar": "مركز الواحة الطبي ذ.م.م"
+          }
+        },
+        "issued_on": "2026-11-19",
+        "total": "14910.00",
+        "status": "pending",
+        "exemption": null,
+        "send_by": null,
+        "late": false,
+        "sent_on": "2026-12-25",
+        "reference": "PRV-1",
+        "matter": {
+          "restricted": true,
+          "id": null,
+          "title": null
+        },
+        "supply_date": "2026-11-19",
+        "due_on": "2026-12-19",
+        "payment_means": "bank_transfer",
+        "corrects": null,
+        "marks": [],
+        "provider": "Example E-Invoicing Provider",
+        "seller": {
+          "name": {
+            "en": "Epixaura Legal Consultancy",
+            "ar": "إبيكسورا للاستشارات القانونية"
+          },
+          "electronic_address": "0235:1000000000",
+          "trn": "100000000000003",
+          "address": {
+            "en": "Office 000, Example Tower, Business Bay",
+            "ar": "مكتب 000، برج المثال، الخليج التجاري"
+          },
+          "city": {
+            "en": "Dubai",
+            "ar": "دبي"
+          },
+          "subdivision": {
+            "en": "Dubai",
+            "ar": "دبي"
+          },
+          "country": "AE",
+          "licence": "000000",
+          "placeholder": true
+        },
+        "buyer": {
+          "name": {
+            "en": "Al Waha Medical Centre LLC",
+            "ar": "مركز الواحة الطبي ذ.م.م"
+          },
+          "electronic_address": "0235:1002007012",
+          "trn": "100200701230003",
+          "address": {
+            "en": "Office 170, Jumeirah Lakes Towers",
+            "ar": "مكتب 170، أبراج بحيرات الجميرا"
+          },
+          "city": {
+            "en": "Dubai",
+            "ar": "دبي"
+          },
+          "subdivision": {
+            "en": "Dubai",
+            "ar": "دبي"
+          },
+          "country": "AE",
+          "on_network": true
+        },
+        "lines": [
+          {
+            "id": "L1",
+            "item": {
+              "en": "Legal consultancy services",
+              "ar": "خدمات استشارات قانونية"
+            },
+            "description": {
+              "en": "Professional services by the hour",
+              "ar": "خدمات مهنية محتسبة بالساعة"
+            },
+            "quantity": "3:00",
+            "unit": "hour",
+            "unit_price": "1250.00",
+            "discount": "0.00",
+            "net": "3750.00",
+            "tax_category": "standard",
+            "tax_rate": "5.00",
+            "vat": "187.50",
+            "total": "3937.50"
+          }
+        ],
+        "totals": {
+          "subtotal": "14200.00",
+          "discount": "0.00",
+          "net": "14200.00",
+          "vat": "710.00",
+          "total": "14910.00",
+          "taxes": [
+            {
+              "category": "standard",
+              "name": {
+                "en": "Standard rate",
+                "ar": "النسبة الأساسية"
+              },
+              "rate": "5.00",
+              "net": "14200.00",
+              "vat": "710.00"
+            }
+          ]
+        },
+        "missing": [],
+        "attempts": [
+          {
+            "sent_on": "2026-12-25",
+            "reference": "PRV-1",
+            "by": {
+              "id": "usr_004",
+              "name": {
+                "en": "Ravi Menon",
+                "ar": "رافي مينون"
+              }
+            },
+            "at": "2026-12-25T15:06:53+04:00",
+            "answer": null
+          }
+        ],
+        "can": {
+          "send": false,
+          "answer": true
+        }
       }
     }
   },
@@ -10015,7 +10747,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "recorded_at": "2026-12-25T10:57:56+04:00"
+          "recorded_at": "2026-12-25T15:06:54+04:00"
         },
         "actions": [
           {
@@ -10063,8 +10795,8 @@
             "ar": "النخلة الذهبية للمقاولات ذ.م.م"
           },
           "address": {
-            "en": "Office 142, Business Bay, Dubai",
-            "ar": "مكتب 142، الخليج التجاري، دبي"
+            "en": "Office 142, Business Bay, Dubai, UAE",
+            "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
           },
           "trn": "100200540738003"
         },
@@ -10085,6 +10817,7 @@
         "balance": "4979.38",
         "supply_date": "2026-12-25",
         "payment_terms_days": 30,
+        "payment_means": "bank_transfer",
         "notes": {
           "en": "Thank you for your trust",
           "ar": "Thank you for your trust"
@@ -10158,7 +10891,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:43+04:00",
+        "created_at": "2026-12-25T15:06:48+04:00",
         "issued_by": {
           "id": "usr_002",
           "name": {
@@ -10205,7 +10938,7 @@
               "en": "Khalid Al Suhail",
               "ar": "خالد السهيل"
             },
-            "created_at": "2026-12-25T10:57:43+04:00"
+            "created_at": "2026-12-25T15:06:48+04:00"
           }
         ],
         "can": {
@@ -10224,7 +10957,7 @@
       "summary": "The claim was accepted in part.",
       "outcome": "partial",
       "amount_awarded": "30000.00",
-      "document": "UPL-1798181865996-0"
+      "document": "UPL-1798196809226-0"
     },
     "response": {
       "data": {
@@ -10253,7 +10986,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "uploaded_at": "2026-12-25T10:57:46+04:00"
+          "uploaded_at": "2026-12-25T15:06:49+04:00"
         },
         "recorded_by": {
           "id": "usr_002",
@@ -10291,6 +11024,60 @@
             "due_on": "2027-01-18"
           }
         ]
+      }
+    }
+  },
+  "refuseSupplierInvoice": {
+    "request": {
+      "reason": "Booked on the wrong account"
+    },
+    "response": {
+      "data": {
+        "id": "SIN-0006",
+        "supplier": "Sample Print LLC",
+        "trn": "100999999900003",
+        "number": "SP-1",
+        "issued_on": "2026-12-25",
+        "due_on": "2027-01-24",
+        "overdue": false,
+        "net": "200.00",
+        "tax_category": "standard",
+        "tax_rate": "5.00",
+        "vat": "10.01",
+        "vat_typed": "10.01",
+        "total": "210.01",
+        "file": {
+          "file_name": "invoice.pdf",
+          "size": 14
+        },
+        "status": "refused",
+        "expense_id": null,
+        "refused": {
+          "reason": {
+            "en": "Booked on the wrong account",
+            "ar": "Booked on the wrong account"
+          },
+          "by": {
+            "id": "usr_004",
+            "name": {
+              "en": "Ravi Menon",
+              "ar": "رافي مينون"
+            }
+          },
+          "at": "2026-12-25T15:06:46+04:00"
+        },
+        "received_by": {
+          "id": "usr_004",
+          "name": {
+            "en": "Ravi Menon",
+            "ar": "رافي مينون"
+          }
+        },
+        "can": {
+          "edit": false,
+          "pay": false,
+          "refuse": false
+        }
       }
     }
   },
@@ -10335,7 +11122,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "requested_at": "2026-12-25T10:57:55+04:00",
+        "requested_at": "2026-12-25T15:06:54+04:00",
         "decided_by": {
           "id": "usr_001",
           "name": {
@@ -10343,7 +11130,7 @@
             "ar": "هدى الريان"
           }
         },
-        "decided_at": "2026-12-25T10:57:55+04:00",
+        "decided_at": "2026-12-25T15:06:54+04:00",
         "rejection": {
           "en": "Agreed with the client",
           "ar": "Agreed with the client"
@@ -10405,7 +11192,7 @@
               "ar": "هدى الريان"
             }
           },
-          "at": "2026-12-25T10:58:07+04:00"
+          "at": "2026-12-25T15:06:59+04:00"
         },
         "invoice_id": null,
         "can": {
@@ -10434,7 +11221,7 @@
           {
             "month": "2026-12",
             "closed": false,
-            "entries": 21,
+            "entries": 23,
             "drafts": 1,
             "can": {
               "close": false,
@@ -10458,7 +11245,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "at": "2026-12-25T10:57:39+04:00"
+            "at": "2026-12-25T15:06:46+04:00"
           }
         ]
       }
@@ -10498,7 +11285,7 @@
             "ar": "مريم الزيودي"
           }
         },
-        "requested_at": "2026-12-25T10:57:58+04:00",
+        "requested_at": "2026-12-25T15:06:55+04:00",
         "decided_by": null,
         "decided_at": null,
         "rejection": null,
@@ -10561,9 +11348,9 @@
             "ar": "خالد السهيل"
           }
         },
-        "requested_at": "2026-12-25T10:57:55+04:00",
+        "requested_at": "2026-12-25T15:06:54+04:00",
         "decided_by": null,
-        "decided_at": "2026-12-25T10:57:55+04:00",
+        "decided_at": "2026-12-25T15:06:54+04:00",
         "rejection": null,
         "reverses": null,
         "reversed_by": null,
@@ -10609,7 +11396,7 @@
             "ar": "ليلى حداد"
           }
         },
-        "requested_at": "2026-12-25T10:57:58+04:00",
+        "requested_at": "2026-12-25T15:06:55+04:00",
         "decided_by": null,
         "decided_at": null,
         "rejection": null,
@@ -10645,9 +11432,20 @@
         "open_matters": 0,
         "created_on": "2026-12-25",
         "address": {
-          "en": "Sample street 2, Dubai",
-          "ar": "Sample street 2, Dubai"
+          "en": "Sample street 2",
+          "ar": "Sample street 2"
         },
+        "city": {
+          "en": "Sharjah",
+          "ar": "Sharjah"
+        },
+        "emirate": "sharjah",
+        "region": {
+          "en": "",
+          "ar": ""
+        },
+        "country": "AE",
+        "participant_id": null,
         "preferred_language": "ar",
         "source": "referral",
         "individual": null,
@@ -10704,7 +11502,7 @@
                   "ar": "خالد السهيل"
                 }
               },
-              "created_at": "2026-12-25T10:57:47+04:00"
+              "created_at": "2026-12-25T15:06:49+04:00"
             }
           ]
         },
@@ -10732,7 +11530,7 @@
           }
         },
         "category": "contract",
-        "updated_at": "2026-12-25T10:57:53+04:00",
+        "updated_at": "2026-12-25T15:06:52+04:00",
         "restricted": false,
         "title": {
           "en": "Sample contract, signed copy",
@@ -10761,7 +11559,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:53+04:00",
+        "created_at": "2026-12-25T15:06:52+04:00",
         "contract": {
           "parties": {
             "en": "Sample Seller and Sample Buyer",
@@ -10791,7 +11589,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "uploaded_at": "2026-12-25T10:57:53+04:00"
+            "uploaded_at": "2026-12-25T15:06:52+04:00"
           }
         ],
         "shared": null,
@@ -10851,7 +11649,7 @@
             }
           }
         ],
-        "created_at": "2026-12-25T10:57:58+04:00",
+        "created_at": "2026-12-25T15:06:55+04:00",
         "submitted_at": null,
         "approved": null,
         "returned": {
@@ -10866,7 +11664,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "at": "2026-12-25T10:57:58+04:00"
+          "at": "2026-12-25T15:06:55+04:00"
         },
         "paid": null,
         "can": {
@@ -10920,7 +11718,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "requested_at": "2026-12-25T10:57:55+04:00",
+        "requested_at": "2026-12-25T15:06:54+04:00",
         "decided_by": null,
         "decided_at": null,
         "rejection": null,
@@ -10986,7 +11784,7 @@
             "ar": "رافي مينون"
           }
         },
-        "created_at": "2026-12-25T10:57:39+04:00",
+        "created_at": "2026-12-25T15:06:45+04:00",
         "posted_by": {
           "id": "usr_004",
           "name": {
@@ -10994,7 +11792,7 @@
             "ar": "رافي مينون"
           }
         },
-        "posted_at": "2026-12-25T10:57:39+04:00",
+        "posted_at": "2026-12-25T15:06:45+04:00",
         "can": {
           "edit": false,
           "post": false,
@@ -11066,7 +11864,8 @@
           },
           "entry_id": "AJ-OEX-0053-R"
         },
-        "can_reverse": false
+        "can_reverse": false,
+        "supplier_invoice": null
       }
     }
   },
@@ -11174,7 +11973,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:48+04:00",
+        "created_at": "2026-12-25T15:06:50+04:00",
         "matches": [],
         "decisions": [],
         "allowed_decisions": [
@@ -11219,9 +12018,20 @@
         "open_matters": 0,
         "created_on": "2026-12-25",
         "address": {
-          "en": "Sample street 2, Dubai",
-          "ar": "Sample street 2, Dubai"
+          "en": "Sample street 2",
+          "ar": "Sample street 2"
         },
+        "city": {
+          "en": "Sharjah",
+          "ar": "Sharjah"
+        },
+        "emirate": "sharjah",
+        "region": {
+          "en": "",
+          "ar": ""
+        },
+        "country": "AE",
+        "participant_id": null,
         "preferred_language": "ar",
         "source": "referral",
         "individual": null,
@@ -11363,7 +12173,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "sent_at": "2026-12-25T10:57:44+04:00",
+        "sent_at": "2026-12-25T15:06:48+04:00",
         "accepted_at": null,
         "can": {
           "edit": false,
@@ -11377,7 +12187,7 @@
   "sendUploadPart": {
     "response": {
       "data": {
-        "id": "UPL-1798181859236-0",
+        "id": "UPL-1798196805956-0",
         "received": 14,
         "size": 14
       }
@@ -11451,7 +12261,7 @@
           }
         },
         "category": "contract",
-        "updated_at": "2026-12-25T10:57:53+04:00",
+        "updated_at": "2026-12-25T15:06:52+04:00",
         "restricted": false,
         "title": {
           "en": "Sample contract, signed copy",
@@ -11480,7 +12290,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:53+04:00",
+        "created_at": "2026-12-25T15:06:52+04:00",
         "contract": {
           "parties": {
             "en": "Sample Seller and Sample Buyer",
@@ -11510,7 +12320,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "uploaded_at": "2026-12-25T10:57:53+04:00"
+            "uploaded_at": "2026-12-25T15:06:52+04:00"
           }
         ],
         "shared": {
@@ -11521,7 +12331,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "at": "2026-12-25T10:57:53+04:00"
+          "at": "2026-12-25T15:06:52+04:00"
         },
         "archive": null,
         "allowed_statuses": [
@@ -11545,7 +12355,7 @@
     },
     "response": {
       "data": {
-        "id": "TMR-1798181887540",
+        "id": "TMR-1798196819775",
         "matter": {
           "restricted": false,
           "id": "MAT-2025-005",
@@ -11566,7 +12376,7 @@
           "ar": "Read the file"
         },
         "billable": true,
-        "started_at": "2026-12-25T10:58:07+04:00",
+        "started_at": "2026-12-25T15:06:59+04:00",
         "elapsed_seconds": 0
       }
     }
@@ -11578,7 +12388,7 @@
     },
     "response": {
       "data": {
-        "id": "UPL-1798181859236-0",
+        "id": "UPL-1798196805956-0",
         "received": 0,
         "size": 14
       }
@@ -11671,8 +12481,8 @@
             }
           }
         ],
-        "created_at": "2026-12-25T10:57:58+04:00",
-        "submitted_at": "2026-12-25T10:57:58+04:00",
+        "created_at": "2026-12-25T15:06:55+04:00",
+        "submitted_at": "2026-12-25T15:06:55+04:00",
         "approved": null,
         "returned": null,
         "paid": null,
@@ -11718,7 +12528,7 @@
           }
         },
         "category": "contract",
-        "updated_at": "2026-12-25T10:57:53+04:00",
+        "updated_at": "2026-12-25T15:06:52+04:00",
         "restricted": false,
         "title": {
           "en": "Sample contract, signed copy",
@@ -11747,7 +12557,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:53+04:00",
+        "created_at": "2026-12-25T15:06:52+04:00",
         "contract": {
           "parties": {
             "en": "Sample Seller and Sample Buyer",
@@ -11777,7 +12587,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "uploaded_at": "2026-12-25T10:57:53+04:00"
+            "uploaded_at": "2026-12-25T15:06:52+04:00"
           }
         ],
         "shared": null,
@@ -12026,7 +12836,12 @@
       "consultant_id": "usr_003",
       "phone": "+971 4 111 1111",
       "email": "office@client.example",
-      "address": "Sample street 2, Dubai",
+      "address": "Sample street 2",
+      "city": "Sharjah",
+      "emirate": "sharjah",
+      "region": "Riyadh Province",
+      "country": "AE",
+      "participant_id": "",
       "preferred_language": "ar",
       "source": "referral",
       "licence_number": "L-00001",
@@ -12066,9 +12881,20 @@
         "open_matters": 0,
         "created_on": "2026-12-25",
         "address": {
-          "en": "Sample street 2, Dubai",
-          "ar": "Sample street 2, Dubai"
+          "en": "Sample street 2",
+          "ar": "Sample street 2"
         },
+        "city": {
+          "en": "Sharjah",
+          "ar": "Sharjah"
+        },
+        "emirate": "sharjah",
+        "region": {
+          "en": "",
+          "ar": ""
+        },
+        "country": "AE",
+        "participant_id": null,
         "preferred_language": "ar",
         "source": "referral",
         "individual": null,
@@ -12225,7 +13051,7 @@
           }
         },
         "category": "contract",
-        "updated_at": "2026-12-25T10:57:53+04:00",
+        "updated_at": "2026-12-25T15:06:52+04:00",
         "restricted": false,
         "title": {
           "en": "Sample contract, signed copy",
@@ -12254,7 +13080,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:53+04:00",
+        "created_at": "2026-12-25T15:06:52+04:00",
         "contract": {
           "parties": {
             "en": "Sample Seller and Sample Buyer",
@@ -12284,7 +13110,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "uploaded_at": "2026-12-25T10:57:53+04:00"
+            "uploaded_at": "2026-12-25T15:06:52+04:00"
           }
         ],
         "shared": null,
@@ -12298,6 +13124,29 @@
           "share": true,
           "archive": true
         }
+      }
+    }
+  },
+  "updateEInvoicingSettings": {
+    "request": {
+      "provider": "Sample Provider",
+      "participant_id": "1009999999",
+      "starts_on": "2027-01-24",
+      "send_within_days": "14"
+    },
+    "response": {
+      "data": {
+        "provider": "Sample Provider",
+        "participant_id": "1009999999",
+        "starts_on": "2027-01-24",
+        "send_within_days": 14,
+        "official_dates": [
+          {
+            "size": "large",
+            "appoint_by": "2026-10-30",
+            "required_from": "2027-01-01"
+          }
+        ]
       }
     }
   },
@@ -12432,8 +13281,11 @@
     "request": {
       "name_en": "Epixaura Legal Consultancy",
       "name_ar": "إبيكسورا للاستشارات القانونية",
-      "address_en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
-      "address_ar": "مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة",
+      "address_en": "Office 000, Example Tower, Business Bay",
+      "address_ar": "مكتب 000، برج المثال، الخليج التجاري",
+      "city_en": "Dubai",
+      "city_ar": "دبي",
+      "emirate": "dubai",
       "trn": "100999999900003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
@@ -12452,9 +13304,14 @@
           "ar": "إبيكسورا للاستشارات القانونية"
         },
         "address": {
-          "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
-          "ar": "مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة"
+          "en": "Office 000, Example Tower, Business Bay",
+          "ar": "مكتب 000، برج المثال، الخليج التجاري"
         },
+        "city": {
+          "en": "Dubai",
+          "ar": "دبي"
+        },
+        "emirate": "dubai",
         "trn": "100999999900003",
         "licence": "000000",
         "phone": "+971 4 555 0000",
@@ -12602,6 +13459,7 @@
       "matter_id": "MAT-2025-005",
       "supply_date": "2026-12-25",
       "payment_terms_days": "30",
+      "payment_means": "bank_transfer",
       "notes": "Thank you for your trust",
       "lines": [
         {
@@ -12626,8 +13484,8 @@
             "ar": "النخلة الذهبية للمقاولات ذ.م.م"
           },
           "address": {
-            "en": "Office 142, Business Bay, Dubai",
-            "ar": "مكتب 142، الخليج التجاري، دبي"
+            "en": "Office 142, Business Bay, Dubai, UAE",
+            "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
           },
           "trn": "100200540738003"
         },
@@ -12648,6 +13506,7 @@
         "balance": "0.00",
         "supply_date": "2026-12-25",
         "payment_terms_days": 30,
+        "payment_means": "bank_transfer",
         "notes": {
           "en": "Thank you for your trust",
           "ar": "Thank you for your trust"
@@ -12705,7 +13564,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:43+04:00",
+        "created_at": "2026-12-25T15:06:48+04:00",
         "issued_by": null,
         "cancelled": null,
         "firm": {
@@ -12746,7 +13605,7 @@
               "en": "Khalid Al Suhail",
               "ar": "خالد السهيل"
             },
-            "created_at": "2026-12-25T10:57:43+04:00"
+            "created_at": "2026-12-25T15:06:48+04:00"
           }
         ],
         "can": {
@@ -12816,7 +13675,7 @@
             "ar": "رافي مينون"
           }
         },
-        "created_at": "2026-12-25T10:57:38+04:00",
+        "created_at": "2026-12-25T15:06:45+04:00",
         "posted_by": null,
         "posted_at": null,
         "can": {
@@ -13201,7 +14060,7 @@
               "ar": "هدى الريان"
             }
           },
-          "at": "2026-12-25T10:58:04+04:00"
+          "at": "2026-12-25T15:06:58+04:00"
         },
         "title": "Letter",
         "paragraphs": [
@@ -13216,6 +14075,55 @@
             }
           }
         ]
+      }
+    }
+  },
+  "updateSupplierInvoice": {
+    "request": {
+      "supplier": "Sample Print LLC",
+      "trn": "100999999900003",
+      "number": "SP-1",
+      "issued_on": "2026-12-25",
+      "due_on": "2027-01-24",
+      "net": "200.00",
+      "tax_category": "standard",
+      "vat": "10.01",
+      "file": null
+    },
+    "response": {
+      "data": {
+        "id": "SIN-0006",
+        "supplier": "Sample Print LLC",
+        "trn": "100999999900003",
+        "number": "SP-1",
+        "issued_on": "2026-12-25",
+        "due_on": "2027-01-24",
+        "overdue": false,
+        "net": "200.00",
+        "tax_category": "standard",
+        "tax_rate": "5.00",
+        "vat": "10.01",
+        "vat_typed": "10.01",
+        "total": "210.01",
+        "file": {
+          "file_name": "invoice.pdf",
+          "size": 14
+        },
+        "status": "open",
+        "expense_id": null,
+        "refused": null,
+        "received_by": {
+          "id": "usr_004",
+          "name": {
+            "en": "Ravi Menon",
+            "ar": "رافي مينون"
+          }
+        },
+        "can": {
+          "edit": true,
+          "pay": true,
+          "refuse": true
+        }
       }
     }
   },
@@ -13292,7 +14200,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:58:05+04:00",
+        "created_at": "2026-12-25T15:06:59+04:00",
         "completed_at": null
       }
     }
@@ -13439,7 +14347,7 @@
               "ar": "خالد السهيل"
             }
           },
-          "at": "2026-12-25T10:57:51+04:00"
+          "at": "2026-12-25T15:06:51+04:00"
         },
         "completed": null,
         "history": [
@@ -13455,7 +14363,7 @@
                 "ar": "خالد السهيل"
               }
             },
-            "at": "2026-12-25T10:57:51+04:00"
+            "at": "2026-12-25T15:06:51+04:00"
           }
         ],
         "can_verify": false,
@@ -13515,7 +14423,7 @@
             "ar": "مريم الزيودي"
           }
         },
-        "requested_at": "2026-12-25T10:57:58+04:00",
+        "requested_at": "2026-12-25T15:06:55+04:00",
         "decided_by": {
           "id": "usr_002",
           "name": {
@@ -13523,7 +14431,7 @@
             "ar": "خالد السهيل"
           }
         },
-        "decided_at": "2026-12-25T10:57:58+04:00",
+        "decided_at": "2026-12-25T15:06:55+04:00",
         "rejection": null,
         "can": {
           "approve": false,

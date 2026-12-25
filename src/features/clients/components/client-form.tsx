@@ -1,23 +1,23 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { PlusIcon, Trash2Icon, TriangleAlertIcon } from 'lucide-react'
 import { useState } from 'react'
-import { FormProvider, useFieldArray, useForm, useFormContext, useWatch, type Resolver } from 'react-hook-form'
+import { FormProvider, useFieldArray, useForm, useFormContext, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/common/confirm-dialog'
-import { ChoiceField, FieldGroup, SelectField, TextField } from '@/components/common/fields'
+import { CheckboxField, ChoiceField, FieldGroup, SelectField, TextField } from '@/components/common/fields'
 import { Spinner } from '@/components/common/spinner'
 import { useUnsavedChanges } from '@/components/common/use-unsaved-changes'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { COUNTRIES } from '@/lib/countries'
+import { COUNTRIES, EMIRATES } from '@/lib/countries'
 import { applyServerErrors } from '@/lib/form-errors'
 import { useDebounced } from '@/lib/use-debounced'
 import { useApiErrorMessage, useFieldError } from '@/lib/use-form-errors'
 import { useFormat } from '@/lib/use-format'
 import { useConsultants, useDuplicates, useFindDuplicates, useSaveClient } from '../hooks'
-import { clientDefaults, clientSchema, EMPTY_OWNER, type ClientFormValues } from '../schemas'
+import { clientDefaults, clientSchema, EMPTY_OWNER, shownFields, type ClientFormValues } from '../schemas'
 import {
   CLIENT_SOURCES, CLIENT_TYPES, ID_TYPES, LICENCE_AUTHORITIES, type Client, type ClientInput, type DuplicateClient,
 } from '../types'
@@ -35,11 +35,11 @@ export function ClientForm({ client }: { client?: Client }) {
   const [duplicates, setDuplicates] = useState<{ clients: DuplicateClient[]; input: ClientInput }>()
 
   const form = useForm<ClientFormValues, unknown, ClientInput>({
-    // The schema checks one type at a time, while the form holds the fields of both.
-    resolver: zodResolver(clientSchema) as unknown as Resolver<ClientFormValues, unknown, ClientInput>,
+    resolver: zodResolver(clientSchema),
     defaultValues: clientDefaults(client, format.language),
   })
-  const type = useWatch({ control: form.control, name: 'type' })
+  const [type, country, in_business] = useWatch({ control: form.control, name: ['type', 'country', 'in_business'] })
+  const shown = shownFields({ type, country, in_business })
   const { allowLeave, prompt } = useUnsavedChanges(form.formState.isDirty)
 
   const store = async (input: ClientInput) => {
@@ -105,7 +105,7 @@ export function ClientForm({ client }: { client?: Client }) {
             <TextField name="name_ar" label={t('form.nameAr')} script="arabic" />
             {type === 'individual' ? (
               <>
-                <NationalityField />
+                <CountryField name="nationality" label={t('form.nationality')} />
                 <SelectField
                   name="id_type"
                   label={t('form.idType')}
@@ -123,7 +123,6 @@ export function ClientForm({ client }: { client?: Client }) {
                   options={LICENCE_AUTHORITIES.map((value) => ({ value, label: t(`authority.${value}`) }))}
                 />
                 <TextField name="licence_expires_on" label={t('form.licenceExpiry')} type="date" script="code" />
-                <TextField name="trn" label={t('form.trn')} script="code" inputMode="numeric" optional />
               </>
             )}
           </FieldGroup>
@@ -143,7 +142,6 @@ export function ClientForm({ client }: { client?: Client }) {
         <FieldGroup title={t('form.contactDetails')}>
           <TextField name="phone" label={t('form.phone')} type="tel" script="code" />
           <TextField name="email" label={t('form.email')} type="email" script="code" />
-          <TextField name="address" label={t('form.address')} className="sm:col-span-2" />
           <SelectField
             name="preferred_language"
             label={t('form.preferredLanguage')}
@@ -161,6 +159,22 @@ export function ClientForm({ client }: { client?: Client }) {
             label={t('list.consultant')}
             options={(consultants.data ?? []).map(({ id, name }) => ({ value: id, label: format.text(name) }))}
           />
+        </FieldGroup>
+
+        <FieldGroup title={t('form.address')}>
+          <TextField name="address" label={t('form.address')} hint={t('form.addressHint')} className="sm:col-span-2" />
+          <CountryField name="country" label={t('form.country')} />
+          <TextField name="city" label={t('form.city')} />
+          {shown.emirate && <SelectField name="emirate" label={t('form.emirate')} options={EMIRATES.map((value) => ({ value, label: t(`common:emirates.${value}`) }))} />}
+          {shown.region && <TextField name="region" label={t('form.region')} hint={t('form.regionHint')} optional />}
+        </FieldGroup>
+
+        <FieldGroup title={t('form.tax')} description={t('form.taxHint')}>
+          {type === 'individual' && (
+            <div className="sm:col-span-2"><CheckboxField name="in_business" label={t('form.inBusiness')} hint={t('form.inBusinessHint')} /></div>
+          )}
+          {shown.trn && <TextField name="trn" label={t('form.trn')} script="code" inputMode="numeric" optional />}
+          {shown.participant_id && <TextField name="participant_id" label={t('form.participant')} hint={t('form.participantHint')} script="code" inputMode="numeric" optional />}
         </FieldGroup>
 
         <div className="flex flex-wrap justify-end gap-2">
@@ -189,13 +203,12 @@ export function ClientForm({ client }: { client?: Client }) {
   )
 }
 
-function NationalityField() {
-  const { t } = useTranslation('clients')
+function CountryField({ name, label }: { name: string; label: string }) {
   const format = useFormat()
   const options = COUNTRIES.map((value) => ({ value, label: format.country(value) })).sort((a, b) =>
     a.label.localeCompare(b.label, format.language),
   )
-  return <SelectField name="nationality" label={t('form.nationality')} options={options} />
+  return <SelectField name={name} label={label} options={options} />
 }
 
 function LiveDuplicateWarning({ client }: { client?: Client }) {

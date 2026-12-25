@@ -143,7 +143,7 @@ export function createSeed(): Database {
     conflictChecks: records.conflictChecks,
     activities: [...clientActivities, ...records.activities, ...litigation.activities].map((row, i) => ({ ...row, id: `ACT-${pad(i + 1, 4)}` })),
     ...litigation.database,
-    ...seedWork(now, records.matters, invoices),
+    ...seedWork(now, records.matters, clients, invoices),
     ...seedAccounting(now),
     ...seedHr(now),
     taxRates: [['standard', 500], ['zero', 0], ['exempt', 0], ['out_of_scope', 0]].map(([category, rate], i) => ({

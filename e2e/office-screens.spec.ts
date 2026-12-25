@@ -9,6 +9,7 @@ const viewports = { desktop: [1440, 1000], tablet: [820, 1180], mobile: [390, 84
 const PATHS: Record<Role, Record<string, string>> = {
   accountant: {
     'chart of accounts': '/accounting', 'account ledger': '/accounting/accounts/ACC-1110', journal: '/accounting?tab=journal', 'office expenses': '/accounting?tab=expenses',
+    'supplier invoices': '/accounting?tab=supplier-invoices',
     'trial balance': '/accounting?tab=reports&report=trial-balance', 'new journal entry': '/accounting/entries/new', 'posted entry': '/accounting/entries/JE-0001',
   },
   partner: {
@@ -22,7 +23,7 @@ const PATHS: Record<Role, Record<string, string>> = {
     'new employee': '/hr/employees/new', 'edit employee': '/hr/employees/EMP-008/edit',
   },
   admin: {
-    users: '/settings', roles: '/settings?tab=roles', 'tax rates': '/settings?tab=tax', 'template settings': '/settings?tab=templates', 'firm profile': '/settings?tab=firm',
+    users: '/settings', roles: '/settings?tab=roles', 'tax rates': '/settings?tab=tax', 'e-invoicing settings': '/settings?tab=e_invoicing', 'template settings': '/settings?tab=templates', 'firm profile': '/settings?tab=firm',
     'settings history': '/settings?tab=history', 'edit firm': '/settings/firm/edit', 'new template': '/settings/templates/new', 'edit template': '/settings/templates/engagement-en',
   },
   client: { 'portal home': '/portal', 'portal matters': '/portal/matters', 'portal documents': '/portal/documents', 'portal invoices': '/portal/invoices' },
@@ -99,7 +100,8 @@ for (const language of ['en', 'ar'] as const) {
 }
 
 const EMPTY: Record<string, [Role, RegExp]> = {
-  '/accounting?tab=journal': ['accountant', /No entries match/], '/accounting?tab=expenses': ['accountant', /No office expenses match/], '/hr': ['hr', /No employees match/],
+  '/accounting?tab=journal': ['accountant', /No entries match/], '/accounting?tab=expenses': ['accountant', /No office expenses match/],
+  '/accounting?tab=supplier-invoices': ['accountant', /No supplier invoices match/], '/hr': ['hr', /No employees match/],
   '/hr?tab=leave': ['hr', /No leave requests match/], '/hr?tab=payroll': ['hr', /No payrolls yet/], '/settings': ['admin', /No users match/],
   '/portal/matters': ['client', /There are no matters/], '/portal/documents': ['client', /No documents to show/], '/portal/invoices': ['client', /No invoices to show/],
 }

@@ -2,7 +2,7 @@ import type { AccountType } from '@/features/accounting/types'
 import type { LocalizedText } from '@/lib/types'
 import { vatAt } from '../lines'
 import { addDays } from './clock'
-import type { DbAccount, DbJournalEntry, DbJournalLine, DbOfficeExpense, OfficeTables } from './types-office'
+import type { DbAccount, DbJournalEntry, DbJournalLine, DbOfficeExpense, DbSupplierInvoice, OfficeTables } from './types-office'
 
 // The chart of accounts, the entries typed by hand and the costs of the office. Invoices, payments and client
 // money are not repeated here: their entries are worked out in ledger.ts. Everything is fictional.
@@ -143,18 +143,50 @@ function seedExpenses(now: string): DbOfficeExpense[] {
     const rate = tax === 'standard' ? 500 : 0
     return {
       id: `OEX-${pad(i + 1)}`, date, payee, description, account_id: accountId(code), paid_from: accountId(petty ? ACCOUNT.petty : ACCOUNT.bank),
-      reference: `SUP-${3100 + i * 7}`, net: aed * 100, tax_category: tax, tax_rate: rate, vat: vatAt(aed * 100, rate), receipt: null,
+      reference: `SUP-${3100 + i * 7}`, net: aed * 100, tax_category: tax, tax_rate: rate, vat: vatAt(aed * 100, rate), receipt: null, supplier_invoice_id: null,
       created_by: ACCOUNTANT, created_at: `${date}T12:00:00+04:00`, reversed: null,
     }
   })
 }
 
-export function seedAccounting(now: string): Pick<OfficeTables, 'accounts' | 'journal' | 'officeExpenses' | 'closedThrough' | 'periodEvents'> {
+type Bill = [supplier: string, number: string, age: number, dueIn: number | null, aed: number, tax: 'standard' | 'exempt', refused?: LocalizedText]
+const BILLS: Bill[] = [
+  ['Example Legal Books', 'LB-7705', 35, -5, 620, 'exempt'],
+  ['Example Event Hall LLC', 'EH-0312', 21, 9, 3500, 'standard', t('We never ordered this hall', 'لم نحجز هذه القاعة')],
+  ['Example IT Support LLC', 'ITS-4471', 9, 21, 1850, 'standard'],
+  ['Example Cleaning Services LLC', 'CLN-1180', 4, null, 900, 'standard'],
+]
+
+/** Invoices of suppliers that are still to be paid, one that was refused, and one that is the last telephone bill. */
+function seedBills(now: string, paid: DbOfficeExpense): DbSupplierInvoice[] {
+  const rows = BILLS.map(([supplier, number, age, dueIn, aed, tax, refused], i): DbSupplierInvoice => {
+    const rate = tax === 'standard' ? 500 : 0
+    const at = `${addDays(now, 1 - age)}T09:30:00+04:00`
+    return {
+      id: `SIN-${pad(i + 2)}`, supplier, trn: tax === 'standard' ? `1009990000${pad(i + 2, 2)}003` : null, number, issued_on: addDays(now, -age),
+      due_on: dueIn === null ? null : addDays(now, dueIn), net: aed * 100, tax_category: tax, tax_rate: rate, vat: vatAt(aed * 100, rate), file: null,
+      created_by: ACCOUNTANT, created_at: at, refused: refused ? { reason: refused, by: ACCOUNTANT, at } : null,
+    }
+  })
+  paid.supplier_invoice_id = 'SIN-0001'
+  const { payee, reference, date, net, tax_category, tax_rate, vat, created_at } = paid
+  return [
+    {
+      id: 'SIN-0001', supplier: payee, trn: '100999000001003', number: reference, issued_on: addDays(date, -5), due_on: addDays(date, 25), net, tax_category, tax_rate, vat,
+      file: null, created_by: ACCOUNTANT, created_at, refused: null,
+    },
+    ...rows,
+  ]
+}
+
+export function seedAccounting(now: string): Pick<OfficeTables, 'accounts' | 'journal' | 'officeExpenses' | 'supplierInvoices' | 'closedThrough' | 'periodEvents'> {
   const closed = monthsBack(now, 4).slice(0, 7)
+  const officeExpenses = seedExpenses(now)
   return {
     accounts: chart(),
     journal: seedJournal(now),
-    officeExpenses: seedExpenses(now),
+    officeExpenses,
+    supplierInvoices: seedBills(now, officeExpenses.findLast((e) => e.payee === 'Example Telecom')!),
     closedThrough: closed,
     periodEvents: [{ month: closed, action: 'closed', reason: null, by: PARTNER, at: `${addDays(monthsBack(now, 3), 11)}T15:00:00+04:00` }],
   }

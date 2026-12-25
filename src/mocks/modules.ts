@@ -11,6 +11,7 @@ import { conflictHandlers } from './handlers/conflicts'
 import { dashboardHandlers } from './handlers/dashboard'
 import { deadlineHandlers } from './handlers/deadlines'
 import { documentHandlers } from './handlers/documents'
+import { eInvoicingHandlers } from './handlers/einvoicing'
 import { fundHandlers } from './handlers/funds'
 import { hearingHandlers } from './handlers/hearings'
 import { hrHandlers } from './handlers/hr'
@@ -20,6 +21,7 @@ import { portalHandlers } from './handlers/portal'
 import { scenarioHandlers } from './handlers/scenarios'
 import { searchHandlers } from './handlers/search'
 import { settingsHandlers } from './handlers/settings'
+import { supplierInvoiceHandlers } from './handlers/supplier-invoices'
 import { taskHandlers } from './handlers/tasks'
 import { timeHandlers } from './handlers/time'
 import { url } from './http'
@@ -38,12 +40,13 @@ export const mockModules = {
   tasks: taskHandlers,
   time: timeHandlers,
   billing: billingHandlers,
+  einvoicing: eInvoicingHandlers,
   funds: fundHandlers,
   cases: caseHandlers,
   hearings: hearingHandlers,
   deadlines: deadlineHandlers,
   advocates: advocateHandlers,
-  accounting: accountingHandlers,
+  accounting: [...accountingHandlers, ...supplierInvoiceHandlers],
   hr: hrHandlers,
   portal: portalHandlers,
   settings: settingsHandlers,

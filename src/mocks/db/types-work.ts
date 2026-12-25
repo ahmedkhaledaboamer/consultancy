@@ -1,11 +1,14 @@
 import type {
-  DiscountType, EInvoiceStatus, FirmProfile, LineKind, PaymentMethod, TaxCategory,
+  CreditKind, DiscountType, FirmProfile, LineKind, PaymentMeans, PaymentMethod, TaxCategory,
 } from '@/features/billing/types'
 import type { DocumentCategory, StoredDocumentStatus } from '@/features/documents/types'
+import type { Exemption } from '@/features/einvoicing/types'
 import type { MovementStatus, MovementType } from '@/features/funds/types'
 import type { TaskPriority, TaskStatus } from '@/features/tasks/types'
 import type { TimeStatus } from '@/features/time/types'
+import type { Emirate } from '@/lib/countries'
 import type { LocalizedText } from '@/lib/types'
+import type { DbAddress } from './types'
 
 // Tables of the documents, tasks, time, billing and client funds modules.
 
@@ -151,6 +154,40 @@ export interface DbPayment {
   movement_id: string | null
 }
 
+/** `address` is the building, office and street only. */
+export interface DbFirm extends FirmProfile {
+  city: LocalizedText
+  emirate: Emirate
+}
+
+/** The client as an issued paper shows them. */
+export interface DbBuyer extends DbAddress {
+  name: LocalizedText
+  trn: string | null
+  participant_id: string | null
+  in_business: boolean
+  free_zone: boolean
+}
+
+export interface DbEInvoice {
+  /** Why no e-invoice is needed. Decided on the day of issue. */
+  exempt: Exemption | null
+  /** Oldest first. A rejected one is followed by the next try. */
+  attempts: DbEInvoiceAttempt[]
+}
+
+export interface DbEInvoiceAttempt {
+  /** Who it was sent through, and the number of the firm there. The settings can change later. */
+  provider: string
+  participant_id: string
+  sent_on: string
+  /** The number the provider gave it. */
+  reference: string
+  by: string
+  at: string
+  answer: { outcome: 'accepted' | 'rejected'; on: string; reason: LocalizedText | null; by: string; at: string } | null
+}
+
 export interface DbInvoice {
   id: string
   matter_id: string
@@ -167,13 +204,17 @@ export interface DbInvoice {
   lines: DbLine[]
   notes: LocalizedText
   quotation_id: string | null
+  /** How the client is asked to pay. */
+  payment_means: PaymentMeans
   payments: DbPayment[]
-  e_invoice: EInvoiceStatus
+  /** Null while it is a draft. */
+  e_invoice: DbEInvoice | null
   created_by: string
   created_at: string
   issued_by: string | null
-  /** The firm's details as they were on the day of issue. */
-  firm?: FirmProfile
+  /** Both sides as they were on the day of issue, or when the e-invoice was last sent. */
+  firm?: DbFirm
+  buyer?: DbBuyer
   log: { text: LocalizedText; by: string; at: string }[]
 }
 
@@ -181,13 +222,17 @@ export interface DbCreditNote {
   id: string
   invoice_id: string
   issued_on: string
+  kind: CreditKind
+  occurred_on: string
   reason: LocalizedText
   lines: DbLine[]
   net: Fils
   vat: Fils
   total: Fils
+  e_invoice: DbEInvoice
   by: string
-  firm?: FirmProfile
+  firm?: DbFirm
+  buyer?: DbBuyer
 }
 
 export interface DbQuotation {
@@ -229,7 +274,15 @@ export interface DbFundMovement {
 }
 
 export interface WorkTables {
-  firm: FirmProfile
+  firm: DbFirm
+  eInvoicing: {
+    /** The accredited service provider the firm has appointed. */
+    provider: string
+    participant_id: string
+    /** Papers issued before this day need no e-invoice. Null while no day is decided. */
+    starts_on: string | null
+    send_within_days: number
+  }
   taxCategories: TaxCategory[]
   folders: DbFolder[]
   documents: DbDocument[]

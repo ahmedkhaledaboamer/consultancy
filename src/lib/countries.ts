@@ -6,3 +6,7 @@ export const COUNTRIES = (
   'PA PE PG PH PK PL PS PT PY QA RO RS RU RW SA SD SE SG SI SK SL SN SO SR SS SV SY SZ TD TG TH TJ TM TN TR TT TW TZ UA UG ' +
   'US UY UZ VE VN YE ZA ZM ZW'
 ).split(' ')
+
+/** Their names are in common:emirates. */
+export const EMIRATES = ['abu_dhabi', 'ajman', 'dubai', 'fujairah', 'ras_al_khaimah', 'sharjah', 'umm_al_quwain'] as const
+export type Emirate = (typeof EMIRATES)[number]

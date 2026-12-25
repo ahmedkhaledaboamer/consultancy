@@ -1,8 +1,9 @@
 import type { FirmProfile } from '@/features/billing/types'
+import type { Emirate } from '@/lib/countries'
 import type { Permission, Role } from '@/lib/permissions'
 import type { IsoDate, IsoDateTime, LocalizedText, Person } from '@/lib/types'
 
-export const SETTINGS_AREAS = ['users', 'roles', 'tax', 'templates', 'firm'] as const
+export const SETTINGS_AREAS = ['users', 'roles', 'tax', 'e_invoicing', 'templates', 'firm'] as const
 export type SettingsArea = (typeof SETTINGS_AREAS)[number]
 
 export const USER_STATUSES = ['active', 'invited', 'disabled'] as const
@@ -114,8 +115,12 @@ export interface TemplateEditInput {
 export interface FirmInput {
   name_en: string
   name_ar: string
+  /** Building, office and street. */
   address_en: string
   address_ar: string
+  city_en: string
+  city_ar: string
+  emirate: string
   trn: string
   licence: string
   phone: string
@@ -128,7 +133,31 @@ export interface FirmInput {
   swift: string
 }
 
-export interface FirmSettings extends FirmProfile {
+/** The address in its parts. Papers show them put together, see FirmProfile. */
+export interface FirmSettings extends Omit<FirmProfile, 'address'> {
+  address: LocalizedText
+  city: LocalizedText
+  emirate: Emirate
   /** Fields that still hold the stand-in of the demo. */
   placeholders: (keyof FirmInput)[]
+}
+
+export interface EInvoicingSettings {
+  /** The accredited service provider the firm has appointed. Empty until then. */
+  provider: string
+  /** Ten digits. */
+  participant_id: string
+  /** Invoices issued from this day on need an e-invoice. Null while no day is decided. */
+  starts_on: IsoDate | null
+  /** Days from the supply to the last day for sending. */
+  send_within_days: number
+  /** What the Ministry of Finance has published, by yearly revenue. */
+  official_dates: { size: 'large' | 'small'; appoint_by: IsoDate; required_from: IsoDate }[]
+}
+
+export interface EInvoicingInput {
+  provider: string
+  participant_id: string
+  starts_on: string
+  send_within_days: string
 }

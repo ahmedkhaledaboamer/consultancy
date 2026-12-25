@@ -1,7 +1,10 @@
 import { http, HttpResponse } from 'msw'
 import {
-  SETTINGS_AREAS, type FirmInput, type FirmSettings, type PermissionMatrix, type SettingsArea, type TaxCategoryRates, type UserAccount, type UserStatus,
+  SETTINGS_AREAS, type EInvoicingInput, type EInvoicingSettings, type FirmInput, type FirmSettings, type PermissionMatrix, type SettingsArea,
+  type TaxCategoryRates, type UserAccount, type UserStatus,
 } from '@/features/settings/types'
+import { firmValues } from '@/features/settings/firm-fields'
+import { EMIRATES, type Emirate } from '@/lib/countries'
 import { PERMISSIONS, ROLES, type Permission, type Role } from '@/lib/permissions'
 import type { LocalizedText } from '@/lib/types'
 import { person } from '../access'
@@ -10,6 +13,7 @@ import { nowIso, today } from '../db/clock'
 import { parseHundredths, toMoney } from '../db/money'
 import type { DbUser } from '../db/types'
 import type { DbTemplate } from '../db/types-office'
+import { allPapers } from '../einvoicing'
 import { can, fail, guarded, INVALID, invalid, isOneOf, notFound, paginate, readBody, REQUIRED, text, translate, url } from '../http'
 import { nextId } from '../ids'
 import { defaultPermissions, rolePermissions } from '../permissions'
@@ -152,13 +156,7 @@ function saveTemplate(user: DbUser, row: DbTemplate): DbTemplate {
 // ---------------------------------------------------------------------------------------------
 // Firm
 
-const flat = (): FirmInput => {
-  const { name, address, trn, licence, phone, email, bank } = db.firm
-  return {
-    name_en: name.en, name_ar: name.ar, address_en: address.en, address_ar: address.ar, trn, licence, phone, email, bank_name_en: bank.name.en,
-    bank_name_ar: bank.name.ar, account_name_en: bank.account_name.en, account_name_ar: bank.account_name.ar, iban: bank.iban, swift: bank.swift,
-  }
-}
+const flat = (): FirmInput => firmValues(db.firm)
 /** The stand-ins of the demo data. While one of them is left, printed pages carry a notice. */
 const isPlaceholder: Partial<Record<keyof FirmInput, (value: string) => boolean>> = {
   address_en: (v) => v.includes('Example'), address_ar: (v) => v.includes('المثال'), trn: (v) => v === '100000000000003', licence: (v) => /^0+$/.test(v),
@@ -169,7 +167,18 @@ const placeholders = () => {
   const values = flat()
   return (Object.keys(isPlaceholder) as (keyof FirmInput)[]).filter((key) => isPlaceholder[key]!(values[key]))
 }
-const toFirm = (): FirmSettings => ({ ...db.firm, placeholders: placeholders() })
+const firmSettings = (): FirmSettings => ({ ...db.firm, placeholders: placeholders() })
+
+const E_INVOICING_NAMES: Record<keyof EInvoicingInput, LocalizedText> = {
+  provider: { en: 'service provider', ar: 'مزود الخدمة' }, participant_id: { en: 'e-invoicing number', ar: 'رقم الفوترة الإلكترونية' },
+  starts_on: { en: 'first day', ar: 'أول يوم' }, send_within_days: { en: 'days to send', ar: 'مهلة الإرسال' },
+}
+/** Ministerial Decision 244 of 2025 with the change of Ministerial Decision 66 of 2026. "large" is a yearly revenue of AED 50 million or more. */
+const OFFICIAL_DATES: EInvoicingSettings['official_dates'] = [
+  { size: 'large', appoint_by: '2026-10-30', required_from: '2027-01-01' }, { size: 'small', appoint_by: '2027-03-31', required_from: '2027-07-01' },
+]
+const toEInvoicing = (): EInvoicingSettings => ({ ...db.eInvoicing, official_dates: OFFICIAL_DATES })
+const NEEDED: LocalizedText = { en: 'E-invoices cannot be sent without this.', ar: 'لا يمكن إرسال الفواتير الإلكترونية بدونه.' }
 
 /** The check digits of an IBAN (ISO 13616). */
 const isIban = (value: string) => /^AE\d{21}$/.test(value) && BigInt(`${value.slice(4)}1014${value.slice(2, 4)}`) % 97n === 1n
@@ -326,7 +335,7 @@ export const settingsHandlers = [
 
   // ---- Firm profile
 
-  http.get(url('/settings/firm'), guarded('settings.view', () => HttpResponse.json({ data: toFirm() }))),
+  http.get(url('/settings/firm'), guarded('settings.view', () => HttpResponse.json({ data: firmSettings() }))),
   http.put(url('/settings/firm'), guarded('settings.manage', async ({ request, user }) => {
     const body = await readBody(request)
     const before = flat()
@@ -343,14 +352,15 @@ export const settingsHandlers = [
       if (!errors[key] && !kept && !valid) errors[key] = message
     }
     check('trn', /^\d{15}$/.test(next.trn), { en: 'A tax registration number has 15 digits.', ar: 'يتكون رقم التسجيل الضريبي من 15 رقمًا.' })
+    check('emirate', isOneOf(EMIRATES, next.emirate))
     check('phone', PHONE.test(next.phone))
     check('email', EMAIL.test(next.email))
     check('iban', isIban(next.iban), { en: 'This is not a valid UAE IBAN.', ar: 'رقم الآيبان الإماراتي غير صحيح.' })
     check('swift', /^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(next.swift))
     if (bad(errors)) return invalid(request, errors)
     db.firm = {
-      name: { en: next.name_en, ar: next.name_ar }, address: { en: next.address_en, ar: next.address_ar }, trn: next.trn, licence: next.licence, phone: next.phone,
-      email: next.email, placeholder: true,
+      name: { en: next.name_en, ar: next.name_ar }, address: { en: next.address_en, ar: next.address_ar }, city: { en: next.city_en, ar: next.city_ar },
+      emirate: next.emirate as Emirate, trn: next.trn, licence: next.licence, phone: next.phone, email: next.email, placeholder: true,
       bank: {
         name: { en: next.bank_name_en, ar: next.bank_name_ar }, account_name: { en: next.account_name_en, ar: next.account_name_ar },
         iban: next.iban.replace(/(.{4})(?=.)/g, '$1 '), swift: next.swift,
@@ -359,7 +369,38 @@ export const settingsHandlers = [
     db.firm.placeholder = placeholders().length > 0
     const changed = (Object.keys(before) as (keyof FirmInput)[]).filter((key) => flat()[key] !== before[key])
     if (changed.length > 0) log(user, 'firm', `Firm details changed: ${changed.join(', ')}`, `تغيّرت بيانات المكتب: ${changed.join('، ')}`)
-    return answer(toFirm())
+    return answer(firmSettings())
+  })),
+
+  // ---- E-invoicing
+
+  http.get(url('/settings/e-invoicing'), guarded('settings.view', () => HttpResponse.json({ data: toEInvoicing() }))),
+  http.put(url('/settings/e-invoicing'), guarded('settings.manage', async ({ request, user }) => {
+    const body = await readBody(request)
+    const before = db.eInvoicing
+    const errors: Errors = {}
+    const [provider, participant_id, starts_on, days] = [text(body.provider), text(body.participant_id), text(body.starts_on), text(body.send_within_days)]
+    if (starts_on) {
+      if (!DATE.test(starts_on)) errors.starts_on = INVALID
+      // What was issued under the old date stays as it is, so a new one can only lie ahead.
+      else if (starts_on !== before.starts_on && starts_on < today()) errors.starts_on = { en: 'Choose today or a later date.', ar: 'اختر تاريخ اليوم أو تاريخًا لاحقًا.' }
+    }
+    // Also without a first day, as long as something that was issued before still depends on them.
+    if (starts_on || allPapers().some(({ row }) => !row.e_invoice!.exempt)) {
+      if (!provider) errors.provider = NEEDED
+      if (!participant_id) errors.participant_id = NEEDED
+    }
+    if (participant_id && !/^\d{10}$/.test(participant_id)) errors.participant_id = { en: 'This number has 10 digits.', ar: 'يتكون هذا الرقم من 10 أرقام.' }
+    if (!/^\d{1,2}$/.test(days) || Number(days) === 0) errors.send_within_days = { en: 'Enter 1 to 99 days.', ar: 'أدخل من 1 إلى 99 يومًا.' }
+    if (bad(errors)) return invalid(request, errors)
+    const next = { provider, participant_id, starts_on: starts_on || null, send_within_days: Number(days) }
+    const changed = (Object.keys(E_INVOICING_NAMES) as (keyof EInvoicingInput)[]).filter((key) => next[key] !== before[key])
+    db.eInvoicing = next
+    if (changed.length > 0) {
+      const names = changed.map((key) => E_INVOICING_NAMES[key])
+      log(user, 'e_invoicing', `Changed: ${names.map((n) => n.en).join(', ')}`, `تغيّر: ${names.map((n) => n.ar).join('، ')}`)
+    }
+    return answer(toEInvoicing())
   })),
 
   http.get(url('/settings/activity'), guarded('settings.view', ({ request }) => {

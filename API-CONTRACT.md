@@ -2,7 +2,7 @@
 
 # API contract
 
-What the frontend sends and expects. It is derived from the API services, the TypeScript types, the form schemas and the mock API in `src/mocks`, and a test compares it with the real answers of that mock. `openapi.yaml` holds the same 252 endpoints for tools.
+What the frontend sends and expects. It is derived from the API services, the TypeScript types, the form schemas and the mock API in `src/mocks`, and a test compares it with the real answers of that mock. `openapi.yaml` holds the same 264 endpoints for tools.
 
 Anything the mock does not do is under “Required of the backend, not in the mock yet”. Anything that is not decided is under “Open questions”.
 
@@ -19,15 +19,16 @@ Anything the mock does not do is under “Required of the backend, not in the mo
 | Tasks | 11 |
 | Time | 14 |
 | Billing | 26 |
+| E-invoicing | 4 |
 | Client funds | 10 |
 | Court cases | 16 |
 | Hearings | 7 |
 | Legal deadlines | 12 |
 | External advocates | 12 |
-| Accounting | 23 |
+| Accounting | 29 |
 | HR | 33 |
 | Client portal | 7 |
-| Settings and administration | 18 |
+| Settings and administration | 20 |
 | Search | 1 |
 | Notifications | 3 |
 
@@ -176,7 +177,7 @@ The body is `{ "message": "…" }`, ready to show. A 422 usually has `errors` as
 
 Uploading:
 
-The same three steps serve documents, papers of advocates and employees, and receipts of office expenses.
+The same three steps serve documents, papers of advocates and employees, receipts of office expenses and invoices of suppliers.
 
 1. `POST /uploads` with the name and size. The server checks the type and size and answers with an id.
 2. `PUT /uploads/{id}?offset=…` for each part of `chunk_bytes`. The answer says how much has arrived, so a broken upload continues where it stopped.
@@ -207,6 +208,7 @@ The frontend is ready for the points marked “ready”. The others also need wo
 | Virus scan | Scan each upload before anybody can open it | Not ready: there is no state for “being checked” |
 | Optimistic locking | See below | Not ready |
 | Audit log | One entry for every change, and for every look at a confidential file, a salary, a payslip of somebody else or the file of an identity paper: who, when, from where, before and after. The histories in the mock are short texts for readers and do not replace it | Nothing needed |
+| E-invoices | The file in the official format, the connection to the accredited service provider, its answers, and invoices of suppliers that arrive by themselves. Section 11 of `BACKEND-HANDOFF.md` has the details | Not built. People record by hand what they sent and what came back |
 | Reset of a password | The page that the link in the email opens, and its two requests | Not built |
 | Invitation | An email with a link that expires, and the page to choose a password. The mock sends nothing, and an invited person signs in with the demo password | Not built |
 | Setting up two factors | Enrolment, recovery codes and a lost device | Not built |
@@ -221,7 +223,7 @@ Today the last person to save wins. The proposal:
 - When it is no longer the present one, the server changes nothing and answers 409 with `{ "message": "…", "code": "stale_record", "current": { … } }`. The code tells it apart from other 409 answers.
 - The frontend keeps what was typed, says who changed the record, and offers to load the new version.
 
-First for: clients and KYC, matters, cases, hearings, deadlines, draft invoices, quotations, documents, tasks, draft journal entries, employees and their papers, draft payrolls, the permissions of a role, templates and the details of the firm. Issued invoices, payments, posted entries and posted client money never change, so they need none.
+First for: clients and KYC, matters, cases, hearings, deadlines, draft invoices, quotations, documents, tasks, draft journal entries, employees and their papers, draft payrolls, the permissions of a role, templates, the details of the firm, the settings for e-invoices and open invoices of suppliers. Issued invoices, payments, posted entries and posted client money never change, so they need none.
 
 ## Open questions
 
@@ -229,7 +231,7 @@ First for: clients and KYC, matters, cases, hearings, deadlines, draft invoices,
 
 1. **Typed text.** People type in one language, and the mock stores the same text for both. Should there be a second field, a translation, or one text with its language?
 2. **Creator and approver.** The mock keeps people from approving their own time, client money, leave and payroll. It allows one person to prepare and approve a KYC file, to draft and issue an invoice, to add and verify a deadline, to record a payment to an advocate, to type and post a journal entry, to record an office expense and to set a salary. Is that intended?
-3. **Billing for hidden matters.** An accountant can cancel a draft, record a payment and approve client money (as a partner) for a confidential matter without seeing what it is about. Creating, editing, issuing and crediting need access to the matter. Is this difference intended?
+3. **Billing for hidden matters.** An accountant can cancel a draft, record a payment, record an e-invoice as sent and approve client money (as a partner) for a confidential matter without seeing what it is about. Creating, editing, issuing and crediting need access to the matter. Is this difference intended?
 4. **Closing a matter.** It relies on a checklist that a person ticks. Should the server refuse it while there are open cases, deadlines, unbilled time, unpaid invoices or client money?
 5. **Removing a party** that a case names as opponent. The mock allows it.
 6. **Main contact.** Removing the main contact leaves a client without one.
@@ -249,15 +251,19 @@ First for: clients and KYC, matters, cases, hearings, deadlines, draft invoices,
 20. **New tax rates** start tomorrow at the earliest. A rate for today or for a day in the past cannot be entered. Is that enough?
 21. **Invited accounts.** How long is an invitation valid, and who can send it again or take it back? In the mock it never ends.
 22. **Notice on legal deadlines.** Every page with deadline rules says “Demo data - must be verified by a qualified lawyer”. The text is fixed, because a rule has no mark that a lawyer has checked it, as a kind of leave has with `verified`. Should rules get one, and who sets it?
+23. **Private persons as clients.** They need no e-invoice unless the form says that they buy the services for a business of their own. Who asks them, and is that enough proof?
+24. **Words on an e-invoice.** Lines carry general words such as “Professional services by the hour”, so nothing about a matter reaches the provider or the authority. The invoice that the client gets keeps the full text. Is that right?
+25. **Unpaid invoices of suppliers** are in no account and no report until somebody pays them, and they are paid as a whole. Should the books show what the firm owes, and are payments in parts needed?
+26. **Paying a supplier.** The accountant enters an invoice and also records its payment. Should somebody else approve it first?
 
 ### For the backend team
 
-23. **Paths.** `GET /consultants`, `GET /court-options` and `GET /leave-types` serve several modules or stand outside their own. Keep them where they are?
-24. **Numbers of records** such as `CL-…`, `INV-2026-0001` and `PAY-2026-01` are the ids in the addresses. Will the backend use them as keys, or add its own ids?
-25. **Life of a challenge token and of a session.** The mock sets no limit.
-26. **403 or 404** for a record that the user may not see. The mock answers 403, which confirms that the record exists. Only the portal answers 404.
-27. **A business rule in a 422 without a field**: archiving a client, approving KYC and issuing an invoice send only a message. Keep it, or give it a field?
-28. **Automatic entries of the books.** The mock works them out for each request. Will the backend do the same, or store an entry together with its document?
+27. **Paths.** `GET /consultants`, `GET /court-options` and `GET /leave-types` serve several modules or stand outside their own. Keep them where they are?
+28. **Numbers of records** such as `CL-…`, `INV-2026-0001` and `PAY-2026-01` are the ids in the addresses. Will the backend use them as keys, or add its own ids?
+29. **Life of a challenge token and of a session.** The mock sets no limit.
+30. **403 or 404** for a record that the user may not see. The mock answers 403, which confirms that the record exists. Only the portal answers 404.
+31. **A business rule in a 422 without a field**: archiving a client, approving KYC and issuing an invoice send only a message. Keep it, or give it a field?
+32. **Automatic entries of the books.** The mock works them out for each request. Will the backend do the same, or store an entry together with its document?
 
 ## All endpoints
 
@@ -373,6 +379,10 @@ First for: clients and KYC, matters, cases, hearings, deadlines, draft invoices,
 | GET | `/billing/expenses` | Expenses paid for clients. |
 | POST | `/billing/expenses` | Records an expense. |
 | PUT | `/billing/expenses/{id}` | Changes an expense that is on no invoice. |
+| GET | `/e-invoices` | Everything that was issued, with the status of its e-invoice. |
+| GET | `/e-invoices/{id}` | One invoice or credit note the way it is sent, with every attempt. |
+| POST | `/e-invoices/{id}/submissions` | Records that a person sent it through the provider. Nothing is sent by this request. |
+| POST | `/e-invoices/{id}/answer` | Records the answer that came back for the last attempt. |
 | GET | `/client-funds/summary` | Money held, clients with a balance, and what waits for approval. |
 | GET | `/client-funds/balances` | The balance of every client with a movement, by matter. |
 | GET | `/client-funds/balances/{client}` | The balance of one client, by matter. |
@@ -449,6 +459,12 @@ First for: clients and KYC, matters, cases, hearings, deadlines, draft invoices,
 | POST | `/accounting/expenses` | Records an office expense and posts it. |
 | POST | `/accounting/expenses/{id}/reverse` | Takes an office expense back. |
 | GET | `/accounting/expenses/{id}/receipt` | The receipt of an office expense. |
+| GET | `/accounting/supplier-invoices` | Invoices that came in from suppliers, with search and filters. |
+| POST | `/accounting/supplier-invoices` | Enters an invoice of a supplier. |
+| PUT | `/accounting/supplier-invoices/{id}` | Changes an open invoice of a supplier. |
+| POST | `/accounting/supplier-invoices/{id}/payment` | Records the payment of the whole invoice. |
+| POST | `/accounting/supplier-invoices/{id}/refuse` | Marks an invoice that will not be paid, such as one with a mistake. |
+| GET | `/accounting/supplier-invoices/{id}/file` | The file of an invoice of a supplier. |
 | GET | `/accounting/periods` | The months of the books, newest first, and who closed or reopened them. |
 | POST | `/accounting/periods/close` | Closes a month. |
 | POST | `/accounting/periods/reopen` | Opens the last closed month again. |
@@ -510,6 +526,8 @@ First for: clients and KYC, matters, cases, hearings, deadlines, draft invoices,
 | POST | `/settings/templates/{id}/status` | Takes a template out of use, or puts it back. |
 | GET | `/settings/firm` | The details of the firm that are printed on documents. |
 | PUT | `/settings/firm` | Changes the details of the firm. |
+| GET | `/settings/e-invoicing` | The provider of the firm, its number on the network, the start date and the time limit for sending. |
+| PUT | `/settings/e-invoicing` | Changes the settings for e-invoices. |
 | GET | `/settings/activity` | Who changed what in the settings, newest first. |
 | GET | `/search` | Finds clients, matters, cases, hearings, deadlines, advocates, invoices, documents, tasks, employees and journal entries. |
 | GET | `/notifications` | The notifications of the user, newest first. |
@@ -1240,7 +1258,7 @@ Adds a client.
 - **Roles**: admin, partner, consultant (`clients.manage`)
 - **Record access**: No rule beyond the role.
 - **Screens**: `/clients/:id/edit`, `/clients/new`
-- **Body**: [ClientInput](#clientinput): `type`, `name_en`, `name_ar`, `consultant_id`, `phone`, `email`, `address`, `preferred_language`, `source`, `nationality?`, `id_type?`, `id_number?`, `id_expires_on?`, `licence_number?`, `licence_authority?`, `licence_expires_on?`, `trn?`, `signatory_en?`, `signatory_ar?`, `owners?`
+- **Body**: [ClientInput](#clientinput): `type`, `name_en`, `name_ar`, `consultant_id`, `phone`, `email`, `address`, `city`, `emirate`, `region`, `country`, `participant_id`, `preferred_language`, `source`, `nationality?`, `id_type?`, `id_number?`, `id_expires_on?`, `in_business?`, `licence_number?`, `licence_authority?`, `licence_expires_on?`, `trn?`, `signatory_en?`, `signatory_ar?`, `owners?`
 - **Answer**: 201, `data` is [Client](#client)
 
 | Field | Validation |
@@ -1251,7 +1269,11 @@ Adds a client.
 | `consultant_id` | Required, a user with the role partner or consultant. |
 | `phone` | Required, 7 to 20 digits, spaces, brackets or hyphens, with an optional leading `+`. |
 | `email` | Required, an email address. |
-| `address` | Required. |
+| `address` | Required. Building, office and street. |
+| `city` | Required. |
+| `country` | Required, an ISO 3166 country code. |
+| `emirate` | Required for an address in the UAE, one of the seven emirates. |
+| `participant_id` | Empty or 10 digits: the number of the client on the e-invoicing network. |
 | `preferred_language` | `en` or `ar`. |
 | `source` | One of the client sources. |
 | `nationality` | Individual: required, an ISO 3166 country code. |
@@ -1261,9 +1283,14 @@ Adds a client.
 | `licence_number` | Company: required. |
 | `licence_authority` | Company: one of the licence authorities. |
 | `licence_expires_on` | Company: required, `YYYY-MM-DD`. |
-| `trn` | Company: empty or 15 digits. |
+| `trn` | Empty or 15 digits. |
 | `signatory_en` | Company: required unless `signatory_ar` is filled in. |
 | `owners` | Company: at least one. Every `percent` is above zero with up to 2 decimals, and together they are at most 100. |
+
+Rules:
+
+- `emirate` and `participant_id` are only kept for an address in the UAE, `region` only for one abroad. An e-invoice to a client abroad needs the region, so leaving it empty is allowed here and stops that e-invoice.
+- An individual has a `trn` only with `in_business`: somebody who buys the services for a business of their own. Only then do they need e-invoices.
 
 Side effects:
 
@@ -1289,7 +1316,12 @@ Request example:
   "consultant_id": "usr_003",
   "phone": "+971 4 000 0000",
   "email": "office@client.example",
-  "address": "Sample street 2, Dubai",
+  "address": "Sample street 2",
+  "city": "Riyadh",
+  "emirate": "",
+  "region": "Riyadh Province",
+  "country": "SA",
+  "participant_id": "",
   "preferred_language": "ar",
   "source": "referral",
   "licence_number": "L-00001",
@@ -1334,9 +1366,20 @@ Answer example:
     "open_matters": 0,
     "created_on": "2026-12-25",
     "address": {
-      "en": "Sample street 2, Dubai",
-      "ar": "Sample street 2, Dubai"
+      "en": "Sample street 2",
+      "ar": "Sample street 2"
     },
+    "city": {
+      "en": "Riyadh",
+      "ar": "Riyadh"
+    },
+    "emirate": null,
+    "region": {
+      "en": "Riyadh Province",
+      "ar": "Riyadh Province"
+    },
+    "country": "SA",
+    "participant_id": null,
     "preferred_language": "ar",
     "source": "referral",
     "individual": null,
@@ -1439,9 +1482,20 @@ Answer example:
     "open_matters": 0,
     "created_on": "2026-12-25",
     "address": {
-      "en": "Sample street 2, Dubai",
-      "ar": "Sample street 2, Dubai"
+      "en": "Sample street 2",
+      "ar": "Sample street 2"
     },
+    "city": {
+      "en": "Riyadh",
+      "ar": "Riyadh"
+    },
+    "emirate": null,
+    "region": {
+      "en": "Riyadh Province",
+      "ar": "Riyadh Province"
+    },
+    "country": "SA",
+    "participant_id": null,
     "preferred_language": "ar",
     "source": "referral",
     "individual": null,
@@ -1503,7 +1557,7 @@ Changes the details of a client. The type stays as it is.
 - **Roles**: admin, partner, consultant (`clients.manage`)
 - **Record access**: No rule beyond the role.
 - **Screens**: `/clients/:id/edit`, `/clients/new`
-- **Body**: [ClientInput](#clientinput): `type`, `name_en`, `name_ar`, `consultant_id`, `phone`, `email`, `address`, `preferred_language`, `source`, `nationality?`, `id_type?`, `id_number?`, `id_expires_on?`, `licence_number?`, `licence_authority?`, `licence_expires_on?`, `trn?`, `signatory_en?`, `signatory_ar?`, `owners?`
+- **Body**: [ClientInput](#clientinput): `type`, `name_en`, `name_ar`, `consultant_id`, `phone`, `email`, `address`, `city`, `emirate`, `region`, `country`, `participant_id`, `preferred_language`, `source`, `nationality?`, `id_type?`, `id_number?`, `id_expires_on?`, `in_business?`, `licence_number?`, `licence_authority?`, `licence_expires_on?`, `trn?`, `signatory_en?`, `signatory_ar?`, `owners?`
 - **Answer**: 200, `data` is [Client](#client)
 
 | Field | Validation |
@@ -1513,7 +1567,11 @@ Changes the details of a client. The type stays as it is.
 | `consultant_id` | Required, a user with the role partner or consultant. |
 | `phone` | Required, 7 to 20 digits, spaces, brackets or hyphens, with an optional leading `+`. |
 | `email` | Required, an email address. |
-| `address` | Required. |
+| `address` | Required. Building, office and street. |
+| `city` | Required. |
+| `country` | Required, an ISO 3166 country code. |
+| `emirate` | Required for an address in the UAE, one of the seven emirates. |
+| `participant_id` | Empty or 10 digits: the number of the client on the e-invoicing network. |
 | `preferred_language` | `en` or `ar`. |
 | `source` | One of the client sources. |
 | `nationality` | Individual: required, an ISO 3166 country code. |
@@ -1523,17 +1581,19 @@ Changes the details of a client. The type stays as it is.
 | `licence_number` | Company: required. |
 | `licence_authority` | Company: one of the licence authorities. |
 | `licence_expires_on` | Company: required, `YYYY-MM-DD`. |
-| `trn` | Company: empty or 15 digits. |
+| `trn` | Empty or 15 digits. |
 | `signatory_en` | Company: required unless `signatory_ar` is filled in. |
 | `owners` | Company: at least one. Every `percent` is above zero with up to 2 decimals, and together they are at most 100. |
 
 Rules:
 
 - Text that is sent back unchanged in the language of the request keeps its stored translation. New text is stored as typed for both languages.
+- `emirate` and `participant_id` are only kept for an address in the UAE, `region` only for one abroad. An e-invoice to a client abroad needs the region, so leaving it empty is allowed here and stops that e-invoice.
+- An individual has a `trn` only with `in_business`: somebody who buys the services for a business of their own. Only then do they need e-invoices.
 
 Side effects:
 
-- When the name or the identity details change, an approved KYC file goes back to `pending`. A new TRN alone does not do that.
+- When the name or the identity details change, an approved KYC file goes back to `pending`. The address and the tax details alone do not do that.
 
 Activity history: Client details updated, and “KYC returned to review because identity details changed” when that happens.
 
@@ -1556,7 +1616,12 @@ Request example:
   "consultant_id": "usr_003",
   "phone": "+971 4 111 1111",
   "email": "office@client.example",
-  "address": "Sample street 2, Dubai",
+  "address": "Sample street 2",
+  "city": "Sharjah",
+  "emirate": "sharjah",
+  "region": "Riyadh Province",
+  "country": "AE",
+  "participant_id": "",
   "preferred_language": "ar",
   "source": "referral",
   "licence_number": "L-00001",
@@ -1601,9 +1666,20 @@ Answer example:
     "open_matters": 0,
     "created_on": "2026-12-25",
     "address": {
-      "en": "Sample street 2, Dubai",
-      "ar": "Sample street 2, Dubai"
+      "en": "Sample street 2",
+      "ar": "Sample street 2"
     },
+    "city": {
+      "en": "Sharjah",
+      "ar": "Sharjah"
+    },
+    "emirate": "sharjah",
+    "region": {
+      "en": "",
+      "ar": ""
+    },
+    "country": "AE",
+    "participant_id": null,
     "preferred_language": "ar",
     "source": "referral",
     "individual": null,
@@ -1717,9 +1793,20 @@ Answer example:
     "open_matters": 0,
     "created_on": "2026-12-25",
     "address": {
-      "en": "Sample street 2, Dubai",
-      "ar": "Sample street 2, Dubai"
+      "en": "Sample street 2",
+      "ar": "Sample street 2"
     },
+    "city": {
+      "en": "Sharjah",
+      "ar": "Sharjah"
+    },
+    "emirate": "sharjah",
+    "region": {
+      "en": "",
+      "ar": ""
+    },
+    "country": "AE",
+    "participant_id": null,
     "preferred_language": "ar",
     "source": "referral",
     "individual": null,
@@ -1776,7 +1863,7 @@ Answer example:
               "ar": "خالد السهيل"
             }
           },
-          "created_at": "2026-12-25T10:57:47+04:00"
+          "created_at": "2026-12-25T15:06:49+04:00"
         }
       ]
     },
@@ -1838,9 +1925,20 @@ Answer example:
     "open_matters": 0,
     "created_on": "2026-12-25",
     "address": {
-      "en": "Sample street 2, Dubai",
-      "ar": "Sample street 2, Dubai"
+      "en": "Sample street 2",
+      "ar": "Sample street 2"
     },
+    "city": {
+      "en": "Sharjah",
+      "ar": "Sharjah"
+    },
+    "emirate": "sharjah",
+    "region": {
+      "en": "",
+      "ar": ""
+    },
+    "country": "AE",
+    "participant_id": null,
     "preferred_language": "ar",
     "source": "referral",
     "individual": null,
@@ -1897,7 +1995,7 @@ Answer example:
               "ar": "خالد السهيل"
             }
           },
-          "created_at": "2026-12-25T10:57:47+04:00"
+          "created_at": "2026-12-25T15:06:49+04:00"
         }
       ]
     },
@@ -1985,9 +2083,20 @@ Answer example:
     "open_matters": 0,
     "created_on": "2026-12-25",
     "address": {
-      "en": "Sample street 2, Dubai",
-      "ar": "Sample street 2, Dubai"
+      "en": "Sample street 2",
+      "ar": "Sample street 2"
     },
+    "city": {
+      "en": "Sharjah",
+      "ar": "Sharjah"
+    },
+    "emirate": "sharjah",
+    "region": {
+      "en": "",
+      "ar": ""
+    },
+    "country": "AE",
+    "participant_id": null,
     "preferred_language": "ar",
     "source": "referral",
     "individual": null,
@@ -2103,9 +2212,20 @@ Answer example:
     "open_matters": 0,
     "created_on": "2026-12-25",
     "address": {
-      "en": "Sample street 2, Dubai",
-      "ar": "Sample street 2, Dubai"
+      "en": "Sample street 2",
+      "ar": "Sample street 2"
     },
+    "city": {
+      "en": "Sharjah",
+      "ar": "Sharjah"
+    },
+    "emirate": "sharjah",
+    "region": {
+      "en": "",
+      "ar": ""
+    },
+    "country": "AE",
+    "participant_id": null,
     "preferred_language": "ar",
     "source": "referral",
     "individual": null,
@@ -2162,7 +2282,7 @@ Answer example:
               "ar": "خالد السهيل"
             }
           },
-          "created_at": "2026-12-25T10:57:47+04:00"
+          "created_at": "2026-12-25T15:06:49+04:00"
         }
       ]
     },
@@ -2359,7 +2479,7 @@ Answer example:
         "en": "Client restored",
         "ar": "استُعيد العميل من الأرشيف"
       },
-      "created_at": "2026-12-25T10:57:47+04:00",
+      "created_at": "2026-12-25T15:06:50+04:00",
       "actor": {
         "en": "Khalid Al Suhail",
         "ar": "خالد السهيل"
@@ -2517,7 +2637,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:48+04:00",
+    "created_at": "2026-12-25T15:06:50+04:00",
     "matches": [],
     "decisions": [],
     "allowed_decisions": [
@@ -2570,7 +2690,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:48+04:00",
+    "created_at": "2026-12-25T15:06:50+04:00",
     "matches": [
       {
         "role": "client",
@@ -2672,7 +2792,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:48+04:00",
+    "created_at": "2026-12-25T15:06:50+04:00",
     "matches": [
       {
         "role": "client",
@@ -2714,7 +2834,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:57:48+04:00"
+        "created_at": "2026-12-25T15:06:50+04:00"
       }
     ],
     "allowed_decisions": [
@@ -3754,7 +3874,7 @@ Answer example:
         "en": "Status changed to Conflict review",
         "ar": "تغيّرت الحالة إلى مراجعة التعارض"
       },
-      "created_at": "2026-12-25T10:58:00+04:00",
+      "created_at": "2026-12-25T15:06:56+04:00",
       "actor": {
         "en": "Khalid Al Suhail",
         "ar": "خالد السهيل"
@@ -4037,7 +4157,7 @@ Request example:
     "renewal_notice_days": "30",
     "value": "10000.00"
   },
-  "upload_id": "UPL-1798181873116-0"
+  "upload_id": "UPL-1798196812597-0"
 }
 ```
 
@@ -4063,7 +4183,7 @@ Answer example:
       }
     },
     "category": "contract",
-    "updated_at": "2026-12-25T10:57:53+04:00",
+    "updated_at": "2026-12-25T15:06:52+04:00",
     "restricted": false,
     "title": {
       "en": "Sample contract",
@@ -4092,7 +4212,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:53+04:00",
+    "created_at": "2026-12-25T15:06:52+04:00",
     "contract": {
       "parties": {
         "en": "Sample Seller and Sample Buyer",
@@ -4122,7 +4242,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:53+04:00"
+        "uploaded_at": "2026-12-25T15:06:52+04:00"
       }
     ],
     "shared": null,
@@ -4185,7 +4305,7 @@ Answer example:
       }
     },
     "category": "contract",
-    "updated_at": "2026-12-25T10:57:53+04:00",
+    "updated_at": "2026-12-25T15:06:52+04:00",
     "restricted": false,
     "title": {
       "en": "Sample contract, signed copy",
@@ -4214,7 +4334,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:53+04:00",
+    "created_at": "2026-12-25T15:06:52+04:00",
     "contract": {
       "parties": {
         "en": "Sample Seller and Sample Buyer",
@@ -4244,7 +4364,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:53+04:00"
+        "uploaded_at": "2026-12-25T15:06:52+04:00"
       }
     ],
     "shared": null,
@@ -4343,7 +4463,7 @@ Answer example:
       }
     },
     "category": "contract",
-    "updated_at": "2026-12-25T10:57:53+04:00",
+    "updated_at": "2026-12-25T15:06:52+04:00",
     "restricted": false,
     "title": {
       "en": "Sample contract, signed copy",
@@ -4372,7 +4492,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:53+04:00",
+    "created_at": "2026-12-25T15:06:52+04:00",
     "contract": {
       "parties": {
         "en": "Sample Seller and Sample Buyer",
@@ -4402,7 +4522,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:53+04:00"
+        "uploaded_at": "2026-12-25T15:06:52+04:00"
       }
     ],
     "shared": null,
@@ -4477,7 +4597,7 @@ Answer example:
       }
     },
     "category": "contract",
-    "updated_at": "2026-12-25T10:57:53+04:00",
+    "updated_at": "2026-12-25T15:06:52+04:00",
     "restricted": false,
     "title": {
       "en": "Sample contract, signed copy",
@@ -4506,7 +4626,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:53+04:00",
+    "created_at": "2026-12-25T15:06:52+04:00",
     "contract": {
       "parties": {
         "en": "Sample Seller and Sample Buyer",
@@ -4536,7 +4656,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:53+04:00"
+        "uploaded_at": "2026-12-25T15:06:52+04:00"
       }
     ],
     "shared": null,
@@ -4590,7 +4710,7 @@ Request example:
 
 ```json
 {
-  "upload_id": "UPL-1798181873274-0",
+  "upload_id": "UPL-1798196812662-0",
   "note": "Corrected"
 }
 ```
@@ -4617,7 +4737,7 @@ Answer example:
       }
     },
     "category": "contract",
-    "updated_at": "2026-12-25T10:57:53+04:00",
+    "updated_at": "2026-12-25T15:06:52+04:00",
     "restricted": false,
     "title": {
       "en": "Sample contract, signed copy",
@@ -4646,7 +4766,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:53+04:00",
+    "created_at": "2026-12-25T15:06:52+04:00",
     "contract": {
       "parties": {
         "en": "Sample Seller and Sample Buyer",
@@ -4676,7 +4796,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:53+04:00"
+        "uploaded_at": "2026-12-25T15:06:52+04:00"
       }
     ],
     "shared": null,
@@ -4742,7 +4862,7 @@ Answer example:
       }
     },
     "category": "contract",
-    "updated_at": "2026-12-25T10:57:53+04:00",
+    "updated_at": "2026-12-25T15:06:52+04:00",
     "restricted": false,
     "title": {
       "en": "Sample contract, signed copy",
@@ -4771,7 +4891,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:53+04:00",
+    "created_at": "2026-12-25T15:06:52+04:00",
     "contract": {
       "parties": {
         "en": "Sample Seller and Sample Buyer",
@@ -4801,7 +4921,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:53+04:00"
+        "uploaded_at": "2026-12-25T15:06:52+04:00"
       }
     ],
     "shared": null,
@@ -4903,7 +5023,7 @@ Answer example:
       }
     },
     "category": "contract",
-    "updated_at": "2026-12-25T10:57:53+04:00",
+    "updated_at": "2026-12-25T15:06:52+04:00",
     "restricted": false,
     "title": {
       "en": "Sample contract, signed copy",
@@ -4932,7 +5052,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:53+04:00",
+    "created_at": "2026-12-25T15:06:52+04:00",
     "contract": {
       "parties": {
         "en": "Sample Seller and Sample Buyer",
@@ -4962,7 +5082,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:53+04:00"
+        "uploaded_at": "2026-12-25T15:06:52+04:00"
       }
     ],
     "shared": {
@@ -4973,7 +5093,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "at": "2026-12-25T10:57:53+04:00"
+      "at": "2026-12-25T15:06:52+04:00"
     },
     "archive": null,
     "allowed_statuses": [
@@ -5050,7 +5170,7 @@ Answer example:
       }
     },
     "category": "contract",
-    "updated_at": "2026-12-25T10:57:53+04:00",
+    "updated_at": "2026-12-25T15:06:52+04:00",
     "restricted": false,
     "title": {
       "en": "Sample contract, signed copy",
@@ -5079,7 +5199,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:53+04:00",
+    "created_at": "2026-12-25T15:06:52+04:00",
     "contract": {
       "parties": {
         "en": "Sample Seller and Sample Buyer",
@@ -5109,7 +5229,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:53+04:00"
+        "uploaded_at": "2026-12-25T15:06:52+04:00"
       }
     ],
     "shared": null,
@@ -5125,7 +5245,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "at": "2026-12-25T10:57:53+04:00"
+      "at": "2026-12-25T15:06:52+04:00"
     },
     "allowed_statuses": [],
     "can": {
@@ -5182,7 +5302,7 @@ Answer example:
       }
     },
     "category": "contract",
-    "updated_at": "2026-12-25T10:57:53+04:00",
+    "updated_at": "2026-12-25T15:06:52+04:00",
     "restricted": false,
     "title": {
       "en": "Sample contract, signed copy",
@@ -5211,7 +5331,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:53+04:00",
+    "created_at": "2026-12-25T15:06:52+04:00",
     "contract": {
       "parties": {
         "en": "Sample Seller and Sample Buyer",
@@ -5241,7 +5361,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:53+04:00"
+        "uploaded_at": "2026-12-25T15:06:52+04:00"
       }
     ],
     "shared": null,
@@ -5419,7 +5539,7 @@ Answer example:
       }
     },
     "category": "contract",
-    "updated_at": "2026-12-25T10:57:53+04:00",
+    "updated_at": "2026-12-25T15:06:52+04:00",
     "restricted": false,
     "title": {
       "en": "Confidentiality undertaking, Golden Palm Contracting LLC",
@@ -5433,7 +5553,7 @@ Answer example:
     "version": 1,
     "file_name": "nda-en-MAT-2025-005.docx",
     "kind": "other",
-    "size": 2770,
+    "size": 2775,
     "alert": null,
     "created_by": {
       "id": "usr_002",
@@ -5442,7 +5562,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:53+04:00",
+    "created_at": "2026-12-25T15:06:52+04:00",
     "contract": null,
     "versions": [
       {
@@ -5450,7 +5570,7 @@ Answer example:
         "file_name": "nda-en-MAT-2025-005.docx",
         "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "kind": "other",
-        "size": 2770,
+        "size": 2775,
         "note": {
           "en": "",
           "ar": ""
@@ -5463,7 +5583,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:53+04:00"
+        "uploaded_at": "2026-12-25T15:06:52+04:00"
       }
     ],
     "shared": null,
@@ -5521,7 +5641,7 @@ Answer example:
 ```json
 {
   "data": {
-    "id": "UPL-1798181859236-0",
+    "id": "UPL-1798196805956-0",
     "received": 0,
     "size": 14
   }
@@ -5569,7 +5689,7 @@ Answer example:
 ```json
 {
   "data": {
-    "id": "UPL-1798181859236-0",
+    "id": "UPL-1798196805956-0",
     "received": 14,
     "size": 14
   }
@@ -5881,7 +6001,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:58:05+04:00",
+    "created_at": "2026-12-25T15:06:59+04:00",
     "completed_at": null
   }
 }
@@ -5965,7 +6085,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:58:06+04:00"
+        "created_at": "2026-12-25T15:06:59+04:00"
       }
     ],
     "attachments": [],
@@ -5981,8 +6101,8 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:58:05+04:00",
-    "completed_at": "2026-12-25T10:58:06+04:00"
+    "created_at": "2026-12-25T15:06:59+04:00",
+    "completed_at": "2026-12-25T15:06:59+04:00"
   }
 }
 ```
@@ -6108,7 +6228,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:58:05+04:00",
+    "created_at": "2026-12-25T15:06:59+04:00",
     "completed_at": null
   }
 }
@@ -6209,7 +6329,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:58:06+04:00"
+        "created_at": "2026-12-25T15:06:59+04:00"
       }
     ],
     "attachments": [],
@@ -6225,8 +6345,8 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:58:05+04:00",
-    "completed_at": "2026-12-25T10:58:06+04:00"
+    "created_at": "2026-12-25T15:06:59+04:00",
+    "completed_at": "2026-12-25T15:06:59+04:00"
   }
 }
 ```
@@ -6321,7 +6441,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:58:05+04:00",
+    "created_at": "2026-12-25T15:06:59+04:00",
     "completed_at": null
   }
 }
@@ -6422,7 +6542,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:58:06+04:00"
+        "created_at": "2026-12-25T15:06:59+04:00"
       }
     ],
     "attachments": [],
@@ -6438,7 +6558,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:58:05+04:00",
+    "created_at": "2026-12-25T15:06:59+04:00",
     "completed_at": null
   }
 }
@@ -6539,7 +6659,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "created_at": "2026-12-25T10:58:06+04:00"
+        "created_at": "2026-12-25T15:06:59+04:00"
       }
     ],
     "attachments": [
@@ -6566,7 +6686,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:58:05+04:00",
+    "created_at": "2026-12-25T15:06:59+04:00",
     "completed_at": null
   }
 }
@@ -6674,7 +6794,7 @@ Answer example:
 ```json
 {
   "data": {
-    "id": "TMR-1798181887540",
+    "id": "TMR-1798196819775",
     "matter": {
       "restricted": false,
       "id": "MAT-2025-005",
@@ -6695,7 +6815,7 @@ Answer example:
       "ar": "Read the file"
     },
     "billable": true,
-    "started_at": "2026-12-25T10:58:07+04:00",
+    "started_at": "2026-12-25T15:06:59+04:00",
     "elapsed_seconds": 0
   }
 }
@@ -7419,7 +7539,7 @@ Answer example:
           "ar": "هدى الريان"
         }
       },
-      "at": "2026-12-25T10:58:07+04:00"
+      "at": "2026-12-25T15:06:59+04:00"
     },
     "invoice_id": null,
     "can": {
@@ -7840,7 +7960,7 @@ Saves a draft invoice.
 - **Record access**: No rule beyond the role.
 - **Screens**: `/billing/invoices/:id/edit`, `/billing/invoices/new`
 - **Idempotency-Key**: required
-- **Body**: [InvoiceInput](#invoiceinput): `client_id`, `matter_id`, `supply_date`, `payment_terms_days`, `notes`, `lines`
+- **Body**: [InvoiceInput](#invoiceinput): `client_id`, `matter_id`, `supply_date`, `payment_terms_days`, `payment_means`, `notes`, `lines`
 - **Answer**: 201, `data` is [Invoice](#invoice)
 
 | Field | Validation |
@@ -7849,6 +7969,7 @@ Saves a draft invoice.
 | `matter_id` | Required, a visible matter of the client. |
 | `supply_date` | Required, `YYYY-MM-DD`. |
 | `payment_terms_days` | 0 to 999. |
+| `payment_means` | How the client is asked to pay: `bank_transfer`, `cheque`, `card` or `cash`. |
 | `lines` | At least one. |
 | `lines.*.description` | Required. Also carries the error when the item is on another invoice, was billed already or appears twice. |
 | `lines.*.quantity` | A positive number. For time, expenses and agreed fees the server uses its own. |
@@ -7885,6 +8006,7 @@ Request example:
   "matter_id": "MAT-2025-005",
   "supply_date": "2026-12-25",
   "payment_terms_days": "30",
+  "payment_means": "bank_transfer",
   "notes": "Thank you",
   "lines": [
     {
@@ -7914,8 +8036,8 @@ Answer example:
         "ar": "النخلة الذهبية للمقاولات ذ.م.م"
       },
       "address": {
-        "en": "Office 142, Business Bay, Dubai",
-        "ar": "مكتب 142، الخليج التجاري، دبي"
+        "en": "Office 142, Business Bay, Dubai, UAE",
+        "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
       },
       "trn": "100200540738003"
     },
@@ -7936,6 +8058,7 @@ Answer example:
     "balance": "0.00",
     "supply_date": "2026-12-25",
     "payment_terms_days": 30,
+    "payment_means": "bank_transfer",
     "notes": {
       "en": "Thank you",
       "ar": "Thank you"
@@ -7993,7 +8116,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:43+04:00",
+    "created_at": "2026-12-25T15:06:48+04:00",
     "issued_by": null,
     "cancelled": null,
     "firm": {
@@ -8034,7 +8157,7 @@ Answer example:
           "en": "Khalid Al Suhail",
           "ar": "خالد السهيل"
         },
-        "created_at": "2026-12-25T10:57:43+04:00"
+        "created_at": "2026-12-25T15:06:48+04:00"
       }
     ],
     "can": {
@@ -8061,7 +8184,8 @@ One invoice with lines, payments, credit notes and history.
 Rules:
 
 - The status is worked out from the balance and the due date: partially paid, paid, overdue and credited are never set by hand.
-- An issued invoice shows the firm as it was on the issue date. A draft shows it as it is now.
+- An issued invoice shows the firm and the client as they are stored with it. A draft shows them as they are now.
+- `e_invoice` is the status of its e-invoice. A draft shows what it would be if it were issued today.
 
 | Error | When |
 | --- | --- |
@@ -8084,8 +8208,8 @@ Answer example:
         "ar": "النخلة الذهبية للمقاولات ذ.م.م"
       },
       "address": {
-        "en": "Office 142, Business Bay, Dubai",
-        "ar": "مكتب 142، الخليج التجاري، دبي"
+        "en": "Office 142, Business Bay, Dubai, UAE",
+        "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
       },
       "trn": "100200540738003"
     },
@@ -8106,6 +8230,7 @@ Answer example:
     "balance": "4926.88",
     "supply_date": "2026-12-25",
     "payment_terms_days": 30,
+    "payment_means": "bank_transfer",
     "notes": {
       "en": "Thank you for your trust",
       "ar": "Thank you for your trust"
@@ -8183,10 +8308,12 @@ Answer example:
           }
         },
         "issued_on": "2026-12-25",
+        "kind": "price_changed",
         "reason": {
           "en": "Agreed with the client",
           "ar": "Agreed with the client"
         },
+        "e_invoice": "not_sent",
         "net": "50.00",
         "vat": "2.50",
         "total": "52.50"
@@ -8199,7 +8326,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:43+04:00",
+    "created_at": "2026-12-25T15:06:48+04:00",
     "issued_by": {
       "id": "usr_002",
       "name": {
@@ -8246,7 +8373,7 @@ Answer example:
           "en": "Khalid Al Suhail",
           "ar": "خالد السهيل"
         },
-        "created_at": "2026-12-25T10:57:43+04:00"
+        "created_at": "2026-12-25T15:06:48+04:00"
       }
     ],
     "can": {
@@ -8269,7 +8396,7 @@ Changes a draft invoice.
 - **Record access**: The matter must be visible to the user. Otherwise 403.
 - **Screens**: `/billing/invoices/:id/edit`, `/billing/invoices/new`
 - **Idempotency-Key**: required
-- **Body**: [InvoiceInput](#invoiceinput): `client_id`, `matter_id`, `supply_date`, `payment_terms_days`, `notes`, `lines`
+- **Body**: [InvoiceInput](#invoiceinput): `client_id`, `matter_id`, `supply_date`, `payment_terms_days`, `payment_means`, `notes`, `lines`
 - **Answer**: 200, `data` is [Invoice](#invoice)
 
 | Field | Validation |
@@ -8278,6 +8405,7 @@ Changes a draft invoice.
 | `matter_id` | Required, a visible matter of the client. |
 | `supply_date` | Required, `YYYY-MM-DD`. |
 | `payment_terms_days` | 0 to 999. |
+| `payment_means` | How the client is asked to pay: `bank_transfer`, `cheque`, `card` or `cash`. |
 | `lines` | At least one. |
 | `lines.*.description` | Required. Also carries the error when the item is on another invoice, was billed already or appears twice. |
 | `lines.*.quantity` | A positive number. For time, expenses and agreed fees the server uses its own. |
@@ -8309,6 +8437,7 @@ Request example:
   "matter_id": "MAT-2025-005",
   "supply_date": "2026-12-25",
   "payment_terms_days": "30",
+  "payment_means": "bank_transfer",
   "notes": "Thank you for your trust",
   "lines": [
     {
@@ -8338,8 +8467,8 @@ Answer example:
         "ar": "النخلة الذهبية للمقاولات ذ.م.م"
       },
       "address": {
-        "en": "Office 142, Business Bay, Dubai",
-        "ar": "مكتب 142، الخليج التجاري، دبي"
+        "en": "Office 142, Business Bay, Dubai, UAE",
+        "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
       },
       "trn": "100200540738003"
     },
@@ -8360,6 +8489,7 @@ Answer example:
     "balance": "0.00",
     "supply_date": "2026-12-25",
     "payment_terms_days": 30,
+    "payment_means": "bank_transfer",
     "notes": {
       "en": "Thank you for your trust",
       "ar": "Thank you for your trust"
@@ -8417,7 +8547,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:43+04:00",
+    "created_at": "2026-12-25T15:06:48+04:00",
     "issued_by": null,
     "cancelled": null,
     "firm": {
@@ -8458,7 +8588,7 @@ Answer example:
           "en": "Khalid Al Suhail",
           "ar": "خالد السهيل"
         },
-        "created_at": "2026-12-25T10:57:43+04:00"
+        "created_at": "2026-12-25T15:06:48+04:00"
       }
     ],
     "can": {
@@ -8492,8 +8622,9 @@ Rules:
 Side effects:
 
 - The time on the invoice becomes `billed`.
-- The details of the firm are stored with the invoice.
+- The details of the firm and the client are stored with it. Later changes do not reach it, except while its e-invoice still has to be sent: recording that stores them again.
 - The entry is in the books, dated today.
+- It needs an e-invoice, unless the client is a private person or the start date in the settings has not come. Then everybody with `billing.manage` is notified, except the user.
 - The people of the client find it in their portal and are notified with its number, unless the matter is confidential.
 
 Activity history: Invoice issued (history of the invoice).
@@ -8521,8 +8652,8 @@ Answer example:
         "ar": "النخلة الذهبية للمقاولات ذ.م.م"
       },
       "address": {
-        "en": "Office 142, Business Bay, Dubai",
-        "ar": "مكتب 142، الخليج التجاري، دبي"
+        "en": "Office 142, Business Bay, Dubai, UAE",
+        "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
       },
       "trn": "100200540738003"
     },
@@ -8543,6 +8674,7 @@ Answer example:
     "balance": "5079.38",
     "supply_date": "2026-12-25",
     "payment_terms_days": 30,
+    "payment_means": "bank_transfer",
     "notes": {
       "en": "Thank you for your trust",
       "ar": "Thank you for your trust"
@@ -8600,7 +8732,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:43+04:00",
+    "created_at": "2026-12-25T15:06:48+04:00",
     "issued_by": {
       "id": "usr_002",
       "name": {
@@ -8647,7 +8779,7 @@ Answer example:
           "en": "Khalid Al Suhail",
           "ar": "خالد السهيل"
         },
-        "created_at": "2026-12-25T10:57:43+04:00"
+        "created_at": "2026-12-25T15:06:48+04:00"
       }
     ],
     "can": {
@@ -8719,8 +8851,8 @@ Answer example:
         "ar": "النخلة الذهبية للمقاولات ذ.م.م"
       },
       "address": {
-        "en": "Office 142, Business Bay, Dubai",
-        "ar": "مكتب 142، الخليج التجاري، دبي"
+        "en": "Office 142, Business Bay, Dubai, UAE",
+        "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
       },
       "trn": "100200540738003"
     },
@@ -8736,11 +8868,12 @@ Answer example:
     "due_on": null,
     "days_overdue": 0,
     "status": "cancelled",
-    "e_invoice": "not_sent",
+    "e_invoice": "not_required",
     "total": "945.00",
     "balance": "0.00",
     "supply_date": "2026-12-25",
     "payment_terms_days": 30,
+    "payment_means": "bank_transfer",
     "notes": {
       "en": "Thank you",
       "ar": "Thank you"
@@ -8798,7 +8931,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:43+04:00",
+    "created_at": "2026-12-25T15:06:48+04:00",
     "issued_by": null,
     "cancelled": {
       "reason": {
@@ -8812,7 +8945,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "at": "2026-12-25T10:57:44+04:00"
+      "at": "2026-12-25T15:06:48+04:00"
     },
     "firm": {
       "name": {
@@ -8852,7 +8985,7 @@ Answer example:
           "en": "Khalid Al Suhail",
           "ar": "خالد السهيل"
         },
-        "created_at": "2026-12-25T10:57:44+04:00"
+        "created_at": "2026-12-25T15:06:48+04:00"
       }
     ],
     "can": {
@@ -8930,8 +9063,8 @@ Answer example:
         "ar": "النخلة الذهبية للمقاولات ذ.م.م"
       },
       "address": {
-        "en": "Office 142, Business Bay, Dubai",
-        "ar": "مكتب 142، الخليج التجاري، دبي"
+        "en": "Office 142, Business Bay, Dubai, UAE",
+        "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
       },
       "trn": "100200540738003"
     },
@@ -8952,6 +9085,7 @@ Answer example:
     "balance": "4979.38",
     "supply_date": "2026-12-25",
     "payment_terms_days": 30,
+    "payment_means": "bank_transfer",
     "notes": {
       "en": "Thank you for your trust",
       "ar": "Thank you for your trust"
@@ -9025,7 +9159,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:43+04:00",
+    "created_at": "2026-12-25T15:06:48+04:00",
     "issued_by": {
       "id": "usr_002",
       "name": {
@@ -9072,7 +9206,7 @@ Answer example:
           "en": "Khalid Al Suhail",
           "ar": "خالد السهيل"
         },
-        "created_at": "2026-12-25T10:57:43+04:00"
+        "created_at": "2026-12-25T15:06:48+04:00"
       }
     ],
     "can": {
@@ -9095,11 +9229,13 @@ Issues a credit note against an issued invoice.
 - **Record access**: The matter must be visible to the user. Otherwise 403.
 - **Screens**: `/billing/invoices/:id`
 - **Idempotency-Key**: required
-- **Body**: [CreditInput](#creditinput): `reason`, `lines`
+- **Body**: [CreditInput](#creditinput): `kind`, `occurred_on`, `reason`, `lines`
 - **Answer**: 201, `data` is [CreditNote](#creditnote)
 
 | Field | Validation |
 | --- | --- |
+| `kind` | Required, one of the reasons for a credit note in the rules for e-invoices. |
+| `occurred_on` | Required, the day of the change. Not in the future, and not before the supply date of the invoice or its issue date, whichever came first. |
 | `reason` | Required, at least 10 characters after trimming. |
 | `lines` | At least one amount. |
 | `lines.*.net` | Before VAT, up to what is left to credit on the line. |
@@ -9112,8 +9248,9 @@ Rules:
 
 Side effects:
 
-- The details of the firm are stored with the credit note.
+- The details of the firm and the client are stored with it. Later changes do not reach it, except while its e-invoice still has to be sent: recording that stores them again.
 - The entry is in the books, dated today.
+- It needs an e-invoice when its invoice does. Then everybody with `billing.manage` is notified, except the user.
 
 Activity history: Credit note {id} issued (history of the invoice).
 
@@ -9131,6 +9268,8 @@ Request example:
 
 ```json
 {
+  "kind": "price_changed",
+  "occurred_on": "2026-12-25",
   "reason": "Agreed with the client",
   "lines": [
     {
@@ -9155,16 +9294,18 @@ Answer example:
         "ar": "النخلة الذهبية للمقاولات ذ.م.م"
       },
       "address": {
-        "en": "Office 142, Business Bay, Dubai",
-        "ar": "مكتب 142، الخليج التجاري، دبي"
+        "en": "Office 142, Business Bay, Dubai, UAE",
+        "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
       },
       "trn": "100200540738003"
     },
     "issued_on": "2026-12-25",
+    "kind": "price_changed",
     "reason": {
       "en": "Agreed with the client",
       "ar": "Agreed with the client"
     },
+    "e_invoice": "not_sent",
     "net": "50.00",
     "vat": "2.50",
     "total": "52.50",
@@ -9177,6 +9318,9 @@ Answer example:
       }
     },
     "invoice_issued_on": "2026-12-25",
+    "occurred_on": "2026-12-25",
+    "invoiced_net": "4837.50",
+    "correct_net": "4787.50",
     "lines": [
       {
         "id": "L2",
@@ -9267,7 +9411,7 @@ One payment as a receipt to print.
 
 Rules:
 
-- It shows the present details of the firm, not those of the payment date.
+- It shows the present details of the firm and the client, not those of the payment date.
 
 | Error | When |
 | --- | --- |
@@ -9307,8 +9451,8 @@ Answer example:
         "ar": "النخلة الذهبية للمقاولات ذ.م.م"
       },
       "address": {
-        "en": "Office 142, Business Bay, Dubai",
-        "ar": "مكتب 142، الخليج التجاري، دبي"
+        "en": "Office 142, Business Bay, Dubai, UAE",
+        "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
       },
       "trn": "100200540738003"
     },
@@ -9381,10 +9525,12 @@ Answer example:
         }
       },
       "issued_on": "2026-12-19",
+      "kind": "price_changed",
       "reason": {
         "en": "Time was charged twice for the same meeting",
         "ar": "احتُسب وقت الاجتماع نفسه مرتين"
       },
+      "e_invoice": "not_sent",
       "net": "1200.00",
       "vat": "60.00",
       "total": "1260.00"
@@ -9411,7 +9557,8 @@ One credit note.
 
 Rules:
 
-- It shows the firm as it was on the issue date.
+- It shows the firm and the client as they are stored with it.
+- `invoiced_net` and `correct_net` are the value on the invoice and the right one, which a tax credit note has to show. A later note starts from what the earlier ones left.
 
 | Error | When |
 | --- | --- |
@@ -9435,16 +9582,18 @@ Answer example:
         "ar": "النخلة الذهبية للمقاولات ذ.م.م"
       },
       "address": {
-        "en": "Office 142, Business Bay, Dubai",
-        "ar": "مكتب 142، الخليج التجاري، دبي"
+        "en": "Office 142, Business Bay, Dubai, UAE",
+        "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
       },
       "trn": "100200540738003"
     },
     "issued_on": "2026-12-25",
+    "kind": "price_changed",
     "reason": {
       "en": "Agreed with the client",
       "ar": "Agreed with the client"
     },
+    "e_invoice": "not_sent",
     "net": "50.00",
     "vat": "2.50",
     "total": "52.50",
@@ -9457,6 +9606,9 @@ Answer example:
       }
     },
     "invoice_issued_on": "2026-12-25",
+    "occurred_on": "2026-12-25",
+    "invoiced_net": "4837.50",
+    "correct_net": "4787.50",
     "lines": [
       {
         "id": "L2",
@@ -9860,8 +10012,8 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "sent_at": "2026-12-25T10:57:44+04:00",
-    "accepted_at": "2026-12-25T10:57:44+04:00",
+    "sent_at": "2026-12-25T15:06:48+04:00",
+    "accepted_at": "2026-12-25T15:06:48+04:00",
     "can": {
       "edit": false,
       "send": false,
@@ -10138,7 +10290,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "sent_at": "2026-12-25T10:57:44+04:00",
+    "sent_at": "2026-12-25T15:06:48+04:00",
     "accepted_at": null,
     "can": {
       "edit": false,
@@ -10267,8 +10419,8 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "sent_at": "2026-12-25T10:57:44+04:00",
-    "accepted_at": "2026-12-25T10:57:44+04:00",
+    "sent_at": "2026-12-25T15:06:48+04:00",
+    "accepted_at": "2026-12-25T15:06:48+04:00",
     "can": {
       "edit": false,
       "send": false,
@@ -10295,6 +10447,7 @@ Rules:
 
 - The lines do not count towards an agreed fixed fee or milestone. See the open questions.
 - The supply date is today, and VAT is worked out again with the rates of today.
+- The client is asked to pay by bank transfer. The draft can be changed.
 
 Side effects:
 
@@ -10325,8 +10478,8 @@ Answer example:
         "ar": "النخلة الذهبية للمقاولات ذ.م.م"
       },
       "address": {
-        "en": "Office 142, Business Bay, Dubai",
-        "ar": "مكتب 142، الخليج التجاري، دبي"
+        "en": "Office 142, Business Bay, Dubai, UAE",
+        "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
       },
       "trn": "100200540738003"
     },
@@ -10347,6 +10500,7 @@ Answer example:
     "balance": "0.00",
     "supply_date": "2026-12-25",
     "payment_terms_days": 30,
+    "payment_means": "bank_transfer",
     "notes": {
       "en": "",
       "ar": ""
@@ -10404,7 +10558,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "created_at": "2026-12-25T10:57:44+04:00",
+    "created_at": "2026-12-25T15:06:48+04:00",
     "issued_by": null,
     "cancelled": null,
     "firm": {
@@ -10445,7 +10599,7 @@ Answer example:
           "en": "Khalid Al Suhail",
           "ar": "خالد السهيل"
         },
-        "created_at": "2026-12-25T10:57:44+04:00"
+        "created_at": "2026-12-25T15:06:48+04:00"
       }
     ],
     "can": {
@@ -10705,6 +10859,660 @@ Answer example:
     "status": "unbilled",
     "invoice_id": null,
     "can_edit": true
+  }
+}
+```
+
+### E-invoicing
+
+Issued invoices and credit notes as e-invoices of the UAE: what has to be sent, what was sent, and what came back. People record every step by hand, after they did it on the pages of their service provider. Nothing is sent from here, and there is no connection to a provider or to the tax authority.
+
+#### GET /e-invoices
+
+Everything that was issued, with the status of its e-invoice.
+
+- **Operation**: `listEInvoices`, sent by `eInvoicingApi.list`
+- **Roles**: admin, partner, accountant (`billing.view`)
+- **Record access**: None. A confidential matter appears without its title, and nothing that people typed on a line is ever shown here.
+- **Screens**: `/billing`
+- **Answer**: 200, a page of [EInvoiceItem](#einvoiceitem), with [EInvoiceListMeta](#einvoicelistmeta) as `meta`
+
+| Query | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `search` | text | no | Free text. Ignores case, Arabic diacritics and spelling variants of alef, taa marbuta and yaa. Looks in the number, the client and the reference of the provider. |
+| `status` | text | no | `not_sent`, `late`, `pending`, `rejected`, `accepted` or `not_required`. `late` is whatever should have been sent by now. |
+| `kind` | text | no | `invoice` or `credit_note`. |
+| `page`, `per_page` | number | no | See “Pages”. |
+| `sort` | text | no | `id`, `client`, `issued_on`, `send_by`, `total`. Default `-issued_on`. |
+
+Rules:
+
+- Drafts and cancelled drafts are left out.
+- `send_by` adds the days in the settings to the supply date of an invoice (its issue date when that came first), or to `occurred_on` of a credit note. It is null once it was sent or when it need not be.
+
+| Error | When |
+| --- | --- |
+| 401 | Nobody is signed in. |
+| 403 | No permission, or the record may not be seen. |
+
+Also 429, 500, from the backend only.
+
+Answer example:
+
+```json
+{
+  "data": [
+    {
+      "id": "INV-2026-0026",
+      "kind": "invoice",
+      "client": {
+        "id": "CL-1010",
+        "name": {
+          "en": "Al Waha Medical Centre LLC",
+          "ar": "مركز الواحة الطبي ذ.م.م"
+        }
+      },
+      "issued_on": "2026-11-19",
+      "total": "14910.00",
+      "status": "rejected",
+      "exemption": null,
+      "send_by": "2026-12-03",
+      "late": true,
+      "sent_on": "2026-11-20",
+      "reference": "PRV-890510"
+    }
+  ],
+  "meta": {
+    "current_page": 1,
+    "last_page": 1,
+    "per_page": 10,
+    "total": 1,
+    "counts": {
+      "not_sent": 2,
+      "late": 1,
+      "pending": 1,
+      "rejected": 1
+    },
+    "starts_on": "2026-08-27"
+  }
+}
+```
+
+#### GET /e-invoices/{id}
+
+One invoice or credit note the way it is sent, with every attempt.
+
+- **Operation**: `getEInvoice`, sent by `eInvoicingApi.get`
+- **Roles**: admin, partner, accountant (`billing.view`)
+- **Record access**: None. A confidential matter appears without its title, and nothing that people typed on a line is ever shown here.
+- **Screens**: `/billing/e-invoices/:id`
+- **Answer**: 200, `data` is [EInvoice](#einvoice)
+
+Rules:
+
+- Until it is recorded as sent, and after a rejection, both sides show their present details, so a correction counts at once. What was recorded as sent keeps the details of that moment, and the provider it was sent through.
+- A line says in general words what kind of work it was. What was done stays between the firm and its client, on the invoice itself.
+- An address on the network is `0235:` and ten digits. A buyer abroad gets `0235:9900000099`, and one in the UAE without a number `0235:9900000098`.
+- `missing` names what has to be completed before it can be sent: the address, the city, or the emirate, state or province of a side.
+- `marks` follow from the client and the lines: a licence of a free zone, a retainer or stage payments, and a client abroad.
+
+| Error | When |
+| --- | --- |
+| 401 | Nobody is signed in. |
+| 403 | No permission, or the record may not be seen. |
+| 404 | Also for an invoice that was not issued. |
+
+Also 429, 500, from the backend only.
+
+Answer example:
+
+```json
+{
+  "data": {
+    "id": "INV-2026-0021",
+    "kind": "invoice",
+    "client": {
+      "id": "CL-1025",
+      "name": {
+        "en": "Terra Verde Landscaping LLC",
+        "ar": "تيرا فيردي لتنسيق الحدائق ذ.م.م"
+      }
+    },
+    "issued_on": "2026-10-10",
+    "total": "18112.50",
+    "status": "accepted",
+    "exemption": null,
+    "send_by": null,
+    "late": false,
+    "sent_on": "2026-10-15",
+    "reference": "PRV-888451",
+    "matter": {
+      "restricted": false,
+      "id": "MAT-2026-027",
+      "title": {
+        "en": "Municipal maintenance contract",
+        "ar": "عقد صيانة بلدية"
+      }
+    },
+    "supply_date": "2026-10-10",
+    "due_on": "2026-11-09",
+    "payment_means": "bank_transfer",
+    "corrects": null,
+    "marks": [
+      "continuous_supply"
+    ],
+    "provider": "Example E-Invoicing Provider",
+    "seller": {
+      "name": {
+        "en": "Epixaura Legal Consultancy",
+        "ar": "إبيكسورا للاستشارات القانونية"
+      },
+      "electronic_address": "0235:1000000000",
+      "trn": "100000000000003",
+      "address": {
+        "en": "Office 000, Example Tower, Business Bay",
+        "ar": "مكتب 000، برج المثال، الخليج التجاري"
+      },
+      "city": {
+        "en": "Dubai",
+        "ar": "دبي"
+      },
+      "subdivision": {
+        "en": "Dubai",
+        "ar": "دبي"
+      },
+      "country": "AE",
+      "licence": "000000",
+      "placeholder": true
+    },
+    "buyer": {
+      "name": {
+        "en": "Terra Verde Landscaping LLC",
+        "ar": "تيرا فيردي لتنسيق الحدائق ذ.م.م"
+      },
+      "electronic_address": "0235:9900000098",
+      "trn": "100201303075003",
+      "address": {
+        "en": "Office 275, Deira",
+        "ar": "مكتب 275، ديرة"
+      },
+      "city": {
+        "en": "Dubai",
+        "ar": "دبي"
+      },
+      "subdivision": {
+        "en": "Dubai",
+        "ar": "دبي"
+      },
+      "country": "AE",
+      "on_network": false
+    },
+    "lines": [
+      {
+        "id": "L1",
+        "item": {
+          "en": "Legal consultancy services",
+          "ar": "خدمات استشارات قانونية"
+        },
+        "description": {
+          "en": "Stage payment of the agreed fee",
+          "ar": "دفعة مرحلية من الأتعاب المتفق عليها"
+        },
+        "quantity": "1",
+        "unit": "one",
+        "unit_price": "15000.00",
+        "discount": "0.00",
+        "net": "15000.00",
+        "tax_category": "standard",
+        "tax_rate": "5.00",
+        "vat": "750.00",
+        "total": "15750.00"
+      }
+    ],
+    "totals": {
+      "subtotal": "17250.00",
+      "discount": "0.00",
+      "net": "17250.00",
+      "vat": "862.50",
+      "total": "18112.50",
+      "taxes": [
+        {
+          "category": "standard",
+          "name": {
+            "en": "Standard rate",
+            "ar": "النسبة الأساسية"
+          },
+          "rate": "5.00",
+          "net": "17250.00",
+          "vat": "862.50"
+        }
+      ]
+    },
+    "missing": [],
+    "attempts": [
+      {
+        "sent_on": "2026-10-15",
+        "reference": "PRV-888451",
+        "by": {
+          "id": "usr_004",
+          "name": {
+            "en": "Ravi Menon",
+            "ar": "رافي مينون"
+          }
+        },
+        "at": "2026-10-15T13:00:00+04:00",
+        "answer": {
+          "outcome": "accepted",
+          "answered_on": "2026-10-16",
+          "reason": null,
+          "by": {
+            "id": "usr_004",
+            "name": {
+              "en": "Ravi Menon",
+              "ar": "رافي مينون"
+            }
+          },
+          "at": "2026-10-16T09:20:00+04:00"
+        }
+      }
+    ],
+    "can": {
+      "send": false,
+      "answer": true
+    }
+  }
+}
+```
+
+#### POST /e-invoices/{id}/submissions
+
+Records that a person sent it through the provider. Nothing is sent by this request.
+
+- **Operation**: `recordEInvoiceSent`, sent by `eInvoicingApi.recordSent`
+- **Roles**: admin, partner, accountant (`billing.manage`)
+- **Record access**: None. A confidential matter appears without its title, and nothing that people typed on a line is ever shown here.
+- **Screens**: `/billing/e-invoices/:id`
+- **Idempotency-Key**: required
+- **Body**: [SubmissionInput](#submissioninput): `sent_on`, `reference`
+- **Answer**: 201, `data` is [EInvoice](#einvoice)
+
+| Field | Validation |
+| --- | --- |
+| `sent_on` | Required, not in the future, and not before the issue date or the last answer. |
+| `reference` | Required. |
+
+Side effects:
+
+- The status becomes `pending`.
+- The present details of the firm and the client are stored with the invoice or credit note, so its printed page says what was sent.
+
+Activity history: E-invoice recorded as sent ({reference}), or E-invoice of {id} recorded as sent ({reference}) (history of the invoice).
+
+| Error | When |
+| --- | --- |
+| 401 | Nobody is signed in. |
+| 403 | No permission, or the record may not be seen. |
+| 404 | Also for an invoice that was not issued. |
+| 409 | It need not be sent, was sent already, or misses a detail. For a credit note also while the e-invoice of its invoice is not accepted. Also while a request with the same key is still running. |
+| 422 | Not valid. |
+
+Also 419, 429, 500, from the backend only.
+
+Request example:
+
+```json
+{
+  "sent_on": "2026-12-25",
+  "reference": "PRV-1"
+}
+```
+
+Answer example:
+
+```json
+{
+  "data": {
+    "id": "INV-2026-0026",
+    "kind": "invoice",
+    "client": {
+      "id": "CL-1010",
+      "name": {
+        "en": "Al Waha Medical Centre LLC",
+        "ar": "مركز الواحة الطبي ذ.م.م"
+      }
+    },
+    "issued_on": "2026-11-19",
+    "total": "14910.00",
+    "status": "pending",
+    "exemption": null,
+    "send_by": null,
+    "late": false,
+    "sent_on": "2026-12-25",
+    "reference": "PRV-1",
+    "matter": {
+      "restricted": true,
+      "id": null,
+      "title": null
+    },
+    "supply_date": "2026-11-19",
+    "due_on": "2026-12-19",
+    "payment_means": "bank_transfer",
+    "corrects": null,
+    "marks": [],
+    "provider": "Example E-Invoicing Provider",
+    "seller": {
+      "name": {
+        "en": "Epixaura Legal Consultancy",
+        "ar": "إبيكسورا للاستشارات القانونية"
+      },
+      "electronic_address": "0235:1000000000",
+      "trn": "100000000000003",
+      "address": {
+        "en": "Office 000, Example Tower, Business Bay",
+        "ar": "مكتب 000، برج المثال، الخليج التجاري"
+      },
+      "city": {
+        "en": "Dubai",
+        "ar": "دبي"
+      },
+      "subdivision": {
+        "en": "Dubai",
+        "ar": "دبي"
+      },
+      "country": "AE",
+      "licence": "000000",
+      "placeholder": true
+    },
+    "buyer": {
+      "name": {
+        "en": "Al Waha Medical Centre LLC",
+        "ar": "مركز الواحة الطبي ذ.م.م"
+      },
+      "electronic_address": "0235:1002007012",
+      "trn": "100200701230003",
+      "address": {
+        "en": "Office 170, Jumeirah Lakes Towers",
+        "ar": "مكتب 170، أبراج بحيرات الجميرا"
+      },
+      "city": {
+        "en": "Dubai",
+        "ar": "دبي"
+      },
+      "subdivision": {
+        "en": "Dubai",
+        "ar": "دبي"
+      },
+      "country": "AE",
+      "on_network": true
+    },
+    "lines": [
+      {
+        "id": "L1",
+        "item": {
+          "en": "Legal consultancy services",
+          "ar": "خدمات استشارات قانونية"
+        },
+        "description": {
+          "en": "Professional services by the hour",
+          "ar": "خدمات مهنية محتسبة بالساعة"
+        },
+        "quantity": "3:00",
+        "unit": "hour",
+        "unit_price": "1250.00",
+        "discount": "0.00",
+        "net": "3750.00",
+        "tax_category": "standard",
+        "tax_rate": "5.00",
+        "vat": "187.50",
+        "total": "3937.50"
+      }
+    ],
+    "totals": {
+      "subtotal": "14200.00",
+      "discount": "0.00",
+      "net": "14200.00",
+      "vat": "710.00",
+      "total": "14910.00",
+      "taxes": [
+        {
+          "category": "standard",
+          "name": {
+            "en": "Standard rate",
+            "ar": "النسبة الأساسية"
+          },
+          "rate": "5.00",
+          "net": "14200.00",
+          "vat": "710.00"
+        }
+      ]
+    },
+    "missing": [],
+    "attempts": [
+      {
+        "sent_on": "2026-12-25",
+        "reference": "PRV-1",
+        "by": {
+          "id": "usr_004",
+          "name": {
+            "en": "Ravi Menon",
+            "ar": "رافي مينون"
+          }
+        },
+        "at": "2026-12-25T15:06:53+04:00",
+        "answer": null
+      }
+    ],
+    "can": {
+      "send": false,
+      "answer": true
+    }
+  }
+}
+```
+
+#### POST /e-invoices/{id}/answer
+
+Records the answer that came back for the last attempt.
+
+- **Operation**: `recordEInvoiceAnswer`, sent by `eInvoicingApi.recordAnswer`
+- **Roles**: admin, partner, accountant (`billing.manage`)
+- **Record access**: None. A confidential matter appears without its title, and nothing that people typed on a line is ever shown here.
+- **Screens**: `/billing/e-invoices/:id`
+- **Idempotency-Key**: required
+- **Body**: [AnswerInput](#answerinput): `outcome`, `answered_on`, `reason`
+- **Answer**: 200, `data` is [EInvoice](#einvoice)
+
+| Field | Validation |
+| --- | --- |
+| `outcome` | `accepted` or `rejected`. |
+| `answered_on` | Required, not in the future, and not before it was sent. |
+| `reason` | Rejection: required, at least 10 characters after trimming. Ignored otherwise. |
+
+Rules:
+
+- Sending it again corrects an answer that was recorded by mistake.
+- After a rejection it can be sent again. Every attempt stays on record.
+
+Side effects:
+
+- A rejection notifies everybody with `billing.manage`, except the user.
+
+Activity history: E-invoice accepted, or E-invoice rejected (history of the invoice).
+
+| Error | When |
+| --- | --- |
+| 401 | Nobody is signed in. |
+| 403 | No permission, or the record may not be seen. |
+| 404 | Also for an invoice that was not issued. |
+| 409 | It was never sent, or a credit note for the invoice has been sent. Also while a request with the same key is still running. |
+| 422 | Not valid. |
+
+Also 419, 429, 500, from the backend only.
+
+Request example:
+
+```json
+{
+  "outcome": "rejected",
+  "answered_on": "2026-12-25",
+  "reason": "The city of the buyer does not exist"
+}
+```
+
+Answer example:
+
+```json
+{
+  "data": {
+    "id": "INV-2026-0026",
+    "kind": "invoice",
+    "client": {
+      "id": "CL-1010",
+      "name": {
+        "en": "Al Waha Medical Centre LLC",
+        "ar": "مركز الواحة الطبي ذ.م.م"
+      }
+    },
+    "issued_on": "2026-11-19",
+    "total": "14910.00",
+    "status": "rejected",
+    "exemption": null,
+    "send_by": "2026-12-03",
+    "late": true,
+    "sent_on": "2026-12-25",
+    "reference": "PRV-1",
+    "matter": {
+      "restricted": true,
+      "id": null,
+      "title": null
+    },
+    "supply_date": "2026-11-19",
+    "due_on": "2026-12-19",
+    "payment_means": "bank_transfer",
+    "corrects": null,
+    "marks": [],
+    "provider": "Example E-Invoicing Provider",
+    "seller": {
+      "name": {
+        "en": "Epixaura Legal Consultancy",
+        "ar": "إبيكسورا للاستشارات القانونية"
+      },
+      "electronic_address": "0235:1000000000",
+      "trn": "100000000000003",
+      "address": {
+        "en": "Office 000, Example Tower, Business Bay",
+        "ar": "مكتب 000، برج المثال، الخليج التجاري"
+      },
+      "city": {
+        "en": "Dubai",
+        "ar": "دبي"
+      },
+      "subdivision": {
+        "en": "Dubai",
+        "ar": "دبي"
+      },
+      "country": "AE",
+      "licence": "000000",
+      "placeholder": true
+    },
+    "buyer": {
+      "name": {
+        "en": "Al Waha Medical Centre LLC",
+        "ar": "مركز الواحة الطبي ذ.م.م"
+      },
+      "electronic_address": "0235:1002007012",
+      "trn": "100200701230003",
+      "address": {
+        "en": "Office 170, Jumeirah Lakes Towers",
+        "ar": "مكتب 170، أبراج بحيرات الجميرا"
+      },
+      "city": {
+        "en": "Dubai",
+        "ar": "دبي"
+      },
+      "subdivision": {
+        "en": "Dubai",
+        "ar": "دبي"
+      },
+      "country": "AE",
+      "on_network": true
+    },
+    "lines": [
+      {
+        "id": "L1",
+        "item": {
+          "en": "Legal consultancy services",
+          "ar": "خدمات استشارات قانونية"
+        },
+        "description": {
+          "en": "Professional services by the hour",
+          "ar": "خدمات مهنية محتسبة بالساعة"
+        },
+        "quantity": "3:00",
+        "unit": "hour",
+        "unit_price": "1250.00",
+        "discount": "0.00",
+        "net": "3750.00",
+        "tax_category": "standard",
+        "tax_rate": "5.00",
+        "vat": "187.50",
+        "total": "3937.50"
+      }
+    ],
+    "totals": {
+      "subtotal": "14200.00",
+      "discount": "0.00",
+      "net": "14200.00",
+      "vat": "710.00",
+      "total": "14910.00",
+      "taxes": [
+        {
+          "category": "standard",
+          "name": {
+            "en": "Standard rate",
+            "ar": "النسبة الأساسية"
+          },
+          "rate": "5.00",
+          "net": "14200.00",
+          "vat": "710.00"
+        }
+      ]
+    },
+    "missing": [],
+    "attempts": [
+      {
+        "sent_on": "2026-12-25",
+        "reference": "PRV-1",
+        "by": {
+          "id": "usr_004",
+          "name": {
+            "en": "Ravi Menon",
+            "ar": "رافي مينون"
+          }
+        },
+        "at": "2026-12-25T15:06:53+04:00",
+        "answer": {
+          "outcome": "rejected",
+          "answered_on": "2026-12-25",
+          "reason": {
+            "en": "The city of the buyer does not exist",
+            "ar": "The city of the buyer does not exist"
+          },
+          "by": {
+            "id": "usr_004",
+            "name": {
+              "en": "Ravi Menon",
+              "ar": "رافي مينون"
+            }
+          },
+          "at": "2026-12-25T15:06:53+04:00"
+        }
+      }
+    ],
+    "can": {
+      "send": true,
+      "answer": true
+    }
   }
 }
 ```
@@ -11011,7 +11819,7 @@ Answer example:
         "due_on": "2027-01-08",
         "days_overdue": 0,
         "status": "issued",
-        "e_invoice": "pending",
+        "e_invoice": "accepted",
         "total": "37380.00",
         "balance": "36120.00"
       }
@@ -11066,8 +11874,8 @@ Answer example:
         "ar": "النخلة الذهبية للمقاولات ذ.م.م"
       },
       "address": {
-        "en": "Office 142, Business Bay, Dubai",
-        "ar": "مكتب 142، الخليج التجاري، دبي"
+        "en": "Office 142, Business Bay, Dubai, UAE",
+        "ar": "مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة"
       },
       "trn": "100200540738003"
     },
@@ -11163,7 +11971,7 @@ Answer example:
       },
       "placeholder": true
     },
-    "prepared_at": "2026-12-25T10:57:55+04:00"
+    "prepared_at": "2026-12-25T15:06:54+04:00"
   }
 }
 ```
@@ -11266,9 +12074,9 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "requested_at": "2026-12-25T10:57:55+04:00",
+    "requested_at": "2026-12-25T15:06:54+04:00",
     "decided_by": null,
-    "decided_at": "2026-12-25T10:57:55+04:00",
+    "decided_at": "2026-12-25T15:06:54+04:00",
     "rejection": null,
     "reverses": null,
     "reversed_by": null,
@@ -11362,7 +12170,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "requested_at": "2026-12-25T10:57:55+04:00",
+    "requested_at": "2026-12-25T15:06:54+04:00",
     "decided_by": {
       "id": "usr_001",
       "name": {
@@ -11370,7 +12178,7 @@ Answer example:
         "ar": "هدى الريان"
       }
     },
-    "decided_at": "2026-12-25T10:57:55+04:00",
+    "decided_at": "2026-12-25T15:06:54+04:00",
     "rejection": null,
     "reverses": null,
     "reversed_by": null,
@@ -11460,7 +12268,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "requested_at": "2026-12-25T10:57:55+04:00",
+    "requested_at": "2026-12-25T15:06:54+04:00",
     "decided_by": {
       "id": "usr_001",
       "name": {
@@ -11468,7 +12276,7 @@ Answer example:
         "ar": "هدى الريان"
       }
     },
-    "decided_at": "2026-12-25T10:57:55+04:00",
+    "decided_at": "2026-12-25T15:06:54+04:00",
     "rejection": {
       "en": "Agreed with the client",
       "ar": "Agreed with the client"
@@ -11570,7 +12378,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "requested_at": "2026-12-25T10:57:55+04:00",
+    "requested_at": "2026-12-25T15:06:54+04:00",
     "decided_by": null,
     "decided_at": null,
     "rejection": null,
@@ -12802,7 +13610,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:46+04:00"
+        "uploaded_at": "2026-12-25T15:06:49+04:00"
       },
       "recorded_by": {
         "id": "usr_002",
@@ -12893,7 +13701,7 @@ Request example:
   "summary": "The claim was accepted in part.",
   "outcome": "partial",
   "amount_awarded": "30000.00",
-  "document": "UPL-1798181865996-0"
+  "document": "UPL-1798196809226-0"
 }
 ```
 
@@ -12927,7 +13735,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "uploaded_at": "2026-12-25T10:57:46+04:00"
+      "uploaded_at": "2026-12-25T15:06:49+04:00"
     },
     "recorded_by": {
       "id": "usr_002",
@@ -13192,7 +14000,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "uploaded_at": "2026-12-25T10:57:45+04:00"
+      "uploaded_at": "2026-12-25T15:06:49+04:00"
     }
   ]
 }
@@ -13229,7 +14037,7 @@ Request example:
 
 ```json
 {
-  "file": "UPL-1798181865873-0"
+  "file": "UPL-1798196809204-0"
 }
 ```
 
@@ -13251,7 +14059,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "uploaded_at": "2026-12-25T10:57:45+04:00"
+    "uploaded_at": "2026-12-25T15:06:49+04:00"
   }
 }
 ```
@@ -13285,7 +14093,7 @@ Answer example:
         "en": "Next court level added",
         "ar": "أُضيفت درجة التقاضي التالية"
       },
-      "created_at": "2026-12-25T10:57:46+04:00",
+      "created_at": "2026-12-25T15:06:49+04:00",
       "actor": {
         "en": "Khalid Al Suhail",
         "ar": "خالد السهيل"
@@ -13744,7 +14552,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "recorded_at": "2026-12-25T10:57:56+04:00"
+      "recorded_at": "2026-12-25T15:06:54+04:00"
     },
     "actions": [
       {
@@ -14114,7 +14922,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "recorded_at": "2026-12-25T10:57:56+04:00"
+      "recorded_at": "2026-12-25T15:06:54+04:00"
     },
     "actions": [
       {
@@ -14270,7 +15078,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "recorded_at": "2026-12-25T10:57:56+04:00"
+      "recorded_at": "2026-12-25T15:06:54+04:00"
     },
     "actions": [
       {
@@ -14630,7 +15438,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "at": "2026-12-25T10:57:51+04:00"
+        "at": "2026-12-25T15:06:51+04:00"
       }
     ],
     "can_verify": true,
@@ -14720,7 +15528,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "at": "2026-12-25T10:57:51+04:00"
+        "at": "2026-12-25T15:06:51+04:00"
       }
     ],
     "can_verify": true,
@@ -14812,7 +15620,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "at": "2026-12-25T10:57:51+04:00"
+      "at": "2026-12-25T15:06:51+04:00"
     },
     "completed": null,
     "history": [
@@ -14828,7 +15636,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "at": "2026-12-25T10:57:51+04:00"
+        "at": "2026-12-25T15:06:51+04:00"
       }
     ],
     "can_verify": false,
@@ -15006,7 +15814,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "at": "2026-12-25T10:57:51+04:00"
+        "at": "2026-12-25T15:06:51+04:00"
       }
     ],
     "can_verify": true,
@@ -15116,7 +15924,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "at": "2026-12-25T10:57:51+04:00"
+        "at": "2026-12-25T15:06:51+04:00"
       }
     ],
     "can_verify": true,
@@ -15168,7 +15976,7 @@ Request example:
 ```json
 {
   "note": "Filed today",
-  "proof": "UPL-1798181871744-0"
+  "proof": "UPL-1798196811976-0"
 }
 ```
 
@@ -15228,7 +16036,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "at": "2026-12-25T10:57:51+04:00",
+      "at": "2026-12-25T15:06:51+04:00",
       "note": {
         "en": "Filed today",
         "ar": "Filed today"
@@ -15247,7 +16055,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "uploaded_at": "2026-12-25T10:57:51+04:00"
+        "uploaded_at": "2026-12-25T15:06:51+04:00"
       }
     },
     "history": [
@@ -15266,7 +16074,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "at": "2026-12-25T10:57:51+04:00"
+        "at": "2026-12-25T15:06:51+04:00"
       }
     ],
     "can_verify": false,
@@ -16154,7 +16962,7 @@ Request example:
     }
   ],
   "signed_on": "2026-12-25",
-  "document": "UPL-1798181860937-0"
+  "document": "UPL-1798196806875-0"
 }
 ```
 
@@ -16213,7 +17021,7 @@ Answer example:
           "ar": "هدى الريان"
         }
       },
-      "uploaded_at": "2026-12-25T10:57:41+04:00"
+      "uploaded_at": "2026-12-25T15:06:46+04:00"
     }
   }
 }
@@ -16365,7 +17173,7 @@ Answer example:
           "ar": "هدى الريان"
         }
       },
-      "uploaded_at": "2026-12-25T10:57:41+04:00"
+      "uploaded_at": "2026-12-25T15:06:46+04:00"
     }
   ]
 }
@@ -16401,7 +17209,7 @@ Request example:
 
 ```json
 {
-  "file": "UPL-1798181861071-0"
+  "file": "UPL-1798196806898-0"
 }
 ```
 
@@ -16423,7 +17231,7 @@ Answer example:
         "ar": "هدى الريان"
       }
     },
-    "uploaded_at": "2026-12-25T10:57:41+04:00"
+    "uploaded_at": "2026-12-25T15:06:46+04:00"
   }
 }
 ```
@@ -16449,7 +17257,7 @@ Also 429, 500, from the backend only.
 
 ### Accounting
 
-The books of the firm: chart of accounts, journal, office expenses, closed months and reports. Money of clients has accounts of its own and is in no figure of the firm.
+The books of the firm: chart of accounts, journal, invoices of suppliers, office expenses, closed months and reports. Money of clients has accounts of its own and is in no figure of the firm.
 
 #### GET /accounting/accounts
 
@@ -17054,7 +17862,7 @@ Answer example:
         "ar": "رافي مينون"
       }
     },
-    "created_at": "2026-12-25T10:57:38+04:00",
+    "created_at": "2026-12-25T15:06:45+04:00",
     "posted_by": null,
     "posted_at": null,
     "can": {
@@ -17135,7 +17943,7 @@ Answer example:
         "ar": "رافي مينون"
       }
     },
-    "created_at": "2026-12-25T10:57:38+04:00",
+    "created_at": "2026-12-25T15:06:45+04:00",
     "posted_by": {
       "id": "usr_004",
       "name": {
@@ -17143,7 +17951,7 @@ Answer example:
         "ar": "رافي مينون"
       }
     },
-    "posted_at": "2026-12-25T10:57:39+04:00",
+    "posted_at": "2026-12-25T15:06:45+04:00",
     "can": {
       "edit": false,
       "post": false,
@@ -17255,7 +18063,7 @@ Answer example:
         "ar": "رافي مينون"
       }
     },
-    "created_at": "2026-12-25T10:57:38+04:00",
+    "created_at": "2026-12-25T15:06:45+04:00",
     "posted_by": null,
     "posted_at": null,
     "can": {
@@ -17371,7 +18179,7 @@ Answer example:
         "ar": "رافي مينون"
       }
     },
-    "created_at": "2026-12-25T10:57:38+04:00",
+    "created_at": "2026-12-25T15:06:45+04:00",
     "posted_by": {
       "id": "usr_004",
       "name": {
@@ -17379,7 +18187,7 @@ Answer example:
         "ar": "رافي مينون"
       }
     },
-    "posted_at": "2026-12-25T10:57:39+04:00",
+    "posted_at": "2026-12-25T15:06:45+04:00",
     "can": {
       "edit": false,
       "post": false,
@@ -17480,7 +18288,7 @@ Answer example:
         "ar": "رافي مينون"
       }
     },
-    "created_at": "2026-12-25T10:57:39+04:00",
+    "created_at": "2026-12-25T15:06:45+04:00",
     "posted_by": {
       "id": "usr_004",
       "name": {
@@ -17488,7 +18296,7 @@ Answer example:
         "ar": "رافي مينون"
       }
     },
-    "posted_at": "2026-12-25T10:57:39+04:00",
+    "posted_at": "2026-12-25T15:06:45+04:00",
     "can": {
       "edit": false,
       "post": false,
@@ -17569,7 +18377,8 @@ Answer example:
       },
       "entry_id": "AJ-OEX-0004",
       "reversed": null,
-      "can_reverse": true
+      "can_reverse": true,
+      "supplier_invoice": null
     }
   ],
   "meta": {
@@ -17589,12 +18398,13 @@ Works out the VAT and the total of an office expense without saving.
 - **Roles**: admin, partner, accountant (`accounting.manage`)
 - **Record access**: No rule beyond the role.
 - **Screens**: `/accounting`
-- **Body**: [ExpensePreviewRequest](#expensepreviewrequest): `date`, `net`, `tax_category`
+- **Body**: [ExpensePreviewRequest](#expensepreviewrequest): `date`, `net`, `tax_category`, `vat?`
 - **Answer**: 200, `data` is [ExpensePreview](#expensepreview)
 
 Rules:
 
 - The rate is the one of the date. Values that are not valid count as zero, so this never answers 422.
+- With `vat` the total uses that amount: a supplier may round in another way.
 
 Activity history: nothing to record.
 
@@ -17682,7 +18492,7 @@ Request example:
   "reference": "BILL-204",
   "net": "320.00",
   "tax_category": "standard",
-  "receipt": "UPL-1798181859236-0"
+  "receipt": "UPL-1798196805956-0"
 }
 ```
 
@@ -17733,7 +18543,8 @@ Answer example:
     },
     "entry_id": "AJ-OEX-0053",
     "reversed": null,
-    "can_reverse": true
+    "can_reverse": true,
+    "supplier_invoice": null
   }
 }
 ```
@@ -17757,6 +18568,10 @@ Takes an office expense back.
 Rules:
 
 - The reversal is dated today. The expense and its entry stay on record.
+
+Side effects:
+
+- The invoice of a supplier that was paid with it is open again.
 
 Activity history: the mock records nothing, the backend has to.
 
@@ -17839,7 +18654,8 @@ Answer example:
       },
       "entry_id": "AJ-OEX-0053-R"
     },
-    "can_reverse": false
+    "can_reverse": false,
+    "supplier_invoice": null
   }
 }
 ```
@@ -17859,6 +18675,486 @@ The receipt of an office expense.
 | 401 | Nobody is signed in. |
 | 403 | No permission, or the record may not be seen. |
 | 404 | Also when there is no receipt. |
+| 410 | The file is no longer stored. |
+
+Also 429, 500, from the backend only.
+
+#### GET /accounting/supplier-invoices
+
+Invoices that came in from suppliers, with search and filters.
+
+- **Operation**: `listSupplierInvoices`, sent by `accountingApi.supplierInvoices`
+- **Roles**: admin, partner, accountant (`accounting.view`)
+- **Record access**: No rule beyond the role.
+- **Screens**: `/accounting`
+- **Answer**: 200, a page of [SupplierInvoice](#supplierinvoice)
+
+| Query | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `search` | text | no | Free text. Ignores case, Arabic diacritics and spelling variants of alef, taa marbuta and yaa. Looks in both numbers, the supplier and the TRN. |
+| `status` | text | no | `open`, `overdue`, `paid` or `refused`. `overdue` is an open one after its due date. |
+| `page`, `per_page` | number | no | See “Pages”. |
+| `sort` | text | no | `issued_on`, `due_on`, `supplier`, `total`. Default `-issued_on`. |
+
+Rules:
+
+- People enter them by hand. There is no connection to a service provider that would deliver e-invoices.
+- An invoice that is not paid is in no account and no report. See the open questions.
+
+| Error | When |
+| --- | --- |
+| 401 | Nobody is signed in. |
+| 403 | No permission, or the record may not be seen. |
+
+Also 429, 500, from the backend only.
+
+Answer example:
+
+```json
+{
+  "data": [
+    {
+      "id": "SIN-0002",
+      "supplier": "Example Legal Books",
+      "trn": null,
+      "number": "LB-7705",
+      "issued_on": "2026-11-20",
+      "due_on": "2026-12-20",
+      "overdue": true,
+      "net": "620.00",
+      "tax_category": "exempt",
+      "tax_rate": "0.00",
+      "vat": "0.00",
+      "vat_typed": null,
+      "total": "620.00",
+      "file": null,
+      "status": "open",
+      "expense_id": null,
+      "refused": null,
+      "received_by": {
+        "id": "usr_004",
+        "name": {
+          "en": "Ravi Menon",
+          "ar": "رافي مينون"
+        }
+      },
+      "can": {
+        "edit": true,
+        "pay": true,
+        "refuse": true
+      }
+    }
+  ],
+  "meta": {
+    "current_page": 1,
+    "last_page": 1,
+    "per_page": 10,
+    "total": 1
+  }
+}
+```
+
+#### POST /accounting/supplier-invoices
+
+Enters an invoice of a supplier.
+
+- **Operation**: `createSupplierInvoice`, sent by `accountingApi.saveSupplierInvoice`
+- **Roles**: admin, partner, accountant (`accounting.manage`)
+- **Record access**: No rule beyond the role.
+- **Screens**: `/accounting`
+- **Idempotency-Key**: required
+- **Body**: [SupplierInvoiceRequest](#supplierinvoicerequest): `file`, `supplier`, `trn`, `number`, `issued_on`, `due_on`, `net`, `tax_category`, `vat`
+- **Answer**: 201, `data` is [SupplierInvoice](#supplierinvoice)
+
+| Field | Validation |
+| --- | --- |
+| `supplier` | Required. |
+| `trn` | Empty or 15 digits. Required when there is VAT. |
+| `number` | Required. Refused when the supplier has another invoice with this number that was not refused. Suppliers are the same by their TRN, or by their name when neither has one. |
+| `issued_on` | Required, not in the future. |
+| `due_on` | Empty, or a day from `issued_on` on. |
+| `net` | Required, a decimal string above zero with up to 12 digits and 2 decimals. Before VAT. |
+| `tax_category` | One of the tax categories. |
+| `vat` | Empty for the exact rate of `issued_on`, or a decimal string that is at most AED 1.00 away from it, because suppliers round in different ways. |
+| `file` | Empty, or a finished upload of this user. |
+
+Rules:
+
+- The server keeps the tax rate of `issued_on` with the invoice.
+- `vat_typed` is set when the VAT is not exactly that rate on the net amount.
+
+Side effects:
+
+- Uses up the upload.
+
+Activity history: the mock records nothing, the backend has to.
+
+| Error | When |
+| --- | --- |
+| 401 | Nobody is signed in. |
+| 403 | No permission, or the record may not be seen. |
+| 409 | A request with the same key is still running. |
+| 422 | Not valid. |
+
+Also 419, 429, 500, from the backend only.
+
+Request example:
+
+```json
+{
+  "supplier": "Sample Print LLC",
+  "trn": "100999999900003",
+  "number": "SP-1",
+  "issued_on": "2026-12-25",
+  "due_on": "2027-01-24",
+  "net": "200.00",
+  "tax_category": "standard",
+  "vat": "",
+  "file": "UPL-1798196806065-0"
+}
+```
+
+Answer example:
+
+```json
+{
+  "data": {
+    "id": "SIN-0006",
+    "supplier": "Sample Print LLC",
+    "trn": "100999999900003",
+    "number": "SP-1",
+    "issued_on": "2026-12-25",
+    "due_on": "2027-01-24",
+    "overdue": false,
+    "net": "200.00",
+    "tax_category": "standard",
+    "tax_rate": "5.00",
+    "vat": "10.00",
+    "vat_typed": null,
+    "total": "210.00",
+    "file": {
+      "file_name": "invoice.pdf",
+      "size": 14
+    },
+    "status": "open",
+    "expense_id": null,
+    "refused": null,
+    "received_by": {
+      "id": "usr_004",
+      "name": {
+        "en": "Ravi Menon",
+        "ar": "رافي مينون"
+      }
+    },
+    "can": {
+      "edit": true,
+      "pay": true,
+      "refuse": true
+    }
+  }
+}
+```
+
+#### PUT /accounting/supplier-invoices/{id}
+
+Changes an open invoice of a supplier.
+
+- **Operation**: `updateSupplierInvoice`, sent by `accountingApi.saveSupplierInvoice`
+- **Roles**: admin, partner, accountant (`accounting.manage`)
+- **Record access**: No rule beyond the role.
+- **Screens**: `/accounting`
+- **Idempotency-Key**: required
+- **Body**: [SupplierInvoiceRequest](#supplierinvoicerequest): `file`, `supplier`, `trn`, `number`, `issued_on`, `due_on`, `net`, `tax_category`, `vat`
+- **Answer**: 200, `data` is [SupplierInvoice](#supplierinvoice)
+
+| Field | Validation |
+| --- | --- |
+| `supplier` | Required. |
+| `trn` | Empty or 15 digits. Required when there is VAT. |
+| `number` | Required. Refused when the supplier has another invoice with this number that was not refused. Suppliers are the same by their TRN, or by their name when neither has one. |
+| `issued_on` | Required, not in the future. |
+| `due_on` | Empty, or a day from `issued_on` on. |
+| `net` | Required, a decimal string above zero with up to 12 digits and 2 decimals. Before VAT. |
+| `tax_category` | One of the tax categories. |
+| `vat` | Empty for the exact rate of `issued_on`, or a decimal string that is at most AED 1.00 away from it, because suppliers round in different ways. |
+| `file` | Empty, or a finished upload of this user. |
+
+Rules:
+
+- Without a new file the present one stays.
+
+Activity history: the mock records nothing, the backend has to.
+
+| Error | When |
+| --- | --- |
+| 401 | Nobody is signed in. |
+| 403 | No permission, or the record may not be seen. |
+| 404 | No such record. |
+| 409 | The invoice has been paid or refused. Also while a request with the same key is still running. |
+| 422 | Not valid. |
+
+Also 419, 429, 500, from the backend only.
+
+Request example:
+
+```json
+{
+  "supplier": "Sample Print LLC",
+  "trn": "100999999900003",
+  "number": "SP-1",
+  "issued_on": "2026-12-25",
+  "due_on": "2027-01-24",
+  "net": "200.00",
+  "tax_category": "standard",
+  "vat": "10.01",
+  "file": null
+}
+```
+
+Answer example:
+
+```json
+{
+  "data": {
+    "id": "SIN-0006",
+    "supplier": "Sample Print LLC",
+    "trn": "100999999900003",
+    "number": "SP-1",
+    "issued_on": "2026-12-25",
+    "due_on": "2027-01-24",
+    "overdue": false,
+    "net": "200.00",
+    "tax_category": "standard",
+    "tax_rate": "5.00",
+    "vat": "10.01",
+    "vat_typed": "10.01",
+    "total": "210.01",
+    "file": {
+      "file_name": "invoice.pdf",
+      "size": 14
+    },
+    "status": "open",
+    "expense_id": null,
+    "refused": null,
+    "received_by": {
+      "id": "usr_004",
+      "name": {
+        "en": "Ravi Menon",
+        "ar": "رافي مينون"
+      }
+    },
+    "can": {
+      "edit": true,
+      "pay": true,
+      "refuse": true
+    }
+  }
+}
+```
+
+#### POST /accounting/supplier-invoices/{id}/payment
+
+Records the payment of the whole invoice.
+
+- **Operation**: `paySupplierInvoice`, sent by `accountingApi.paySupplierInvoice`
+- **Roles**: admin, partner, accountant (`accounting.manage`)
+- **Record access**: No rule beyond the role.
+- **Screens**: `/accounting`
+- **Idempotency-Key**: required
+- **Body**: [SupplierPaymentInput](#supplierpaymentinput): `date`, `description`, `account_id`, `paid_from`, `reference`
+- **Answer**: 201, `data` is [SupplierInvoice](#supplierinvoice)
+
+| Field | Validation |
+| --- | --- |
+| `date` | Required, `YYYY-MM-DD`, not in the future and not in a closed month. Not before the invoice date. |
+| `description` | Required. |
+| `account_id` | Required, an active account with `expense` in its `uses`. |
+| `paid_from` | Required, an active account with `payment` in its `uses`. |
+
+Rules:
+
+- It only records the payment. No money is moved.
+- There are no payments in parts.
+
+Side effects:
+
+- Makes an office expense with the amounts, the tax rate and the file of the invoice. `expense_id` names it, and its entry is in the books at once.
+
+Activity history: the mock records nothing, the backend has to.
+
+| Error | When |
+| --- | --- |
+| 401 | Nobody is signed in. |
+| 403 | No permission, or the record may not be seen. |
+| 404 | No such record. |
+| 409 | The invoice has been paid or refused. Also while a request with the same key is still running. |
+| 422 | Not valid. |
+
+Also 419, 429, 500, from the backend only.
+
+Request example:
+
+```json
+{
+  "date": "2026-12-25",
+  "description": "Printing",
+  "account_id": "ACC-5230",
+  "paid_from": "ACC-1110",
+  "reference": "FT-9001"
+}
+```
+
+Answer example:
+
+```json
+{
+  "data": {
+    "id": "SIN-0006",
+    "supplier": "Sample Print LLC",
+    "trn": "100999999900003",
+    "number": "SP-1",
+    "issued_on": "2026-12-25",
+    "due_on": "2027-01-24",
+    "overdue": false,
+    "net": "200.00",
+    "tax_category": "standard",
+    "tax_rate": "5.00",
+    "vat": "10.01",
+    "vat_typed": "10.01",
+    "total": "210.01",
+    "file": {
+      "file_name": "invoice.pdf",
+      "size": 14
+    },
+    "status": "paid",
+    "expense_id": "OEX-0054",
+    "refused": null,
+    "received_by": {
+      "id": "usr_004",
+      "name": {
+        "en": "Ravi Menon",
+        "ar": "رافي مينون"
+      }
+    },
+    "can": {
+      "edit": false,
+      "pay": false,
+      "refuse": false
+    }
+  }
+}
+```
+
+#### POST /accounting/supplier-invoices/{id}/refuse
+
+Marks an invoice that will not be paid, such as one with a mistake.
+
+- **Operation**: `refuseSupplierInvoice`, sent by `accountingApi.refuseSupplierInvoice`
+- **Roles**: admin, partner, accountant (`accounting.manage`)
+- **Record access**: No rule beyond the role.
+- **Screens**: `/accounting`
+- **Idempotency-Key**: required
+- **Body**: [ReasonRequest](#reasonrequest): `reason`
+- **Answer**: 200, `data` is [SupplierInvoice](#supplierinvoice)
+
+| Field | Validation |
+| --- | --- |
+| `reason` | Required, at least 10 characters after trimming. |
+
+Rules:
+
+- It stays on record. The supplier is not told by the system.
+- The number is free again, so a corrected invoice with the same number can be entered.
+
+Activity history: the mock records nothing, the backend has to.
+
+| Error | When |
+| --- | --- |
+| 401 | Nobody is signed in. |
+| 403 | No permission, or the record may not be seen. |
+| 404 | No such record. |
+| 409 | The invoice has been paid or refused. Also while a request with the same key is still running. |
+| 422 | Not valid. |
+
+Also 419, 429, 500, from the backend only.
+
+Request example:
+
+```json
+{
+  "reason": "Booked on the wrong account"
+}
+```
+
+Answer example:
+
+```json
+{
+  "data": {
+    "id": "SIN-0006",
+    "supplier": "Sample Print LLC",
+    "trn": "100999999900003",
+    "number": "SP-1",
+    "issued_on": "2026-12-25",
+    "due_on": "2027-01-24",
+    "overdue": false,
+    "net": "200.00",
+    "tax_category": "standard",
+    "tax_rate": "5.00",
+    "vat": "10.01",
+    "vat_typed": "10.01",
+    "total": "210.01",
+    "file": {
+      "file_name": "invoice.pdf",
+      "size": 14
+    },
+    "status": "refused",
+    "expense_id": null,
+    "refused": {
+      "reason": {
+        "en": "Booked on the wrong account",
+        "ar": "Booked on the wrong account"
+      },
+      "by": {
+        "id": "usr_004",
+        "name": {
+          "en": "Ravi Menon",
+          "ar": "رافي مينون"
+        }
+      },
+      "at": "2026-12-25T15:06:46+04:00"
+    },
+    "received_by": {
+      "id": "usr_004",
+      "name": {
+        "en": "Ravi Menon",
+        "ar": "رافي مينون"
+      }
+    },
+    "can": {
+      "edit": false,
+      "pay": false,
+      "refuse": false
+    }
+  }
+}
+```
+
+#### GET /accounting/supplier-invoices/{id}/file
+
+The file of an invoice of a supplier.
+
+- **Operation**: `downloadSupplierInvoiceFile`, sent by `accountingApi.supplierInvoiceFile`
+- **Roles**: admin, partner, accountant (`accounting.view`)
+- **Record access**: No rule beyond the role.
+- **Screens**: `/accounting`
+- **Answer**: 200 with the bytes of the file
+
+| Error | When |
+| --- | --- |
+| 401 | Nobody is signed in. |
+| 403 | No permission, or the record may not be seen. |
+| 404 | Also when there is no file. |
 | 410 | The file is no longer stored. |
 
 Also 429, 500, from the backend only.
@@ -17895,7 +19191,7 @@ Answer example:
       {
         "month": "2026-12",
         "closed": false,
-        "entries": 21,
+        "entries": 23,
         "drafts": 1,
         "can": {
           "close": false,
@@ -17973,7 +19269,7 @@ Answer example:
       {
         "month": "2026-12",
         "closed": false,
-        "entries": 21,
+        "entries": 23,
         "drafts": 1,
         "can": {
           "close": false,
@@ -17994,7 +19290,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "at": "2026-12-25T10:57:39+04:00"
+        "at": "2026-12-25T15:06:46+04:00"
       }
     ]
   }
@@ -18048,7 +19344,7 @@ Answer example:
       {
         "month": "2026-12",
         "closed": false,
-        "entries": 21,
+        "entries": 23,
         "drafts": 1,
         "can": {
           "close": false,
@@ -18072,7 +19368,7 @@ Answer example:
             "ar": "خالد السهيل"
           }
         },
-        "at": "2026-12-25T10:57:39+04:00"
+        "at": "2026-12-25T15:06:46+04:00"
       }
     ]
   }
@@ -18103,7 +19399,7 @@ Rules:
 
 - Posted entries only. Every figure is worked out by the server.
 - The balance sheet is as of `to`. Client money stands apart, with its own check, and is in none of the totals of the firm. The profit of the year is worked out for the calendar year.
-- The VAT summary counts invoices and credit notes on their issue date, and input VAT from office expenses only. A tax adviser has to confirm both. Nothing is sent to an authority.
+- The VAT summary counts invoices and credit notes on their issue date, and input VAT from office expenses only, so the invoice of a supplier counts from the day it is paid. A tax adviser has to confirm both. Nothing is sent to an authority.
 - The reconciliation compares the books with the other modules as they are now, whatever the dates.
 
 | Error | When |
@@ -18149,7 +19445,7 @@ Answer example:
       },
       "placeholder": true
     },
-    "prepared_at": "2026-12-25T10:57:39+04:00",
+    "prepared_at": "2026-12-25T15:06:46+04:00",
     "rows": [
       {
         "account": {
@@ -18164,16 +19460,16 @@ Answer example:
         "client_money": false,
         "opening": "506125.50",
         "opening_side": "debit",
-        "debit": "790177.50",
-        "credit": "1007229.00",
+        "debit": "790387.51",
+        "credit": "1007439.01",
         "closing": "289074.00",
         "closing_side": "debit"
       }
     ],
     "total_debit": "1927295.00",
     "total_credit": "1927295.00",
-    "movement_debit": "3913190.50",
-    "movement_credit": "3913190.50",
+    "movement_debit": "3913610.52",
+    "movement_credit": "3913610.52",
     "balanced": true
   }
 }
@@ -18903,7 +20199,7 @@ Request example:
   "number": "P0000001",
   "issued_on": "2025-11-20",
   "expires_on": "2030-04-08",
-  "file": "UPL-1798181878071-0"
+  "file": "UPL-1798196815594-0"
 }
 ```
 
@@ -19278,7 +20574,7 @@ Answer example:
         "ar": "مريم الزيودي"
       }
     },
-    "requested_at": "2026-12-25T10:57:58+04:00",
+    "requested_at": "2026-12-25T15:06:55+04:00",
     "decided_by": null,
     "decided_at": null,
     "rejection": null,
@@ -19363,7 +20659,7 @@ Answer example:
         "ar": "مريم الزيودي"
       }
     },
-    "requested_at": "2026-12-25T10:57:58+04:00",
+    "requested_at": "2026-12-25T15:06:55+04:00",
     "decided_by": {
       "id": "usr_002",
       "name": {
@@ -19371,7 +20667,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "decided_at": "2026-12-25T10:57:58+04:00",
+    "decided_at": "2026-12-25T15:06:55+04:00",
     "rejection": null,
     "can": {
       "approve": false,
@@ -19512,7 +20808,7 @@ Answer example:
         }
       }
     ],
-    "created_at": "2026-12-25T10:57:58+04:00",
+    "created_at": "2026-12-25T15:06:55+04:00",
     "submitted_at": null,
     "approved": null,
     "returned": null,
@@ -19588,8 +20884,8 @@ Answer example:
         }
       }
     ],
-    "created_at": "2026-12-25T10:57:58+04:00",
-    "submitted_at": "2026-12-25T10:57:58+04:00",
+    "created_at": "2026-12-25T15:06:55+04:00",
+    "submitted_at": "2026-12-25T15:06:55+04:00",
     "approved": {
       "by": {
         "id": "usr_002",
@@ -19598,7 +20894,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "at": "2026-12-25T10:57:58+04:00"
+      "at": "2026-12-25T15:06:55+04:00"
     },
     "returned": null,
     "paid": {
@@ -19711,7 +21007,7 @@ Answer example:
         }
       }
     ],
-    "created_at": "2026-12-25T10:57:58+04:00",
+    "created_at": "2026-12-25T15:06:55+04:00",
     "submitted_at": null,
     "approved": null,
     "returned": null,
@@ -19796,8 +21092,8 @@ Answer example:
         }
       }
     ],
-    "created_at": "2026-12-25T10:57:58+04:00",
-    "submitted_at": "2026-12-25T10:57:58+04:00",
+    "created_at": "2026-12-25T15:06:55+04:00",
+    "submitted_at": "2026-12-25T15:06:55+04:00",
     "approved": null,
     "returned": null,
     "paid": null,
@@ -19888,8 +21184,8 @@ Answer example:
         }
       }
     ],
-    "created_at": "2026-12-25T10:57:58+04:00",
-    "submitted_at": "2026-12-25T10:57:58+04:00",
+    "created_at": "2026-12-25T15:06:55+04:00",
+    "submitted_at": "2026-12-25T15:06:55+04:00",
     "approved": {
       "by": {
         "id": "usr_002",
@@ -19898,7 +21194,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "at": "2026-12-25T10:57:58+04:00"
+      "at": "2026-12-25T15:06:55+04:00"
     },
     "returned": null,
     "paid": null,
@@ -20000,7 +21296,7 @@ Answer example:
         }
       }
     ],
-    "created_at": "2026-12-25T10:57:58+04:00",
+    "created_at": "2026-12-25T15:06:55+04:00",
     "submitted_at": null,
     "approved": null,
     "returned": {
@@ -20015,7 +21311,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "at": "2026-12-25T10:57:58+04:00"
+      "at": "2026-12-25T15:06:55+04:00"
     },
     "paid": null,
     "can": {
@@ -20117,8 +21413,8 @@ Answer example:
         }
       }
     ],
-    "created_at": "2026-12-25T10:57:58+04:00",
-    "submitted_at": "2026-12-25T10:57:58+04:00",
+    "created_at": "2026-12-25T15:06:55+04:00",
+    "submitted_at": "2026-12-25T15:06:55+04:00",
     "approved": {
       "by": {
         "id": "usr_002",
@@ -20127,7 +21423,7 @@ Answer example:
           "ar": "خالد السهيل"
         }
       },
-      "at": "2026-12-25T10:57:58+04:00"
+      "at": "2026-12-25T15:06:55+04:00"
     },
     "returned": null,
     "paid": {
@@ -20442,7 +21738,7 @@ Answer example:
         "ar": "ليلى حداد"
       }
     },
-    "requested_at": "2026-12-25T10:57:58+04:00",
+    "requested_at": "2026-12-25T15:06:55+04:00",
     "decided_by": null,
     "decided_at": null,
     "rejection": null,
@@ -20510,7 +21806,7 @@ Answer example:
         "ar": "مريم الزيودي"
       }
     },
-    "requested_at": "2026-12-25T10:57:58+04:00",
+    "requested_at": "2026-12-25T15:06:55+04:00",
     "decided_by": {
       "id": "usr_002",
       "name": {
@@ -20518,7 +21814,7 @@ Answer example:
         "ar": "خالد السهيل"
       }
     },
-    "decided_at": "2026-12-25T10:57:58+04:00",
+    "decided_at": "2026-12-25T15:06:55+04:00",
     "rejection": null,
     "can": {
       "approve": false,
@@ -21028,8 +22324,8 @@ Answer example:
         "ar": "الجزيري للتجارة العامة ذ.م.م"
       },
       "address": {
-        "en": "Office 107, Deira, Dubai",
-        "ar": "مكتب 107، ديرة، دبي"
+        "en": "Office 107, Deira, Dubai, UAE",
+        "ar": "مكتب 107، ديرة، دبي، الإمارات العربية المتحدة"
       },
       "trn": "100200340123003"
     },
@@ -21116,7 +22412,7 @@ Answer example:
 
 ### Settings and administration
 
-Accounts, what each role may do, tax rates, document templates and the details of the firm. Every change is written to a history that nobody can edit.
+Accounts, what each role may do, tax rates, e-invoicing, document templates and the details of the firm. Every change is written to a history that nobody can edit.
 
 #### GET /settings/users
 
@@ -21858,7 +23154,7 @@ Answer example:
           "ar": "هدى الريان"
         }
       },
-      "at": "2026-12-25T10:58:04+04:00"
+      "at": "2026-12-25T15:06:58+04:00"
     },
     "title": "Letter to {{client_name}}",
     "paragraphs": [
@@ -22008,7 +23304,7 @@ Answer example:
           "ar": "هدى الريان"
         }
       },
-      "at": "2026-12-25T10:58:04+04:00"
+      "at": "2026-12-25T15:06:58+04:00"
     },
     "title": "Letter",
     "paragraphs": [
@@ -22090,7 +23386,7 @@ Answer example:
           "ar": "هدى الريان"
         }
       },
-      "at": "2026-12-25T10:58:04+04:00"
+      "at": "2026-12-25T15:06:58+04:00"
     },
     "title": "Letter",
     "paragraphs": [
@@ -22140,9 +23436,14 @@ Answer example:
       "ar": "إبيكسورا للاستشارات القانونية"
     },
     "address": {
-      "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
-      "ar": "مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة"
+      "en": "Office 000, Example Tower, Business Bay",
+      "ar": "مكتب 000، برج المثال، الخليج التجاري"
     },
+    "city": {
+      "en": "Dubai",
+      "ar": "دبي"
+    },
+    "emirate": "dubai",
     "trn": "100000000000003",
     "licence": "000000",
     "phone": "+971 4 555 0000",
@@ -22175,15 +23476,18 @@ Changes the details of the firm.
 - **Roles**: admin (`settings.manage`)
 - **Record access**: No rule beyond the role.
 - **Screens**: `/settings/firm/edit`
-- **Body**: [FirmInput](#firminput): `name_en`, `name_ar`, `address_en`, `address_ar`, `trn`, `licence`, `phone`, `email`, `bank_name_en`, `bank_name_ar`, `account_name_en`, `account_name_ar`, `iban`, `swift`
+- **Body**: [FirmInput](#firminput): `name_en`, `name_ar`, `address_en`, `address_ar`, `city_en`, `city_ar`, `emirate`, `trn`, `licence`, `phone`, `email`, `bank_name_en`, `bank_name_ar`, `account_name_en`, `account_name_ar`, `iban`, `swift`
 - **Answer**: 200, `data` is [FirmSettings](#firmsettings)
 
 | Field | Validation |
 | --- | --- |
 | `name_en` | Required. |
 | `name_ar` | Required. |
-| `address_en` | Required. |
-| `address_ar` | Required. |
+| `address_en` | Required. Building, office and street. |
+| `address_ar` | The same. |
+| `city_en` | Required. |
+| `city_ar` | Required. |
+| `emirate` | Required, one of the seven emirates. |
 | `trn` | Required, 15 digits. |
 | `licence` | Required. |
 | `phone` | Required, 7 to 20 digits, spaces, brackets or hyphens, with an optional leading `+`. |
@@ -22198,7 +23502,7 @@ Changes the details of the firm.
 Rules:
 
 - A stand-in may stay as it is while the other details are filled in.
-- Invoices and credit notes that are already issued keep the details of their day.
+- Invoices and credit notes that are already issued keep the details that are stored with them.
 - The history names the changed fields, never their values.
 
 Activity history: Firm details changed: {fields} (settings history).
@@ -22217,8 +23521,11 @@ Request example:
 {
   "name_en": "Epixaura Legal Consultancy",
   "name_ar": "إبيكسورا للاستشارات القانونية",
-  "address_en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
-  "address_ar": "مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة",
+  "address_en": "Office 000, Example Tower, Business Bay",
+  "address_ar": "مكتب 000، برج المثال، الخليج التجاري",
+  "city_en": "Dubai",
+  "city_ar": "دبي",
+  "emirate": "dubai",
   "trn": "100999999900003",
   "licence": "000000",
   "phone": "+971 4 555 0000",
@@ -22242,9 +23549,14 @@ Answer example:
       "ar": "إبيكسورا للاستشارات القانونية"
     },
     "address": {
-      "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
-      "ar": "مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة"
+      "en": "Office 000, Example Tower, Business Bay",
+      "ar": "مكتب 000، برج المثال، الخليج التجاري"
     },
+    "city": {
+      "en": "Dubai",
+      "ar": "دبي"
+    },
+    "emirate": "dubai",
     "trn": "100999999900003",
     "licence": "000000",
     "phone": "+971 4 555 0000",
@@ -22264,6 +23576,113 @@ Answer example:
     },
     "placeholders": [
       "address_en"
+    ]
+  }
+}
+```
+
+#### GET /settings/e-invoicing
+
+The provider of the firm, its number on the network, the start date and the time limit for sending.
+
+- **Operation**: `getEInvoicingSettings`, sent by `settingsApi.eInvoicing`
+- **Roles**: admin (`settings.view`)
+- **Record access**: No rule beyond the role.
+- **Screens**: `/settings`
+- **Answer**: 200, `data` is [EInvoicingSettings](#einvoicingsettings)
+
+Rules:
+
+- `official_dates` are the days that the Ministry of Finance has published, by yearly revenue: `large` from AED 50 million on. They belong to the server, because they have changed before.
+- The days for sending are a setting, because a tax adviser has to confirm how the time limit applies to the firm.
+
+| Error | When |
+| --- | --- |
+| 401 | Nobody is signed in. |
+| 403 | No permission, or the record may not be seen. |
+
+Also 429, 500, from the backend only.
+
+Answer example:
+
+```json
+{
+  "data": {
+    "provider": "Sample Provider",
+    "participant_id": "1009999999",
+    "starts_on": "2027-01-24",
+    "send_within_days": 14,
+    "official_dates": [
+      {
+        "size": "large",
+        "appoint_by": "2026-10-30",
+        "required_from": "2027-01-01"
+      }
+    ]
+  }
+}
+```
+
+#### PUT /settings/e-invoicing
+
+Changes the settings for e-invoices.
+
+- **Operation**: `updateEInvoicingSettings`, sent by `settingsApi.updateEInvoicing`
+- **Roles**: admin (`settings.manage`)
+- **Record access**: No rule beyond the role.
+- **Screens**: `/settings`
+- **Body**: [EInvoicingInput](#einvoicinginput): `provider`, `participant_id`, `starts_on`, `send_within_days`
+- **Answer**: 200, `data` is [EInvoicingSettings](#einvoicingsettings)
+
+| Field | Validation |
+| --- | --- |
+| `provider` | Required with a start date, and as long as anything that was issued needs an e-invoice. |
+| `participant_id` | Empty or 10 digits. Required like the provider. |
+| `starts_on` | Empty, or a day. A new day is today or later. |
+| `send_within_days` | 1 to 99. |
+
+Rules:
+
+- It only keeps the details. No connection is made with them.
+- What was issued before keeps its status: a new start date counts for what is issued from then on.
+- The history names the changed fields, never their values.
+
+Activity history: Changed: {fields} (settings history).
+
+| Error | When |
+| --- | --- |
+| 401 | Nobody is signed in. |
+| 403 | No permission, or the record may not be seen. |
+| 422 | Not valid. |
+
+Also 419, 429, 500, from the backend only.
+
+Request example:
+
+```json
+{
+  "provider": "Sample Provider",
+  "participant_id": "1009999999",
+  "starts_on": "2027-01-24",
+  "send_within_days": "14"
+}
+```
+
+Answer example:
+
+```json
+{
+  "data": {
+    "provider": "Sample Provider",
+    "participant_id": "1009999999",
+    "starts_on": "2027-01-24",
+    "send_within_days": 14,
+    "official_dates": [
+      {
+        "size": "large",
+        "appoint_by": "2026-10-30",
+        "required_from": "2027-01-01"
+      }
     ]
   }
 }
@@ -22296,16 +23715,16 @@ Answer example:
 {
   "data": [
     {
-      "id": "SET-0005",
+      "id": "SET-0015",
       "description": {
-        "en": "Sample Colleague activated again",
-        "ar": "أُعيد تفعيل حساب زميل تجريبي"
+        "en": "Changed: first day",
+        "ar": "تغيّر: أول يوم"
       },
       "actor": {
         "en": "Huda Al Rayyan",
         "ar": "هدى الريان"
       },
-      "created_at": "2026-12-25T10:58:04+04:00"
+      "created_at": "2026-12-25T15:06:58+04:00"
     }
   ]
 }
@@ -22641,6 +24060,14 @@ The form with the file replaced by the id of its upload.
 | `stages` | list of { level: string; amount: string } | yes |  |
 | `signed_on` | string | yes |  |
 
+#### AnswerInput
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `outcome` | string | yes |  |
+| `answered_on` | string | yes |  |
+| `reason` | string | yes | Only for a rejection. |
+
 #### AppliedRule
 
 The rule as it stood when the date was worked out, so later edits to the table change nothing here.
@@ -22925,7 +24352,12 @@ A case as hearings, deadlines and fees refer to it.
 | `email` | string | yes |  |
 | `open_matters` | number | yes |  |
 | `created_on` | [IsoDate](#isodate) | yes |  |
-| `address` | [LocalizedText](#localizedtext) | yes |  |
+| `address` | [LocalizedText](#localizedtext) | yes | Building, office and street. Old records may have the whole address here. |
+| `city` | [LocalizedText](#localizedtext) | yes |  |
+| `emirate` | [Emirate](#emirate) or null | yes | Null outside the UAE. |
+| `region` | [LocalizedText](#localizedtext) | yes | State or province outside the UAE. |
+| `country` | string | yes | ISO 3166 country code. |
+| `participant_id` | string or null | yes | The ten digits of the client on the e-invoicing network. Null while the client has not joined. |
 | `preferred_language` | `en`, `ar` | yes |  |
 | `source` | [ClientSource](#clientsource) | yes |  |
 | `individual` | [IndividualDetails](#individualdetails) or null | yes |  |
@@ -22947,12 +24379,18 @@ Body of a create or update request.
 | `phone` | string | yes |  |
 | `email` | string | yes |  |
 | `address` | string | yes |  |
+| `city` | string | yes |  |
+| `emirate` | string | yes | Needed for an address in the UAE. |
+| `region` | string | yes |  |
+| `country` | string | yes |  |
+| `participant_id` | string | yes |  |
 | `preferred_language` | `en`, `ar` | yes |  |
 | `source` | [ClientSource](#clientsource) | yes |  |
 | `nationality` | string | no |  |
 | `id_type` | [IdType](#idtype) | no |  |
 | `id_number` | string | no |  |
 | `id_expires_on` | [IsoDate](#isodate) | no |  |
+| `in_business` | boolean | no |  |
 | `licence_number` | string | no |  |
 | `licence_authority` | [LicenceAuthority](#licenceauthority) | no |  |
 | `licence_expires_on` | [IsoDate](#isodate) | no |  |
@@ -23212,8 +24650,14 @@ Amounts before VAT to credit, by line.
 
 | Field | Type | Always there | Note |
 | --- | --- | --- | --- |
+| `kind` | string | yes |  |
+| `occurred_on` | string | yes |  |
 | `reason` | string | yes |  |
 | `lines` | list of { line_id: string; net: string } | yes |  |
+
+#### CreditKind
+
+`price_changed`, `tax_error`, `cancelled`, `returned`, `supply_changed`, `volume_discount`
 
 #### CreditNote
 
@@ -23222,13 +24666,18 @@ Amounts before VAT to credit, by line.
 | `id` | string | yes |  |
 | `invoice_id` | string | yes |  |
 | `issued_on` | [IsoDate](#isodate) | yes |  |
+| `kind` | [CreditKind](#creditkind) | yes |  |
 | `reason` | [LocalizedText](#localizedtext) or null | yes |  |
+| `e_invoice` | [EInvoiceStatus](#einvoicestatus) | yes |  |
 | `net` | [Money](#money) | yes |  |
 | `vat` | [Money](#money) | yes |  |
 | `total` | [Money](#money) | yes |  |
 | `client` | [Party](#party) | yes |  |
 | `matter` | [MatterRef](#matterref) | yes |  |
 | `invoice_issued_on` | [IsoDate](#isodate) | yes |  |
+| `occurred_on` | [IsoDate](#isodate) | yes | The day of the change it is about. The time limit for sending it counts from here. |
+| `invoiced_net` | [Money](#money) | yes | The value before VAT that was invoiced, less earlier credit notes. |
+| `correct_net` | [Money](#money) | yes | What that value should have been. |
 | `lines` | list of [InvoiceLine](#invoiceline) | yes |  |
 | `totals` | [Totals](#totals) | yes |  |
 | `issued_by` | [Person](#person) | yes |  |
@@ -23242,7 +24691,9 @@ Amounts before VAT to credit, by line.
 | `invoice_id` | string | yes |  |
 | `client` | { id: string; name: [LocalizedText](#localizedtext) } | yes |  |
 | `issued_on` | [IsoDate](#isodate) | yes |  |
+| `kind` | [CreditKind](#creditkind) | yes |  |
 | `reason` | [LocalizedText](#localizedtext) or null | yes |  |
+| `e_invoice` | [EInvoiceStatus](#einvoicestatus) | yes |  |
 | `net` | [Money](#money) | yes |  |
 | `vat` | [Money](#money) | yes |  |
 | `total` | [Money](#money) | yes |  |
@@ -23517,9 +24968,131 @@ Worked out by the API from the due date, Dubai time. Null when the task is done 
 | `status` | [ClientStatus](#clientstatus) | yes |  |
 | `matched_on` | `name`, `identifier` | yes |  |
 
+#### EInvoice
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `id` | string | yes | The number of the invoice or credit note. |
+| `kind` | `invoice`, `credit_note` | yes |  |
+| `client` | { id: string; name: [LocalizedText](#localizedtext) } | yes |  |
+| `issued_on` | [IsoDate](#isodate) | yes |  |
+| `total` | [Money](#money) | yes |  |
+| `status` | [EInvoiceStatus](#einvoicestatus) | yes |  |
+| `exemption` | [Exemption](#exemption) or null | yes |  |
+| `send_by` | [IsoDate](#isodate) or null | yes | The last day to send it. Null when it was sent or need not be. |
+| `late` | boolean | yes |  |
+| `sent_on` | [IsoDate](#isodate) or null | yes |  |
+| `reference` | string or null | yes | The number the provider gave it. |
+| `matter` | [MatterRef](#matterref) | yes |  |
+| `supply_date` | [IsoDate](#isodate) or null | yes | Null for a credit note, like the due date. |
+| `due_on` | [IsoDate](#isodate) or null | yes |  |
+| `payment_means` | [PaymentMeans](#paymentmeans) | yes |  |
+| `corrects` | { invoice_id: string; issued_on: [IsoDate](#isodate); kind: [CreditKind](#creditkind); occurred_on: [IsoDate](#isodate); accepted: boolean } or null | yes | For a credit note: what it corrects and why. |
+| `marks` | list of `free_zone`, `continuous_supply`, `export` | yes | Marks the rules ask for, worked out from the client and the lines. |
+| `provider` | string | yes |  |
+| `seller` | { licence: string; placeholder: boolean; name: [LocalizedText](#localizedtext); electronic_address: string; trn: string or null; address: [LocalizedText](#localizedtext); city: [LocalizedText](#localizedtext); subdivision: [LocalizedText](#localizedtext); country: string } | yes |  |
+| `buyer` | { on_network: boolean; name: [LocalizedText](#localizedtext); electronic_address: string; trn: string or null; address: [LocalizedText](#localizedtext); city: [LocalizedText](#localizedtext); subdivision: [LocalizedText](#localizedtext); country: string } | yes |  |
+| `lines` | list of [EInvoiceLine](#einvoiceline) | yes |  |
+| `totals` | [Totals](#totals) | yes |  |
+| `missing` | list of [MissingDetail](#missingdetail) | yes |  |
+| `attempts` | list of [EInvoiceAttempt](#einvoiceattempt) | yes |  |
+| `can` | { send: boolean; answer: boolean } | yes | `answer` stays true after an answer, to correct one that was recorded by mistake. |
+
+#### EInvoiceAttempt
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `sent_on` | [IsoDate](#isodate) | yes |  |
+| `reference` | string | yes |  |
+| `by` | [Person](#person) | yes |  |
+| `at` | [IsoDateTime](#isodatetime) | yes |  |
+| `answer` | { outcome: `accepted`, `rejected`; answered_on: [IsoDate](#isodate); reason: [LocalizedText](#localizedtext) or null; by: [Person](#person); at: [IsoDateTime](#isodatetime) } or null | yes |  |
+
+#### EInvoiceCounts
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `not_sent` | number | yes |  |
+| `late` | number | yes |  |
+| `pending` | number | yes |  |
+| `rejected` | number | yes |  |
+
+#### EInvoiceItem
+
+An issued invoice or credit note, seen as an e-invoice.
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `id` | string | yes | The number of the invoice or credit note. |
+| `kind` | `invoice`, `credit_note` | yes |  |
+| `client` | { id: string; name: [LocalizedText](#localizedtext) } | yes |  |
+| `issued_on` | [IsoDate](#isodate) | yes |  |
+| `total` | [Money](#money) | yes |  |
+| `status` | [EInvoiceStatus](#einvoicestatus) | yes |  |
+| `exemption` | [Exemption](#exemption) or null | yes |  |
+| `send_by` | [IsoDate](#isodate) or null | yes | The last day to send it. Null when it was sent or need not be. |
+| `late` | boolean | yes |  |
+| `sent_on` | [IsoDate](#isodate) or null | yes |  |
+| `reference` | string or null | yes | The number the provider gave it. |
+
+#### EInvoiceLine
+
+One line as it is sent: general words instead of what was done.
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+| `item` | [LocalizedText](#localizedtext) | yes |  |
+| `description` | [LocalizedText](#localizedtext) | yes |  |
+| `quantity` | string | yes | Hours as "1:30" when the unit is an hour. |
+| `unit` | `hour`, `one` | yes |  |
+| `unit_price` | [Money](#money) | yes |  |
+| `discount` | [Money](#money) | yes |  |
+| `net` | [Money](#money) | yes |  |
+| `tax_category` | string | yes |  |
+| `tax_rate` | string | yes |  |
+| `vat` | [Money](#money) | yes |  |
+| `total` | [Money](#money) | yes |  |
+
+#### EInvoiceListMeta
+
+Added to `meta` of the list.
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `current_page` | integer | yes |  |
+| `last_page` | integer | yes |  |
+| `per_page` | integer | yes |  |
+| `total` | integer | yes |  |
+| `counts` | [EInvoiceCounts](#einvoicecounts) | yes | Of everything that was issued, whatever the filters. |
+| `starts_on` | [IsoDate](#isodate) or null | yes | The day from which e-invoices are needed. Null while no day is decided. |
+
 #### EInvoiceStatus
 
-`not_sent`, `pending`, `accepted`, `rejected`
+`not_required`, `not_sent`, `pending`, `accepted`, `rejected`
+
+#### EInvoicingInput
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `provider` | string | yes |  |
+| `participant_id` | string | yes |  |
+| `starts_on` | string | yes |  |
+| `send_within_days` | string | yes |  |
+
+#### EInvoicingSettings
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `provider` | string | yes | The accredited service provider the firm has appointed. Empty until then. |
+| `participant_id` | string | yes | Ten digits. |
+| `starts_on` | [IsoDate](#isodate) or null | yes | Invoices issued from this day on need an e-invoice. Null while no day is decided. |
+| `send_within_days` | number | yes | Days from the supply to the last day for sending. |
+| `official_dates` | list of { size: `large`, `small`; appoint_by: [IsoDate](#isodate); required_from: [IsoDate](#isodate) } | yes | What the Ministry of Finance has published, by yearly revenue. |
+
+#### Emirate
+
+`abu_dhabi`, `ajman`, `dubai`, `fujairah`, `ras_al_khaimah`, `sharjah`, `umm_al_quwain`
 
 #### Employee
 
@@ -23668,6 +25241,10 @@ Leave that HR asks for in the name of somebody else.
 
 `draft`, `posted`, `reversed`
 
+#### Exemption
+
+`consumer`, `before_start`
+
 #### Expense
 
 | Field | Type | Always there | Note |
@@ -23709,6 +25286,7 @@ Leave that HR asks for in the name of somebody else.
 | `date` | string | yes |  |
 | `net` | string | yes |  |
 | `tax_category` | string | yes |  |
+| `vat` | string | no | What the invoice says, when the supplier rounded in another way. |
 
 #### ExpiryState
 
@@ -23773,8 +25351,11 @@ Leave that HR asks for in the name of somebody else.
 | --- | --- | --- | --- |
 | `name_en` | string | yes |  |
 | `name_ar` | string | yes |  |
-| `address_en` | string | yes |  |
+| `address_en` | string | yes | Building, office and street. |
 | `address_ar` | string | yes |  |
+| `city_en` | string | yes |  |
+| `city_ar` | string | yes |  |
+| `emirate` | string | yes |  |
 | `trn` | string | yes |  |
 | `licence` | string | yes |  |
 | `phone` | string | yes |  |
@@ -23801,17 +25382,21 @@ Leave that HR asks for in the name of somebody else.
 
 #### FirmSettings
 
+The address in its parts. Papers show them put together, see FirmProfile.
+
 | Field | Type | Always there | Note |
 | --- | --- | --- | --- |
 | `name` | [LocalizedText](#localizedtext) | yes |  |
-| `address` | [LocalizedText](#localizedtext) | yes |  |
 | `trn` | string | yes |  |
 | `licence` | string | yes |  |
 | `phone` | string | yes |  |
 | `email` | string | yes |  |
 | `bank` | { name: [LocalizedText](#localizedtext); account_name: [LocalizedText](#localizedtext); iban: string; swift: string } | yes |  |
 | `placeholder` | boolean | yes | True while the tax details are stand-ins that must be replaced before real use. |
-| `placeholders` | list of `name_en`, `name_ar`, `address_en`, `address_ar`, `trn`, `licence`, `phone`, `email`, `bank_name_en`, `bank_name_ar`, `account_name_en`, `account_name_ar`, `iban`, `swift` | yes | Fields that still hold the stand-in of the demo. |
+| `address` | [LocalizedText](#localizedtext) | yes |  |
+| `city` | [LocalizedText](#localizedtext) | yes |  |
+| `emirate` | [Emirate](#emirate) | yes |  |
+| `placeholders` | list of `name_en`, `name_ar`, `address_en`, `address_ar`, `city_en`, `city_ar`, `emirate`, `trn`, `licence`, `phone`, `email`, `bank_name_en`, `bank_name_ar`, `account_name_en`, `account_name_ar`, `iban`, `swift` | yes | Fields that still hold the stand-in of the demo. |
 
 #### FolderInput
 
@@ -24021,6 +25606,8 @@ Date and time as written on the court notice: Dubai time, whatever the device sa
 | `id_type` | [IdType](#idtype) | yes |  |
 | `id_number` | string | yes |  |
 | `id_expires_on` | [IsoDate](#isodate) | yes |  |
+| `in_business` | boolean | yes | Buys our services for a business of their own, so they get e-invoices like a company. |
+| `trn` | string or null | yes |  |
 
 #### Invoice
 
@@ -24038,6 +25625,7 @@ Date and time as written on the court notice: Dubai time, whatever the device sa
 | `client` | [Party](#party) | yes |  |
 | `supply_date` | [IsoDate](#isodate) | yes |  |
 | `payment_terms_days` | number | yes |  |
+| `payment_means` | [PaymentMeans](#paymentmeans) | yes |  |
 | `notes` | [LocalizedText](#localizedtext) | yes |  |
 | `quotation_id` | string or null | yes |  |
 | `lines` | list of [InvoiceLine](#invoiceline) | yes |  |
@@ -24063,6 +25651,7 @@ Date and time as written on the court notice: Dubai time, whatever the device sa
 | `matter_id` | string | yes |  |
 | `supply_date` | string | yes |  |
 | `payment_terms_days` | string | yes |  |
+| `payment_means` | string | yes |  |
 | `notes` | string | yes |  |
 | `lines` | list of [LineInput](#lineinput) | yes |  |
 
@@ -24540,6 +26129,15 @@ A text to show, in the language of the request.
 | `title` | [LocalizedText](#localizedtext) | yes |  |
 | `amount` | [Money](#money) | yes |  |
 
+#### MissingDetail
+
+A detail that is missing and has to be there before it can be sent.
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `side` | `seller`, `buyer` | yes |  |
+| `field` | `address`, `city`, `subdivision` | yes |  |
+
 #### Money
 
 AED as a decimal string, such as "1250.00". Never a number.
@@ -24616,6 +26214,7 @@ Added to `meta` of the list.
 | `entry_id` | string | yes |  |
 | `reversed` | { reason: [LocalizedText](#localizedtext); date: [IsoDate](#isodate); by: [Person](#person); entry_id: string } or null | yes |  |
 | `can_reverse` | boolean | yes |  |
+| `supplier_invoice` | { id: string; number: string } or null | yes | Set when it was made from an invoice of the supplier. |
 
 #### OfficeExpenseRequest
 
@@ -24724,11 +26323,17 @@ Where a page stands in its list.
 | `method` | [PaymentMethod](#paymentmethod) | yes |  |
 | `reference` | string | yes |  |
 
+#### PaymentMeans
+
+How the client is asked to pay an invoice.
+
+`bank_transfer`, `cheque`, `card`, `cash`
+
 #### PaymentMethod
 
 Money from client funds arrives only through an approved transfer.
 
-`bank_transfer`, `cheque`, `card`, `cash`, `client_funds`
+[PaymentMeans](#paymentmeans) or `"client_funds"`
 
 #### PayPayrollRequest
 
@@ -25255,7 +26860,7 @@ The API says that a confidential document exists, and nothing about what is in i
 
 #### SettingsArea
 
-`users`, `roles`, `tax`, `templates`, `firm`
+`users`, `roles`, `tax`, `e_invoicing`, `templates`, `firm`
 
 #### Side
 
@@ -25285,6 +26890,65 @@ The API says that a confidential document exists, and nothing about what is in i
 | --- | --- | --- | --- |
 | `file_name` | string | yes |  |
 | `size` | number | yes |  |
+
+#### SubmissionInput
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `sent_on` | string | yes |  |
+| `reference` | string | yes |  |
+
+#### SupplierInvoice
+
+An invoice of a supplier. Once it is paid it becomes an office expense.
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `id` | string | yes |  |
+| `supplier` | string | yes |  |
+| `trn` | string or null | yes | Null for a supplier who is not registered for VAT. |
+| `number` | string | yes | The supplier's own number. |
+| `issued_on` | [IsoDate](#isodate) | yes |  |
+| `due_on` | [IsoDate](#isodate) or null | yes |  |
+| `overdue` | boolean | yes |  |
+| `net` | [Money](#money) | yes |  |
+| `tax_category` | string | yes |  |
+| `tax_rate` | string | yes | "5.00", for the date of the invoice. |
+| `vat` | [Money](#money) | yes |  |
+| `vat_typed` | [Money](#money) or null | yes | The same amount, when somebody typed it because the supplier rounded in another way. |
+| `total` | [Money](#money) | yes |  |
+| `file` | [StoredFile](#storedfile) or null | yes |  |
+| `status` | `open`, `paid`, `refused` | yes |  |
+| `expense_id` | string or null | yes | The office expense it became. |
+| `refused` | { reason: [LocalizedText](#localizedtext); by: [Person](#person); at: [IsoDateTime](#isodatetime) } or null | yes |  |
+| `received_by` | [Person](#person) | yes |  |
+| `can` | { edit: boolean; pay: boolean; refuse: boolean } | yes |  |
+
+#### SupplierInvoiceRequest
+
+The form with the file replaced by the id of its upload.
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `file` | string or null | yes |  |
+| `supplier` | string | yes |  |
+| `trn` | string | yes |  |
+| `number` | string | yes |  |
+| `issued_on` | string | yes |  |
+| `due_on` | string | yes |  |
+| `net` | string | yes |  |
+| `tax_category` | string | yes |  |
+| `vat` | string | yes | Empty when it is exactly the rate on the net amount. |
+
+#### SupplierPaymentInput
+
+| Field | Type | Always there | Note |
+| --- | --- | --- | --- |
+| `date` | string | yes |  |
+| `description` | string | yes |  |
+| `account_id` | string | yes |  |
+| `paid_from` | string | yes |  |
+| `reference` | string | yes |  |
 
 #### TaskAttachment
 

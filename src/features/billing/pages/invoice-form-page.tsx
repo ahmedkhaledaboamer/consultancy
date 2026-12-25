@@ -4,7 +4,7 @@ import { FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { FieldGroup, TextAreaField, TextField } from '@/components/common/fields'
+import { FieldGroup, SelectField, TextAreaField, TextField } from '@/components/common/fields'
 import { PageHeader } from '@/components/common/page-header'
 import { Spinner } from '@/components/common/spinner'
 import { QueryView } from '@/components/common/states'
@@ -20,7 +20,7 @@ import { useFormat } from '@/lib/use-format'
 import { LineEditor } from '../components/line-editor'
 import { useBillingSettings, useInvoice, useSaveInvoice } from '../hooks'
 import { invoiceSchema, lineFromSaved } from '../schemas'
-import type { Invoice } from '../types'
+import { PAYMENT_METHODS, type Invoice } from '../types'
 
 export function NewInvoicePage() {
   return (
@@ -56,6 +56,7 @@ function InvoiceForm({ invoice, terms }: { invoice?: Invoice; terms: string }) {
       matter_id: invoice?.matter.id ?? params.get('matter') ?? '',
       supply_date: invoice?.supply_date ?? dubaiToday(),
       payment_terms_days: terms,
+      payment_means: invoice?.payment_means ?? 'bank_transfer',
       notes: invoice ? format.text(invoice.notes) : '',
       lines: (invoice?.lines ?? []).map((line) => lineFromSaved(line, format.text)),
     },
@@ -83,6 +84,12 @@ function InvoiceForm({ invoice, terms }: { invoice?: Invoice; terms: string }) {
           <ClientMatterFields onMatterChange={() => form.setValue('lines', form.getValues('lines').filter((line) => line.kind === 'other'))} />
           <TextField name="supply_date" label={t('fields.supply')} hint={t('fields.supplyHint')} type="date" script="code" />
           <TextField name="payment_terms_days" label={t('fields.terms')} script="code" inputMode="numeric" />
+          <SelectField
+            name="payment_means"
+            label={t('fields.paymentMeans')}
+            hint={t('fields.paymentMeansHint')}
+            options={PAYMENT_METHODS.map((value) => ({ value, label: t(`method.${value}`) }))}
+          />
           <TextAreaField name="notes" label={t('fields.notes')} optional className="sm:col-span-2" />
         </FieldGroup>
         <LineEditor documentId={invoice?.id} billable />

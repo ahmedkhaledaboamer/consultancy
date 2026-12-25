@@ -145,6 +145,14 @@ export async function sendTwice<T>(id: string, options: Options): Promise<T> {
   return first
 }
 
+/** A record of the demo data by the end of its number. The year in front of it depends on the day of the test. */
+export const numbered = (rows: { id: string }[], ending: string) => rows.find((row) => row.id.endsWith(ending))!.id
+/** An active matter with work, invoices, a case and client money, and one that is confidential. */
+export const MATTER = numbered(db.matters, '-005')
+export const HIDDEN_MATTER = numbered(db.matters, '-033')
+/** An issued invoice of that matter with a credit note. */
+export const INVOICE = numbered(db.invoices, '-0028')
+
 /** Uploads a small file and gives back its id. */
 export async function upload(name = 'proof.pdf', content = '%PDF-1.4 proof'): Promise<string> {
   const file = new Blob([content])

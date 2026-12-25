@@ -10,8 +10,9 @@ import { ACCOUNT, accountId } from './db/seed-accounting'
 import type { DbAccount } from './db/types-office'
 import { fundBalance } from './funds'
 import { accountRef, inTreeOrder, movements, onNormalSide, postedEntries } from './ledger'
+import { toFirm } from './parties'
 
-const base = (from: string, to: string) => ({ from, to, firm: db.firm, prepared_at: nowIso() })
+const base = (from: string, to: string) => ({ from, to, firm: toFirm(db.firm), prepared_at: nowIso() })
 const accounts = () => inTreeOrder().map((row) => row.account).filter((a) => !a.group)
 
 /** The accounts of one type with something on them, on their normal side. */

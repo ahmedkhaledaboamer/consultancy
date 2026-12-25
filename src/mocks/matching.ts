@@ -12,7 +12,7 @@ const MAX_MATCHES = 20
 export const levelOf = (score: number): MatchLevel => (score === 100 ? 'exact' : score >= STRONG ? 'strong' : 'possible')
 
 export const clientIdentifiers = (client: DbClient): string[] =>
-  [client.individual?.id_number, client.company?.licence_number, client.company?.trn].filter((id) => id != null)
+  [client.individual?.id_number, client.individual?.trn, client.company?.licence_number, client.company?.trn].filter((id) => id != null)
 
 const nameSimilarity = (a: LocalizedText, b: LocalizedText) =>
   Math.max(...[a.en, a.ar].flatMap((x) => [nameScore(x, b.en), nameScore(x, b.ar)]))

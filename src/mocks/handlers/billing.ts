@@ -1,24 +1,27 @@
 import { http, HttpResponse } from 'msw'
 import {
-  AGING_BUCKETS, INVOICE_STATUSES, PAYMENT_METHODS, QUOTATION_STATUSES, type AgingBucket, type AgingReport, type BillingSummary, type Receipt,
+  AGING_BUCKETS, CREDIT_KINDS, INVOICE_STATUSES, PAYMENT_METHODS, QUOTATION_STATUSES, type AgingBucket, type AgingReport, type BillingSummary,
+  type CreditKind, type PaymentMeans, type Receipt,
 } from '@/features/billing/types'
 import type { LocalizedText } from '@/lib/types'
 import { canSeeMatter, typed } from '../access'
 import {
   addPayment, billableItems, billedBetween, clientOfMatter, creditedOn, creditNotesOf, dueDate, findMatter, invoiceBalance,
-  isIssued, isOverdue, logInvoice, readLines, toCreditNote, toCreditNoteItem, toExpense, toInvoice, toInvoiceItem, toLine, toParty,
-  toPayment, toQuotation, toQuotationItem, toTotals,
+  isIssued, isOverdue, logInvoice, readLines, toCreditNote, toCreditNoteItem, toExpense, toInvoice, toInvoiceItem, toLine, toPayment, toQuotation, taxDate,
+  toQuotationItem, toTotals,
 } from '../billing'
 import { db, persist } from '../db'
 import { daysBetween, nowIso, today } from '../db/clock'
 import { parseHundredths, sum, toMoney } from '../db/money'
 import type { DbMatter, DbUser } from '../db/types'
-import type { DbInvoice, DbLine, DbQuotation } from '../db/types-work'
+import type { DbCreditNote, DbInvoice, DbLine, DbQuotation } from '../db/types-work'
+import { exemptionOn } from '../e-invoice-status'
 import { can as hasPermission, fail, forbidden, guarded, INVALID, invalid, isOneOf, notFound, paginate, readBody, REQUIRED, text, translate, url } from '../http'
 import { nextId, nextYearlyId } from '../ids'
 import { financial } from '../idempotency'
 import { makeLine, sumLines } from '../lines'
 import { notify } from '../notify'
+import { buyerOf, toFirm, toParty } from '../parties'
 import { CLOSED_PERIOD, isClosed } from '../periods'
 import { notifyClient } from '../portal'
 import { rateOn } from '../tax-rates'
@@ -81,10 +84,14 @@ function readInvoice(user: DbUser, body: Body, except?: string) {
   if (lines.length === 0) errors.lines = NO_LINES
   if (!DATE.test(supply_date)) errors.supply_date = REQUIRED
   if (!/^\d{1,3}$/.test(terms)) errors.payment_terms_days = INVALID
-  return { errors, matter, values: { lines, ...sumLines(lines), supply_date, terms_days: Number(terms), notes: text(body.notes) } }
+  const payment_means: PaymentMeans = isOneOf(PAYMENT_METHODS, body.payment_means) ? body.payment_means : 'bank_transfer'
+  if (body.payment_means !== payment_means) errors.payment_means = REQUIRED
+  return { errors, matter, values: { lines, ...sumLines(lines), supply_date, terms_days: Number(terms), payment_means, notes: text(body.notes) } }
 }
 
-function newInvoice(user: DbUser, matter: DbMatter, values: { lines: DbLine[]; supply_date: string; terms_days: number; notes: LocalizedText; quotation_id?: string }): DbInvoice {
+type Draft = Pick<DbInvoice, 'lines' | 'supply_date' | 'terms_days' | 'payment_means' | 'notes'> & { quotation_id?: string }
+
+function newInvoice(user: DbUser, matter: DbMatter, values: Draft): DbInvoice {
   const at = nowIso()
   const invoice: DbInvoice = {
     id: nextYearlyId('INV', db.invoices, today().slice(0, 4)),
@@ -99,8 +106,9 @@ function newInvoice(user: DbUser, matter: DbMatter, values: { lines: DbLine[]; s
     lines: values.lines,
     notes: values.notes,
     quotation_id: values.quotation_id ?? null,
+    payment_means: values.payment_means,
     payments: [],
-    e_invoice: 'not_sent',
+    e_invoice: null,
     created_by: user.id,
     created_at: at,
     issued_by: null,
@@ -114,6 +122,15 @@ function newInvoice(user: DbUser, matter: DbMatter, values: { lines: DbLine[]; s
     { en: invoice.id, ar: invoice.id },
   )
   return invoice
+}
+
+/** Somebody has to send it, and that is not always the person who issues it. */
+function askForEInvoice(user: DbUser, paper: DbInvoice | DbCreditNote): void {
+  if (paper.e_invoice!.exempt) return
+  notify(
+    { permission: 'billing.manage', url: `/billing/e-invoices/${paper.id}`, except: user.id },
+    { en: 'E-invoice to send', ar: 'فاتورة إلكترونية مطلوب إرسالها' }, { en: paper.id, ar: paper.id },
+  )
 }
 
 /** Prices the amounts to credit, line by line, at the rate of the original line. */
@@ -178,7 +195,7 @@ export const billingHandlers = [
   // Also for office expenses, which need the tax categories.
   http.get(url('/billing/settings'), guarded(null, ({ request, user }) => {
     if (!hasPermission(user, 'billing.view') && !hasPermission(user, 'accounting.manage')) return forbidden(request)
-    return HttpResponse.json({ data: { tax_categories: db.taxCategories.map((c) => ({ ...c, rate: toMoney(rateOn(c.code, today())) })), payment_terms_days: TERMS_DAYS, firm: db.firm } })
+    return HttpResponse.json({ data: { tax_categories: db.taxCategories.map((c) => ({ ...c, rate: toMoney(rateOn(c.code, today())) })), payment_terms_days: TERMS_DAYS, firm: toFirm(db.firm) } })
   })),
 
   http.get(url('/billing/summary'), guarded('billing.view', ({ request, user }) => {
@@ -324,7 +341,12 @@ export const billingHandlers = [
       }))
     }
     for (const entry of entries) entry!.status = 'billed'
-    Object.assign(invoice, { draft: false, issued_on: today(), due_on: dueDate(today(), invoice.terms_days), issued_by: user.id, firm: structuredClone(db.firm) })
+    const buyer = buyerOf(clientOfMatter(invoice.matter_id))
+    Object.assign(invoice, {
+      draft: false, issued_on: today(), due_on: dueDate(today(), invoice.terms_days), issued_by: user.id, firm: structuredClone(db.firm), buyer,
+      e_invoice: { exempt: exemptionOn(today(), buyer), attempts: [] },
+    })
+    askForEInvoice(user, invoice)
     notifyClient(
       { client_id: clientOfMatter(invoice.matter_id).id, matter_id: invoice.matter_id }, `/portal/invoices/${invoice.id}`,
       { en: 'New invoice', ar: 'فاتورة جديدة' }, { en: invoice.id, ar: invoice.id },
@@ -377,15 +399,23 @@ export const billingHandlers = [
     const body = await readBody(request)
     const { lines, errors } = readCredit(invoice, body.lines)
     Object.assign(errors, reasonError(body.reason))
+    if (!isOneOf(CREDIT_KINDS, body.kind)) errors.kind = REQUIRED
+    const occurred_on = text(body.occurred_on)
+    if (!DATE.test(occurred_on)) errors.occurred_on = REQUIRED
+    else if (occurred_on > today()) errors.occurred_on = { en: 'The date is in the future.', ar: 'التاريخ في المستقبل.' }
+    else if (occurred_on < taxDate(invoice)) errors.occurred_on = { en: 'The date is before the supply date of the invoice.', ar: 'التاريخ قبل تاريخ توريد الفاتورة.' }
     if (lines.length === 0) errors.lines ??= { en: 'Enter an amount to credit on at least one line.', ar: 'أدخل مبلغًا للإشعار على بند واحد على الأقل.' }
     if (Object.keys(errors).length > 0) return invalid(request, errors)
     const totals = sumLines(lines)
     if (creditedOn(invoice) + totals.total > invoice.total) return invalid(request, { lines: LARGE_CREDIT })
-    const note = {
-      id: nextYearlyId('CRN', db.creditNotes, today().slice(0, 4)), invoice_id: invoice.id, issued_on: today(), reason: typed(body.reason),
-      lines, ...totals, by: user.id, firm: structuredClone(db.firm),
+    const note: DbCreditNote = {
+      id: nextYearlyId('CRN', db.creditNotes, today().slice(0, 4)), invoice_id: invoice.id, issued_on: today(), kind: body.kind as CreditKind,
+      occurred_on, reason: typed(body.reason), lines, ...totals, by: user.id, firm: structuredClone(db.firm), buyer: buyerOf(clientOfMatter(invoice.matter_id)),
+      // It goes the way of its invoice.
+      e_invoice: { exempt: invoice.e_invoice!.exempt, attempts: [] },
     }
     db.creditNotes.push(note)
+    askForEInvoice(user, note)
     logInvoice(user, invoice, nowIso(), `Credit note ${note.id} issued`, `صدر الإشعار الدائن ${note.id}`)
     return answer(toCreditNote(user, note), 201)
   }, 'issued')),
@@ -401,7 +431,7 @@ export const billingHandlers = [
       ...toPayment(payment),
       invoice: { id: invoice.id, total: toMoney(invoice.total), balance_after: toMoney(Math.max(0, invoice.total - before - credited)) },
       client: toParty(clientOfMatter(invoice.matter_id)),
-      firm: db.firm,
+      firm: toFirm(db.firm),
     }
     return HttpResponse.json({ data })
   })),
@@ -476,7 +506,8 @@ export const billingHandlers = [
   http.post(url('/billing/quotations/:id/convert'), withQuotation(({ quotation, user, request, can }) => {
     if (!can.convert) return wrongStep(request)
     const invoice = newInvoice(user, findMatter(quotation.matter_id)!, {
-      lines: quotation.lines.map((l) => makeLine(l.id, { ...l, tax_rate: rateOn(l.tax_category, today()) })), supply_date: today(), terms_days: TERMS_DAYS, notes: quotation.notes, quotation_id: quotation.id,
+      lines: quotation.lines.map((l) => makeLine(l.id, { ...l, tax_rate: rateOn(l.tax_category, today()) })), supply_date: today(), terms_days: TERMS_DAYS,
+      payment_means: 'bank_transfer', notes: quotation.notes, quotation_id: quotation.id,
     })
     Object.assign(quotation, { status: 'converted', invoice_id: invoice.id })
     return answer(toInvoice(user, invoice), 201)

@@ -1,6 +1,6 @@
 import { db } from '@/mocks/db'
 import { addDays, today } from '@/mocks/db/clock'
-import { as, send } from '../harness'
+import { as, MATTER, send } from '../harness'
 
 const hearing = {
   case_id: 'CASE-001', date: addDays(today(), 40), time: '09:00', duration_minutes: '60', type_id: 'pleadings', court_id: 'dubai_first_instance', room: '4', video_link: '',
@@ -16,7 +16,7 @@ const outcome = {
 
 export default async function hearings() {
   await send('listHearings', { query: { from: '2020-01-01', to: '2030-12-31' } })
-  await send('listHearings', { query: { consultant: 'usr_002', advocate: 'ADV-001', court: 'dubai_first_instance', case: 'CASE-001', matter: 'MAT-2025-005', state: 'scheduled' } })
+  await send('listHearings', { query: { consultant: 'usr_002', advocate: 'ADV-001', court: 'dubai_first_instance', case: 'CASE-001', matter: MATTER, state: 'scheduled' } })
   const { id } = await send<{ id: string }>('createHearing', { body: hearing })
   await send('findHearingClashes', { body: slot })
   await send('createHearing', { body: hearing, status: 409 })

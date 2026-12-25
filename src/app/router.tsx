@@ -57,6 +57,7 @@ const QuotationPage = lazy(() => import('@/features/billing/pages/quotation-page
 const NewQuotationPage = lazy(() => import('@/features/billing/pages/quotation-form-page').then((module) => ({ default: module.NewQuotationPage })))
 const EditQuotationPage = lazy(() => import('@/features/billing/pages/quotation-form-page').then((module) => ({ default: module.EditQuotationPage })))
 const InvoicePrintPage = lazy(() => import('@/features/billing/pages/print-pages').then((module) => ({ default: module.InvoicePrintPage })))
+const EInvoicePage = lazy(() => import('@/features/einvoicing/pages/e-invoice-page').then((module) => ({ default: module.EInvoicePage })))
 const CreditNotePage = lazy(() => import('@/features/billing/pages/print-pages').then((module) => ({ default: module.CreditNotePage })))
 const ReceiptPage = lazy(() => import('@/features/billing/pages/print-pages').then((module) => ({ default: module.ReceiptPage })))
 const FundsPage = lazy(() => import('@/features/funds/pages/funds-page').then((module) => ({ default: module.FundsPage })))
@@ -207,6 +208,7 @@ export const routes: RouteObject[] = [
               guardedRoute('/billing/invoices/new', 'billing.manage', <NewInvoicePage />),
               guardedRoute('/billing/invoices/:id', 'billing.view', <InvoicePage />),
               guardedRoute('/billing/invoices/:id/edit', 'billing.manage', <EditInvoicePage />),
+              guardedRoute('/billing/e-invoices/:id', 'billing.view', <EInvoicePage />),
               guardedRoute('/billing/quotations/new', 'billing.manage', <NewQuotationPage />),
               guardedRoute('/billing/quotations/:id', 'billing.view', <QuotationPage />),
               guardedRoute('/billing/quotations/:id/edit', 'billing.manage', <EditQuotationPage />),

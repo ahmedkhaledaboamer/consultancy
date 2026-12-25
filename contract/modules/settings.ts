@@ -13,7 +13,7 @@ const TEMPLATE = {
 export const settings: ContractModule = {
   name: 'settings',
   title: 'Settings and administration',
-  description: 'Accounts, what each role may do, tax rates, document templates and the details of the firm. Every change is written to a history that nobody can edit.',
+  description: 'Accounts, what each role may do, tax rates, e-invoicing, document templates and the details of the firm. Every change is written to a history that nobody can edit.',
   sources: ['src/features/settings/types.ts', 'src/lib/permissions.ts', 'src/lib/types.ts', 'contract/wire/settings.ts'],
   operations: [
     {
@@ -144,17 +144,39 @@ export const settings: ContractModule = {
       summary: 'Changes the details of the firm.',
       body: 'FirmInput',
       validation: {
-        name_en: REQUIRED, name_ar: REQUIRED, address_en: REQUIRED, address_ar: REQUIRED, trn: 'Required, 15 digits.', licence: REQUIRED,
+        name_en: REQUIRED, name_ar: REQUIRED, address_en: 'Required. Building, office and street.', address_ar: 'The same.', city_en: REQUIRED, city_ar: REQUIRED,
+        emirate: 'Required, one of the seven emirates.', trn: 'Required, 15 digits.', licence: REQUIRED,
         phone: 'Required, 7 to 20 digits, spaces, brackets or hyphens, with an optional leading `+`.', email: 'Required, an email address.',
         bank_name_en: REQUIRED, bank_name_ar: REQUIRED, account_name_en: REQUIRED, account_name_ar: REQUIRED,
         iban: 'Required, an IBAN of the UAE with the right check digits.', swift: 'Required, 8 or 11 characters, as in ISO 9362.',
       },
       ok: { status: 200, one: 'FirmSettings' },
       rules: [
-        'A stand-in may stay as it is while the other details are filled in.', 'Invoices and credit notes that are already issued keep the details of their day.',
+        'A stand-in may stay as it is while the other details are filled in.', 'Invoices and credit notes that are already issued keep the details that are stored with them.',
         'The history names the changed fields, never their values.',
       ],
       audit: `Firm details changed: {fields} ${LOG}`,
+    },
+    {
+      id: 'getEInvoicingSettings', method: 'get', path: '/settings/e-invoicing', service: ['settingsApi.eInvoicing'], access: 'settings.view',
+      summary: 'The provider of the firm, its number on the network, the start date and the time limit for sending.',
+      ok: { status: 200, one: 'EInvoicingSettings' },
+      rules: [
+        '`official_dates` are the days that the Ministry of Finance has published, by yearly revenue: `large` from AED 50 million on. They belong to the server, because they have changed before.',
+        'The days for sending are a setting, because a tax adviser has to confirm how the time limit applies to the firm.',
+      ],
+    },
+    {
+      id: 'updateEInvoicingSettings', method: 'put', path: '/settings/e-invoicing', service: ['settingsApi.updateEInvoicing'], access: 'settings.manage',
+      summary: 'Changes the settings for e-invoices.',
+      body: 'EInvoicingInput',
+      validation: {
+        provider: 'Required with a start date, and as long as anything that was issued needs an e-invoice.', participant_id: 'Empty or 10 digits. Required like the provider.',
+        starts_on: 'Empty, or a day. A new day is today or later.', send_within_days: '1 to 99.',
+      },
+      ok: { status: 200, one: 'EInvoicingSettings' },
+      rules: ['It only keeps the details. No connection is made with them.', 'What was issued before keeps its status: a new start date counts for what is issued from then on.', 'The history names the changed fields, never their values.'],
+      audit: `Changed: {fields} ${LOG}`,
     },
     {
       id: 'listSettingsActivity', method: 'get', path: '/settings/activity', service: ['settingsApi.activity'], access: 'settings.view',

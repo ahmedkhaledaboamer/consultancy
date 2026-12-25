@@ -57,7 +57,7 @@ describe('accounting', () => {
     const matter = db.matters.find((m) => m.title.en === 'Cargo damage claim')!
     as('partner')
     const input: InvoiceInput = {
-      client_id: matter.client_id, matter_id: matter.id, supply_date: today(), payment_terms_days: '30', notes: '',
+      client_id: matter.client_id, matter_id: matter.id, supply_date: today(), payment_terms_days: '30', payment_means: 'bank_transfer', notes: '',
       lines: [
         { kind: 'other', source_id: null, description: 'Advice', quantity: '1', unit_price: '3000.33', discount_type: 'percent', discount_value: '7', tax_category: 'standard' },
         { kind: 'other', source_id: null, description: 'Abroad', quantity: '3', unit_price: '99.99', discount_type: 'none', discount_value: '', tax_category: 'zero' },
@@ -67,7 +67,7 @@ describe('accounting', () => {
     const invoice = await billingApi.issue((await billingApi.createInvoice(input, key())).id, key())
     const pay = { paid_on: today(), amount: '1000.00', method: 'cash' as const, reference: 'P-1' }
     await billingApi.pay(invoice.id, pay, key())
-    await billingApi.credit(invoice.id, { reason: REASON, lines: [{ line_id: invoice.lines[0]!.id, net: '333.33' }] }, key())
+    await billingApi.credit(invoice.id, { kind: 'price_changed', occurred_on: today(), reason: REASON, lines: [{ line_id: invoice.lines[0]!.id, net: '333.33' }] }, key())
     expect(Number(reports['profit-loss'](ALL.from, ALL.to).total_revenue) - before).toBeCloseTo(Number(invoice.totals.net) - 333.33, 2)
     const deposit = {
       type: 'deposit' as const, client_id: matter.client_id, matter_id: matter.id, amount: '5000.00', date: today(), reason: REASON, reference: 'D-1', invoice_id: '',
@@ -485,7 +485,7 @@ describe('settings', () => {
     const totals = async (supply_date: string) => (await billingApi.preview({ matter_id: matter.id, lines, supply_date })).totals.vat
     expect(await totals(addDays(today(), 4))).toBe('50.00')
     expect(await totals(addDays(today(), 5))).toBe('75.00')
-    const invoice = { client_id: matter.client_id, matter_id: matter.id, supply_date: addDays(today(), 5), payment_terms_days: '30', notes: '', lines }
+    const invoice = { client_id: matter.client_id, matter_id: matter.id, supply_date: addDays(today(), 5), payment_terms_days: '30', payment_means: 'cheque', notes: '', lines }
     const draft = await billingApi.createInvoice(invoice, key())
     expect(draft.totals.vat).toBe('75.00')
     // The planned rate is taken back, so the draft no longer has the right one.
@@ -504,7 +504,8 @@ describe('settings', () => {
   it('puts the firm details on new papers and keeps the notice until all are real', async () => {
     const firm = await settingsApi.firm()
     const values: FirmInput = {
-      name_en: firm.name.en, name_ar: firm.name.ar, address_en: firm.address.en, address_ar: firm.address.ar, trn: '100999999900003', licence: firm.licence,
+      name_en: firm.name.en, name_ar: firm.name.ar, address_en: firm.address.en, address_ar: firm.address.ar, city_en: firm.city.en, city_ar: firm.city.ar,
+      emirate: firm.emirate, trn: '100999999900003', licence: firm.licence,
       phone: firm.phone, email: firm.email, bank_name_en: firm.bank.name.en, bank_name_ar: firm.bank.name.ar, account_name_en: firm.bank.account_name.en,
       account_name_ar: firm.bank.account_name.ar, iban: firm.bank.iban, swift: firm.bank.swift,
     }

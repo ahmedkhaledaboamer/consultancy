@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/common/page-header'
 import { UrlTabs } from '@/components/common/url-tabs'
+import { EInvoicesPanel } from '@/features/einvoicing/components/e-invoices-panel'
 import { AgingTab } from '../components/aging-tab'
 import { CreditNotesPanel } from '../components/credit-notes-panel'
 import { ExpensesPanel } from '../components/expenses-panel'
@@ -22,6 +23,7 @@ export function BillingPage() {
           { key: 'quotations', label: t('tabs.quotations'), content: <QuotationsPanel /> },
           { key: 'expenses', label: t('tabs.expenses'), content: <ExpensesPanel /> },
           { key: 'credits', label: t('tabs.credits'), content: <CreditNotesPanel /> },
+          { key: 'e-invoices', label: t('tabs.eInvoices'), content: <EInvoicesPanel /> },
           { key: 'aging', label: t('tabs.aging'), content: <AgingTab /> },
         ]}
       />

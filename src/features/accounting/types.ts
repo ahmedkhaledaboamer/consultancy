@@ -138,6 +138,58 @@ export interface StoredFile {
   size: number
 }
 
+export const SUPPLIER_INVOICE_STATUSES = ['open', 'paid', 'refused'] as const
+
+/** An invoice of a supplier. Once it is paid it becomes an office expense. */
+export interface SupplierInvoice {
+  id: string
+  supplier: string
+  /** Null for a supplier who is not registered for VAT. */
+  trn: string | null
+  /** The supplier's own number. */
+  number: string
+  issued_on: IsoDate
+  due_on: IsoDate | null
+  overdue: boolean
+  net: Money
+  tax_category: string
+  /** "5.00", for the date of the invoice. */
+  tax_rate: string
+  vat: Money
+  /** The same amount, when somebody typed it because the supplier rounded in another way. */
+  vat_typed: Money | null
+  total: Money
+  file: StoredFile | null
+  status: (typeof SUPPLIER_INVOICE_STATUSES)[number]
+  /** The office expense it became. */
+  expense_id: string | null
+  refused: { reason: LocalizedText; by: Person; at: IsoDateTime } | null
+  received_by: Person
+  can: { edit: boolean; pay: boolean; refuse: boolean }
+}
+
+export interface SupplierInvoiceInput {
+  supplier: string
+  trn: string
+  number: string
+  issued_on: string
+  due_on: string
+  net: string
+  tax_category: string
+  /** Empty when it is exactly the rate on the net amount. */
+  vat: string
+  /** Null keeps the file that is there. */
+  file: File | null
+}
+
+export interface SupplierPaymentInput {
+  date: string
+  description: string
+  account_id: string
+  paid_from: string
+  reference: string
+}
+
 export interface OfficeExpense {
   id: string
   date: IsoDate
@@ -157,6 +209,8 @@ export interface OfficeExpense {
   entry_id: string
   reversed: { reason: LocalizedText; date: IsoDate; by: Person; entry_id: string } | null
   can_reverse: boolean
+  /** Set when it was made from an invoice of the supplier. */
+  supplier_invoice: { id: string; number: string } | null
 }
 
 export interface OfficeExpenseInput {

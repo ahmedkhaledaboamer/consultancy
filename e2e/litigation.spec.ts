@@ -1,9 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { expectAccessible, open } from './helpers'
+import { expectAccessible, inDays, open } from './helpers'
 
-/** A calendar day in Dubai, counted from today. */
-const inDays = (days: number) =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(new Date(Date.now() + days * 86_400_000))
 const REASON = 'Checked against the file'
 const event = (page: Page, id: string) => page.locator(`.hearings-calendar a[href$="/hearings/${id}"]`)
 

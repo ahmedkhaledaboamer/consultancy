@@ -13,7 +13,7 @@ import { FIRM_PARTS, firmValues, scriptOf } from '../firm-fields'
 import { useFirm } from '../hooks'
 
 export function FirmPanel() {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'common'])
   const can = useCan()
   return (
     <QueryView query={useFirm()} skeleton={<RowsSkeleton />}>
@@ -31,7 +31,9 @@ export function FirmPanel() {
                     label: t(`firm.fields.${field}`),
                     value: (
                       <span className="inline-flex flex-wrap items-center gap-2">
-                        <bdi dir={scriptOf(field) === 'arabic' ? 'rtl' : 'ltr'} lang={scriptOf(field) === 'arabic' ? 'ar' : 'en'}>{values[field]}</bdi>
+                        {field === 'emirate'
+                          ? t(`common:emirates.${firm.emirate}`)
+                          : <bdi dir={scriptOf(field) === 'arabic' ? 'rtl' : 'ltr'} lang={scriptOf(field) === 'arabic' ? 'ar' : 'en'}>{values[field]}</bdi>}
                         {firm.placeholders.includes(field) && <StatusBadge tone="warning">{t('firm.standIn')}</StatusBadge>}
                       </span>
                     ),

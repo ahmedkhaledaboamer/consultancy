@@ -26,7 +26,7 @@ const line = (values: Partial<LineInput>): LineInput => ({
 })
 const invoiceFor = (title: string, lines: LineInput[]): InvoiceInput => {
   const { id, client_id } = matter(title)
-  return { client_id, matter_id: id, supply_date: today(), payment_terms_days: '30', notes: '', lines }
+  return { client_id, matter_id: id, supply_date: today(), payment_terms_days: '30', payment_means: 'bank_transfer', notes: '', lines }
 }
 const issued = async (title: string, lines: LineInput[]) => {
   const draft = await billingApi.createInvoice(invoiceFor(title, lines), key())
@@ -282,11 +282,11 @@ describe('invoices', () => {
   it('corrects an issued invoice with a linked credit note, never above the invoice', async () => {
     const before = await dashboardApi.summary()
     const invoice = await issued('Cargo damage claim', [line({ unit_price: '999.99' })])
-    const credit = (net: string) => billingApi.credit(invoice.id, { reason: REASON, lines: [{ line_id: 'L1', net }] }, key())
+    const credit = (net: string) => billingApi.credit(invoice.id, { kind: 'price_changed', occurred_on: today(), reason: REASON, lines: [{ line_id: 'L1', net }] }, key())
     const note = await credit('333.33')
-    expect(note).toMatchObject({ invoice_id: invoice.id, vat: '16.67', total: '350.00' })
+    expect(note).toMatchObject({ invoice_id: invoice.id, vat: '16.67', total: '350.00', invoiced_net: '999.99', correct_net: '666.66' })
     await expect(credit('666.67')).rejects.toMatchObject({ status: 422 })
-    await credit('666.66')
+    expect(await credit('666.66')).toMatchObject({ invoiced_net: '666.66', correct_net: '0.00' })
     const settled = await billingApi.invoice(invoice.id)
     expect(settled).toMatchObject({ status: 'credited', balance: '0.00', credited: settled.total, owed_to_client: null })
     expect(settled.credit_notes).toHaveLength(2)

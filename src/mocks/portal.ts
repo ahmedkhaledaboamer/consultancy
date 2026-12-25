@@ -3,9 +3,7 @@ import type {
 } from '@/features/portal/types'
 import type { LocalizedText } from '@/lib/types'
 import { matterTitle, person } from './access'
-import {
-  creditedOn, findMatter, firmOf, invoiceBalance, invoiceStatus, isIssued, paidOn, toLine, toParty, toTotals,
-} from './billing'
+import { creditedOn, findMatter, invoiceBalance, invoiceStatus, isIssued, paidOn, toLine, toTotals } from './billing'
 import { db } from './db'
 import { courtName, option } from './db/court-lists'
 import { sum, toMoney } from './db/money'
@@ -17,6 +15,7 @@ import { fundBalance, movementsOf } from './funds'
 import { parseDuration, toDuration } from './lines'
 import { caseOf } from './litigation'
 import { notify } from './notify'
+import { toFirm, toParty } from './parties'
 
 // Everything a client may see. Each answer is put together field by field, so a new internal field can never
 // show up here by itself. A confidential matter, and all that belongs to it, does not exist in the portal:
@@ -90,10 +89,10 @@ function clientLines(lines: DbLine[]): DbLine[] {
 
 export function toPortalInvoiceDetail(user: DbUser, i: DbInvoice): PortalInvoiceDetail {
   return {
-    ...toPortalInvoice(i), supply_date: i.supply_date, client: toParty(clientOf(user)!),
+    ...toPortalInvoice(i), supply_date: i.supply_date, client: toParty(clientOf(user)!, i),
     lines: clientLines(i.lines).map((l, n) => ({ ...toLine(l), id: `${n + 1}`, kind: 'other', source_id: null })),
     totals: toTotals(i.lines), paid: toMoney(paidOn(i)), credited: toMoney(creditedOn(i)),
-    payments: i.payments.map((p) => ({ id: p.id, paid_on: p.paid_on, amount: toMoney(p.amount), method: p.method })), firm: firmOf(i),
+    payments: i.payments.map((p) => ({ id: p.id, paid_on: p.paid_on, amount: toMoney(p.amount), method: p.method })), firm: toFirm(i.firm ?? db.firm),
   }
 }
 

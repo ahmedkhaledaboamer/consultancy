@@ -5,6 +5,7 @@ import type {
 import type { CheckStatus, CheckTerm, Decision as ConflictDecision, MatchRole } from '@/features/conflicts/types'
 import type { DetailField } from '@/features/matters/fields'
 import type { MatterStatus, MatterType, Party } from '@/features/matters/types'
+import type { Emirate } from '@/lib/countries'
 import type { Permission, Role } from '@/lib/permissions'
 import type { LocalizedText } from '@/lib/types'
 import type { OfficeTables } from './types-office'
@@ -39,14 +40,27 @@ interface Decision<T extends string> {
   created_at: string
 }
 
-export interface DbClient {
+export interface DbAddress {
+  /** Building, office and street. */
+  address: LocalizedText
+  city: LocalizedText
+  /** Null outside the UAE. */
+  emirate: Emirate | null
+  /** State or province outside the UAE. */
+  region: LocalizedText
+  /** ISO 3166 country code. */
+  country: string
+}
+
+export interface DbClient extends DbAddress {
   id: string
   type: ClientType
   name: LocalizedText
   consultant_id: string
   phone: string
   email: string
-  address: LocalizedText
+  /** Ten digits. Null while the client has not joined the e-invoicing network. */
+  participant_id: string | null
   preferred_language: 'en' | 'ar'
   source: ClientSource
   created_on: string

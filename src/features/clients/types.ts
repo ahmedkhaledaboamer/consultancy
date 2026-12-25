@@ -1,3 +1,4 @@
+import type { Emirate } from '@/lib/countries'
 import type { IsoDate, IsoDateTime, LocalizedText, Person } from '@/lib/types'
 
 export const CLIENT_TYPES = ['individual', 'company'] as const
@@ -57,6 +58,9 @@ export interface IndividualDetails {
   id_type: IdType
   id_number: string
   id_expires_on: IsoDate
+  /** Buys our services for a business of their own, so they get e-invoices like a company. */
+  in_business: boolean
+  trn: string | null
 }
 
 export interface CompanyDetails {
@@ -110,7 +114,17 @@ export interface Kyc {
 }
 
 export interface Client extends ClientListItem {
+  /** Building, office and street. Old records may have the whole address here. */
   address: LocalizedText
+  city: LocalizedText
+  /** Null outside the UAE. */
+  emirate: Emirate | null
+  /** State or province outside the UAE. */
+  region: LocalizedText
+  /** ISO 3166 country code. */
+  country: string
+  /** The ten digits of the client on the e-invoicing network. Null while the client has not joined. */
+  participant_id: string | null
   preferred_language: 'en' | 'ar'
   source: ClientSource
   individual: IndividualDetails | null
@@ -147,12 +161,19 @@ export interface ClientInput {
   phone: string
   email: string
   address: string
+  city: string
+  /** Needed for an address in the UAE. */
+  emirate: string
+  region: string
+  country: string
+  participant_id: string
   preferred_language: 'en' | 'ar'
   source: ClientSource
   nationality?: string
   id_type?: IdType
   id_number?: string
   id_expires_on?: IsoDate
+  in_business?: boolean
   licence_number?: string
   licence_authority?: LicenceAuthority
   licence_expires_on?: IsoDate

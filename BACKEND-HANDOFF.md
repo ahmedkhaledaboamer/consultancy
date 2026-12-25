@@ -6,7 +6,7 @@ The tables between `<!-- … -->` marks are written by `npm run contract:build` 
 
 **Status:** every module is built in the frontend and runs on a mock API. There is no backend yet. What the frontend itself still lacks, such as the page behind a password link, is under “Required of the backend, not in the mock yet” in `API-CONTRACT.md`.
 
-The mock API is not a reference for security, speed or storage. It shows the rules and the answers. No part of the application is connected to a court, tax or government system, and nothing in it may suggest that it is.
+The mock API is not a reference for security, speed or storage. It shows the rules and the answers. No part of the application is connected to a court, a tax or government system or an e-invoicing provider, and nothing in it may suggest that it is.
 
 ## Contents
 
@@ -20,6 +20,7 @@ The mock API is not a reference for security, speed or storage. It shows the rul
 8. [Build order for Laravel](#8-build-order-for-laravel)
 9. [Switching to the real API](#9-switching-to-the-real-api)
 10. [To be confirmed before go-live](#10-to-be-confirmed-before-go-live)
+11. [E-invoices of the UAE](#11-e-invoices-of-the-uae)
 
 ## 1. Entities and relationships
 
@@ -36,10 +37,11 @@ The mock API is not a reference for security, speed or storage. It shows the rul
 | Time entry | A matter, a person. Also a task, or none | One rejection note at a time |
 | Timer | A person, at most one each | – |
 | Expense | A matter | At most one invoice line that is not cancelled |
-| Invoice | A matter, and through it a client | Lines, payments, credit notes, a history, the firm details of its issue date. Also the quotation it came from |
+| Invoice | A matter, and through it a client | Lines, payments, credit notes, a history, a copy of the firm and client details, one e-invoice once it is issued. Also the quotation it came from |
 | Invoice line | An invoice | One source: a time entry, an expense, a fixed fee, a milestone or a retainer month. Or none |
 | Payment | An invoice | A receipt number. Also the client money movement it came from |
-| Credit note | An issued invoice | Lines that point at the lines of the invoice |
+| Credit note | An issued invoice | Lines that point at the lines of the invoice, a copy of the firm and client details, one e-invoice |
+| E-invoice | An issued invoice or a credit note | Attempts in order, each with one answer or none |
 | Quotation | A matter | Lines. At most one invoice |
 | Client money movement | A client and one matter | At most one reversal. A transfer has one invoice |
 | Case | A matter, a consultant. Also an advocate, or none | Levels in order, opponents (parties of the matter), hearings, deadlines, agreements |
@@ -53,7 +55,8 @@ The mock API is not a reference for security, speed or storage. It shows the rul
 | Advocate agreement | An advocate and a case | Fees for each stage, payments |
 | Account of the books | A heading, except the five main ones | Accounts below it, or lines of entries |
 | Journal entry | – | At least two lines, and at most one reversal |
-| Office expense | An account for the cost, and one that paid for it | One receipt, or none. At most one reversal |
+| Office expense | An account for the cost, and one that paid for it. Also the invoice of a supplier that it paid | One receipt, or none. At most one reversal |
+| Invoice of a supplier | – | One file, or none. At most one office expense that is not reversed |
 | Month of the books | – | Open or closed, and who closed or reopened it |
 | Employee | An account of a user, or none | Salaries, papers, leave, payslips |
 | Salary | An employee | The first month it counts for |
@@ -62,7 +65,7 @@ The mock API is not a reference for security, speed or storage. It shows the rul
 | Payroll | A month | One line for each employee, everybody who prepared it, one approval, one payment. A payslip is a line of an approved payroll |
 | Tax category | – | Rates, each from a day on |
 | Document template | – | A text in one language, with fields to fill in |
-| Firm | One record | Names, addresses, tax number, licence, bank account |
+| Firm | One record | Names, addresses, tax number, licence, bank account. Also the settings for e-invoices |
 | Notification | One person, or everybody with a permission | Who has read it |
 
 The client portal has no records of its own. It reads matters, documents, invoices, hearings and client money.
@@ -83,10 +86,11 @@ Conventions:
 | --- | --- | --- |
 | `users` | name, title, email, password, role, client_id, invited_at, disabled_at, two-factor secret and recovery codes (encrypted) | email unique |
 | `role_permissions` * | role, permission | Unique pair. Filled with the default of section 5, and read for each request |
-| `firm_settings` * | name, address, trn, licence, phone, email, bank (name, account name, IBAN, SWIFT) | One row |
+| `firm_settings` * | name, address, city, emirate, trn, licence, phone, email, bank (name, account name, IBAN, SWIFT) | One row |
+| `e_invoicing_settings` * | provider, participant_id, starts_on, send_within_days | One row. Keys of a connection belong in the environment of the server, never here |
 | `settings_history` | area, text, by, at | Insert only. Names the changed fields of the firm, never their values |
-| `clients` * | number, type, name, consultant_id, phone, email, address, preferred_language, source, archived_at, archived_by, archive_reason | number unique |
-| `client_individuals`, `client_companies` | The identity fields of each type. Identity numbers encrypted, with a hash for exact search | client_id unique |
+| `clients` * | number, type, name, consultant_id, phone, email, address, city, emirate, region, country, participant_id, preferred_language, source, archived_at, archived_by, archive_reason | number unique |
+| `client_individuals`, `client_companies` | The identity fields of each type, the TRN, and for an individual is_in_business. Identity numbers encrypted, with a hash for exact search | client_id unique |
 | `client_contacts` | client_id, name, position, phone, email, is_main | One main contact for each client |
 | `beneficial_owners` | client_id, name, percent | Shares add up to at most 100 |
 | `kyc_files` * | client_id, status, risk, is_pep, screening, screened_on | client_id unique |
@@ -115,10 +119,12 @@ Conventions:
 | `tax_categories` | code, label, is_zero_by_definition | code unique |
 | `tax_rates` | tax_category_id, rate, effective_from, created_by | (tax_category_id, effective_from) unique. A rate that has started never changes. It is copied to each line |
 | `quotations` *, `quotation_lines` | number, matter_id, title, valid_until, status, notes, totals, sent_at, decided_at, invoice_id | – |
-| `invoices` * | number, matter_id, status, supply_date, terms_days, issued_on, due_on, net, vat, total, notes, quotation_id, created_by, issued_by, cancelled_at, cancelled_by, cancel_reason, e_invoice_status, firm (JSON copy of the issue date) | number unique |
+| `invoices` * | number, matter_id, status, supply_date, terms_days, payment_means, issued_on, due_on, net, vat, total, notes, quotation_id, created_by, issued_by, cancelled_at, cancelled_by, cancel_reason, firm and buyer (JSON copies) | number unique |
 | `invoice_lines` | invoice_id, kind, source_type, source_id, description, quantity, unit_price, discount_type, discount_value, discount, tax_category, tax_rate, net, vat | One line that counts for each source |
 | `payments` | receipt_number, invoice_id, paid_on, amount, method, reference, fund_movement_id, recorded_by | Insert only |
-| `credit_notes`, `credit_note_lines` | number, invoice_id, issued_on, reason, net, vat, total, firm (JSON copy), and for each line the invoice_line_id | Insert only |
+| `credit_notes`, `credit_note_lines` | number, invoice_id, issued_on, kind, occurred_on, reason, net, vat, total, firm and buyer (JSON copies), and for each line the invoice_line_id | Insert only, except for the two copies |
+| `e_invoices` | invoice_id or credit_note_id, exemption, status, send_by | One for each paper that was issued. Index on (status, send_by) |
+| `e_invoice_attempts` | e_invoice_id, provider, participant_id, sent_on, reference, recorded_by, recorded_at, outcome, answered_on, reason, answer_recorded_by, answer_recorded_at | Rows are never deleted. Only the answer of the last one can change |
 | `client_fund_movements` | number, client_id, matter_id, type, direction, amount, date, reason, reference, invoice_id, status, requested_by, decided_by, decided_at, rejection_reason, reverses_id | reverses_id unique. A posted row never changes |
 | `client_fund_balances` | client_id, matter_id, balance | Unique pair. Locked while a movement is posted |
 | `courts`, `circuits`, `case_types`, `hearing_types`, `deadline_events`, `licence_authorities` | code, label, and the parent where there is one | Lists that people can change without a release |
@@ -137,7 +143,8 @@ Conventions:
 | `advocate_agreements`, `advocate_stages`, `advocate_payments` | advocate_id, case_id, basis, rate, signed_on, document_id. Level and amount. Amount, day, method, reference | One agreement for each advocate and case |
 | `accounts` | code, name, type, parent_id, is_heading, is_system, is_control, is_client_money, is_active | code unique |
 | `journal_entries` *, `journal_lines` | number, date, description, reference, status, reverses_id, created_by, posted_by, posted_at. For each line account_id, debit, credit, note | number and reverses_id unique, index on date. A posted row never changes |
-| `office_expenses` | number, date, payee, description, account_id, paid_from_id, reference, net, tax_category, tax_rate, vat, receipt_key, file_name, created_by, reversed_on, reversed_by, reversal_reason | number unique |
+| `office_expenses` | number, date, payee, description, account_id, paid_from_id, reference, net, tax_category, tax_rate, vat, receipt_key, file_name, supplier_invoice_id, created_by, reversed_on, reversed_by, reversal_reason | number unique |
+| `supplier_invoices` * | number, supplier, trn, supplier_number, issued_on, due_on, net, tax_category, tax_rate, vat, storage_key, file_name, size, created_by, refused_at, refused_by, refusal_reason | number unique. (trn, supplier_number) unique among those that are not refused |
 | `accounting_months` | month, action (closed or reopened), reason, by, at | Insert only. The last closed month follows from it |
 | `employees` * | number, user_id, name, title, email, department, nationality, phone, joined_on, left_on, emergency_contact | number and user_id unique |
 | `employee_documents` * | number, employee_id, type, paper_number (encrypted, with a hash for exact search), issued_on, expires_on, storage_key, file_name, size | Index on expires_on |
@@ -169,6 +176,7 @@ Conventions:
 | ClientStatus | `active`, `archived` |
 | ClientType | `individual`, `company` |
 | ClosingItem | `work`, `documents`, `invoices`, `funds`, `client` |
+| CreditKind | `price_changed`, `tax_error`, `cancelled`, `returned`, `supply_changed`, `volume_discount` |
 | DeadlineStatus | `open`, `completed` |
 | Decision | `clear`, `conflict`, `partner_review` |
 | Department | `legal`, `finance`, `hr`, `operations` |
@@ -176,10 +184,12 @@ Conventions:
 | DocumentCategory | `contract`, `pleading`, `judgment`, `evidence`, `correspondence`, `identity`, `finance`, `other` |
 | DocumentStatus | `draft`, `in_review`, `approved`, `signed`, `expired` |
 | DueState | `overdue`, `today`, `later`, `null` |
-| EInvoiceStatus | `not_sent`, `pending`, `accepted`, `rejected` |
+| EInvoiceStatus | `not_required`, `not_sent`, `pending`, `accepted`, `rejected` |
+| Emirate | `abu_dhabi`, `ajman`, `dubai`, `fujairah`, `ras_al_khaimah`, `sharjah`, `umm_al_quwain` |
 | EmployeeDocumentType | `passport`, `visa`, `emirates_id`, `work_permit`, `professional_licence`, `medical_insurance`, `employment_contract`, `other` |
 | EntrySource | `manual`, `invoice`, `payment`, `credit_note`, `client_expense`, `office_expense`, `client_funds`, `advocate_payment`, `payroll` |
 | EntryStatus | `draft`, `posted`, `reversed` |
+| Exemption | `consumer`, `before_start` |
 | ExpiryState | `expired`, `expiring`, `valid` |
 | FeeBasis | `fixed`, `per_hearing`, `per_stage` |
 | FeeType | `hourly`, `fixed`, `milestone`, `retainer` |
@@ -204,7 +214,7 @@ Conventions:
 | MovementType | `deposit`, `disbursement`, `refund`, `transfer`, `reversal` |
 | PartyRelation | `counterparty`, `guarantor`, `shareholder`, `family_member`, `insurer`, `witness`, `other` |
 | PartyRole | `opponent`, `related_party` |
-| PaymentMethod | `bank_transfer`, `cheque`, `card`, `cash`, `client_funds` |
+| PaymentMeans | `bank_transfer`, `cheque`, `card`, `cash` |
 | PayrollStatus | `draft`, `submitted`, `approved`, `paid` |
 | PortalInvoiceStatus | `due`, `partially_paid`, `overdue`, `paid`, `credited` |
 | QuotationStatus | `draft`, `sent`, `accepted`, `declined`, `expired`, `converted` |
@@ -214,7 +224,7 @@ Conventions:
 | Role | `admin`, `partner`, `consultant`, `accountant`, `hr`, `client` |
 | ScreeningStatus | `not_started`, `in_progress`, `clear`, `potential_match` |
 | SearchType | `client`, `matter`, `case`, `hearing`, `deadline`, `advocate`, `invoice`, `document`, `task`, `entry`, `employee` |
-| SettingsArea | `users`, `roles`, `tax`, `templates`, `firm` |
+| SettingsArea | `users`, `roles`, `tax`, `e_invoicing`, `templates`, `firm` |
 | Side | `debit`, `credit` |
 | SpokenLanguage | `ar`, `en`, `fr`, `ur`, `hi` |
 | StoredDocumentStatus | `draft`, `in_review`, `approved`, `signed` |
@@ -338,6 +348,23 @@ A judged level can be followed by another one, which starts as `preparing`:
 
 <!-- /invoice-transitions -->
 
+### E-invoices
+
+Of an issued invoice or a credit note. People record these steps by hand. A real connection would do them by itself, see point 15 of section 10.
+
+<!-- e-invoice-transitions -->
+
+| From | To | Who | When | Request |
+| --- | --- | --- | --- | --- |
+| – | not_sent | admin, partner | The start date has come, and the client is a company or a person in business. | `POST /billing/invoices/{id}/issue` |
+| – | not_required | admin, partner | The client is a private person, or the start date has not come. This never changes afterwards. | `POST /billing/invoices/{id}/issue` |
+| – | not_sent or not_required | admin, partner | It follows its invoice. | `POST /billing/invoices/{id}/credit-notes` |
+| not_sent or rejected | pending | admin, partner, accountant | No detail of the two sides is missing. For a credit note, the e-invoice of its invoice is accepted. | `POST /e-invoices/{id}/submissions` |
+| pending | accepted or rejected | admin, partner, accountant | With the day of the answer. A rejection has a reason. | `POST /e-invoices/{id}/answer` |
+| accepted or rejected | rejected or accepted | admin, partner, accountant | To correct a mistake, until a credit note for the invoice has been sent. | `POST /e-invoices/{id}/answer` |
+
+<!-- /e-invoice-transitions -->
+
 ### Quotations
 
 <!-- quotation-transitions -->
@@ -421,6 +448,21 @@ Only entries that a person typed. An entry that comes from a document follows th
 | recorded | reversed | admin, partner, accountant | Once, with a reason. The reversal is dated today. | `POST /accounting/expenses/{id}/reverse` |
 
 <!-- /expense-transitions -->
+
+### Invoices of suppliers
+
+`refused` is stored. `paid` follows from an office expense that was made from the invoice and is not reversed.
+
+<!-- supplier-invoice-transitions -->
+
+| From | To | Who | When | Request |
+| --- | --- | --- | --- | --- |
+| – | open | admin, partner, accountant | The supplier has no other invoice with this number that was not refused. | `POST /accounting/supplier-invoices` |
+| open | paid | admin, partner, accountant | A day in an open month, not in the future and not before the invoice. It makes an office expense. | `POST /accounting/supplier-invoices/{id}/payment` |
+| open | refused | admin, partner, accountant | With a reason. Final. | `POST /accounting/supplier-invoices/{id}/refuse` |
+| paid | open | admin, partner, accountant | The office expense that paid it is reversed. | `POST /accounting/expenses/{id}/reverse` |
+
+<!-- /supplier-invoice-transitions -->
 
 ### Months of the books
 
@@ -661,6 +703,8 @@ Every request that changes something, and the previews that only calculate. Read
 | Billing | Makes a draft invoice from an accepted quotation | `billing.manage` | yes | yes | – | yes | – | – |
 | Billing | Records an expense | `billing.manage` | yes | yes | – | yes | – | – |
 | Billing | Changes an expense that is on no invoice | `billing.manage` | yes | yes | – | yes | – | – |
+| E-invoicing | Records that a person sent it through the provider | `billing.manage` | yes | yes | – | yes | – | – |
+| E-invoicing | Records the answer that came back for the last attempt | `billing.manage` | yes | yes | – | yes | – | – |
 | Client funds | Records a deposit, or asks for money to go out | `client_funds.manage` | yes | yes | – | yes | – | – |
 | Client funds | Approves and posts a pending movement | `client_funds.approve` | yes | yes | – | – | – | – |
 | Client funds | Rejects a pending movement | `client_funds.approve` | yes | yes | – | – | – | – |
@@ -705,6 +749,10 @@ Every request that changes something, and the previews that only calculate. Read
 | Accounting | Works out the VAT and the total of an office expense without saving | `accounting.manage` | yes | yes | – | yes | – | – |
 | Accounting | Records an office expense and posts it | `accounting.manage` | yes | yes | – | yes | – | – |
 | Accounting | Takes an office expense back | `accounting.manage` | yes | yes | – | yes | – | – |
+| Accounting | Enters an invoice of a supplier | `accounting.manage` | yes | yes | – | yes | – | – |
+| Accounting | Changes an open invoice of a supplier | `accounting.manage` | yes | yes | – | yes | – | – |
+| Accounting | Records the payment of the whole invoice | `accounting.manage` | yes | yes | – | yes | – | – |
+| Accounting | Marks an invoice that will not be paid, such as one with a mistake | `accounting.manage` | yes | yes | – | yes | – | – |
 | Accounting | Closes a month | `accounting.close` | yes | yes | – | – | – | – |
 | Accounting | Opens the last closed month again | `accounting.close` | yes | yes | – | – | – | – |
 | HR | Adds an employee, with or without an account | `hr.manage` | – | – | – | – | yes | – |
@@ -735,6 +783,7 @@ Every request that changes something, and the previews that only calculate. Read
 | Settings and administration | Changes a document template | `settings.manage` | yes | – | – | – | – | – |
 | Settings and administration | Takes a template out of use, or puts it back | `settings.manage` | yes | – | – | – | – | – |
 | Settings and administration | Changes the details of the firm | `settings.manage` | yes | – | – | – | – | – |
+| Settings and administration | Changes the settings for e-invoices | `settings.manage` | yes | – | – | – | – | – |
 | Notifications | Marks one as read | signed in | yes | yes | yes | yes | yes | yes |
 | Notifications | Marks all as read | signed in | yes | yes | yes | yes | yes | yes |
 
@@ -773,48 +822,57 @@ The interface checks many of these as well. That is only for comfort: anybody ca
 16. **No double billing.** A time entry, an expense, a milestone, a fixed fee or a retainer month is on one invoice at most, drafts included. A cancelled draft frees its items. Two people who bill the same item at the same moment: one of them fails. Use a unique index or a lock, not only a check.
 17. Only approved, billable time can be billed. Nobody approves their own time.
 18. **No overpayment.** A payment, a transfer or a credit note is refused when it is above what is left. Lock the invoice while this is checked.
-19. **An issued invoice is locked**: lines, prices, dates, client and tax rate. Corrections are made with a credit note. The firm details of that day are stored with it, and with each credit note. The name and address of the client should be too (the mock reads the present ones).
+19. **An issued invoice is locked**: lines, prices, dates, client and tax rate. Corrections are made with a credit note. The details of the firm and of the client are stored with it, and with each credit note.
 20. **The tax rate is the one of the supply date.** A draft whose rate no longer fits is refused with 409 when somebody issues it, so that a person sees the new total first. Only a rate for a day to come can be added or removed.
 21. A cancelled draft keeps its number.
 
+### E-invoices
+
+22. **Whether one is needed** is decided when an invoice is issued, from the client and the start date in the settings, and does not change afterwards. A credit note follows its invoice.
+23. It can be sent only while the address, the city and the emirate (or the state abroad) of both sides are known, and a credit note only after the e-invoice of its invoice was accepted. The answer cannot change any more once a credit note was sent.
+24. **The printed page says what was sent.** The details of both sides are stored again with the invoice at that moment, and not later.
+25. **What people typed on a line never goes into an e-invoice**, because it can say what a matter is about. The server uses general words for each kind of line. The invoice itself keeps the full text.
+26. **Nothing may suggest a connection that does not exist.** Until there is one, every status is what a person recorded, and the pages say so. With one, the status comes only from the provider, and the two requests for recording it by hand go away.
+
 ### Client funds
 
-22. **No negative balance**, for the matter it belongs to. Pending withdrawals count as gone when somebody asks for more. Check again when posting, with the balance locked.
-23. **No mixing.** Money belongs to one client and one matter. A transfer can only pay an invoice of the same client and matter.
-24. **No self-approval**, whatever the role.
-25. **Reversal instead of editing.** A posted movement is never changed or deleted. A reversal is a new movement and needs approval too. Reversing a transfer also takes back the payment of the invoice.
-26. Client money never counts as money of the firm. It has a bank account and accounts in the books of its own, is in no revenue, profit or total of assets, and the balance sheet shows it apart. Only the trial balance lists its two accounts among the others.
+27. **No negative balance**, for the matter it belongs to. Pending withdrawals count as gone when somebody asks for more. Check again when posting, with the balance locked.
+28. **No mixing.** Money belongs to one client and one matter. A transfer can only pay an invoice of the same client and matter.
+29. **No self-approval**, whatever the role.
+30. **Reversal instead of editing.** A posted movement is never changed or deleted. A reversal is a new movement and needs approval too. Reversing a transfer also takes back the payment of the invoice.
+31. Client money never counts as money of the firm. It has a bank account and accounts in the books of its own, is in no revenue, profit or total of assets, and the balance sheet shows it apart. Only the trial balance lists its two accounts among the others.
 
 ### Books
 
-27. **A closed month takes nothing more.** No entry, office expense, invoice payment, client expense, client money, payment to an advocate or payroll can be dated in it, and a client expense cannot be moved out of it. Months close in order, after their end, without drafts and with their payroll approved. Lock the month while something is posted to it.
-28. **A posted entry is never changed or deleted.** It balances, and it is corrected with one linked reversal.
-29. Control accounts move only through their own module: unpaid invoices, client money, VAT, salaries, fees and costs of client work. A manual entry on one of them is refused.
-30. **The books equal the modules** at every moment. The reconciliation report compares them. If automatic entries are stored, they are saved in the same transaction as their document.
-31. The text of an automatic entry names its document, never a client or a matter.
+32. **A closed month takes nothing more.** No entry, office expense, invoice payment, client expense, client money, payment to an advocate or payroll can be dated in it, and a client expense cannot be moved out of it. Months close in order, after their end, without drafts and with their payroll approved. Lock the month while something is posted to it.
+33. **A posted entry is never changed or deleted.** It balances, and it is corrected with one linked reversal.
+34. Control accounts move only through their own module: unpaid invoices, client money, VAT, salaries, fees and costs of client work. A manual entry on one of them is refused.
+35. **The books equal the modules** at every moment. The reconciliation report compares them. If automatic entries are stored, they are saved in the same transaction as their document.
+36. The text of an automatic entry names its document, never a client or a matter.
+37. **An invoice of a supplier is paid once**, as a whole. Its payment and the office expense are saved together. The same number of the same supplier is refused a second time.
 
 ### HR and payroll
 
-32. **Salaries** are only in the answers for salaries, payroll and payslips. An employee, a list, the search, a notification, an error or a log never has an amount. The books have the total of a month.
-33. **Payroll takes two people.** Nobody who prepared it, changed a line or submitted it can approve or return it, whatever their role. The amounts are fixed by the submission, and nothing changes after the approval. A salary cannot start in a month whose payroll is submitted.
-34. A payslip exists once the payroll is approved. For `/me/…` the employee is always the signed-in person, never a value of the request.
-35. **Nobody decides about their own leave**, or about a request they made for somebody else. The balance is checked again at the approval.
-36. The kind of leave, the note and the reason of a rejection can be medical. Only HR, the approvers and the person see them. Others get neither a filter by kind nor the number of days that count, because both give the kind away.
-37. Numbers of passports and other papers are masked without `hr.manage`, and their files stay closed.
+38. **Salaries** are only in the answers for salaries, payroll and payslips. An employee, a list, the search, a notification, an error or a log never has an amount. The books have the total of a month.
+39. **Payroll takes two people.** Nobody who prepared it, changed a line or submitted it can approve or return it, whatever their role. The amounts are fixed by the submission, and nothing changes after the approval. A salary cannot start in a month whose payroll is submitted.
+40. A payslip exists once the payroll is approved. For `/me/…` the employee is always the signed-in person, never a value of the request.
+41. **Nobody decides about their own leave**, or about a request they made for somebody else. The balance is checked again at the approval.
+42. The kind of leave, the note and the reason of a rejection can be medical. Only HR, the approvers and the person see them. Others get neither a filter by kind nor the number of days that count, because both give the kind away.
+43. Numbers of passports and other papers are masked without `hr.manage`, and their files stay closed.
 
 ### Client portal
 
-38. **The client comes from the account**, never from the request. Whatever belongs to somebody else answers 404. A client user has no access outside the portal, except signing in and notifications.
-39. Each answer is put together from its own list of fields. A new internal field must not appear by itself.
-40. A confidential matter with everything on it, and a confidential document, do not exist in the portal. The same goes for drafts, cancelled invoices, notes, tasks, time entries, parties, deadlines and conflict checks.
-41. A shared document is the version of the moment of sharing. Later ones stay inside the firm until somebody shares it again.
+44. **The client comes from the account**, never from the request. Whatever belongs to somebody else answers 404. A client user has no access outside the portal, except signing in and notifications.
+45. Each answer is put together from its own list of fields. A new internal field must not appear by itself.
+46. A confidential matter with everything on it, and a confidential document, do not exist in the portal. The same goes for drafts, cancelled invoices, notes, tasks, time entries, parties, deadlines and conflict checks.
+47. A shared document is the version of the moment of sharing. Later ones stay inside the firm until somebody shares it again.
 
 ### Always
 
-42. **Totals, discounts, VAT, balances, days of leave, ages of debts, overdue days and legal due dates are calculated on the server.** Amounts in a request that the server can work out are ignored or refused.
-43. Each financial action is one database transaction: the payment, the invoice, the client money, the books, the history and the stored idempotency answer are all saved, or none of them.
-44. Money is rounded to fils for each line, half up, and the totals are the sums of the lines. That is what the mock does. An accountant has to confirm it.
-45. Every change writes the activity history and the audit log. Neither can be edited.
+48. **Totals, discounts, VAT, balances, days of leave, ages of debts, overdue days and legal due dates are calculated on the server.** Amounts in a request that the server can work out are ignored or refused.
+49. Each financial action is one database transaction: the payment, the invoice, the client money, the books, the history and the stored idempotency answer are all saved, or none of them.
+50. Money is rounded to fils for each line, half up, and the totals are the sums of the lines. That is what the mock does. An accountant has to confirm it.
+51. Every change writes the activity history and the audit log. Neither can be edited.
 
 ## 7. Jobs, alerts and notifications
 
@@ -833,6 +891,7 @@ Times are in Dubai. The days marked “mock” are used in the demo and should b
 | Contracts | Daily | A document counts as expired after its end. The list warns from 30 days before the last day for notice, and from 30 days before the end (mock) |
 | Quotations | Daily, after midnight | Not needed for the status, which follows from the date. Useful for telling the person who sent it |
 | Overdue invoices | Daily, after midnight | The same: the status follows from the date |
+| E-invoices | Daily | What has to be sent within a few days, and what is late. The mock only shows them as a list with a filter, so this alert is a proposal |
 | Accounts of people who left | Daily | An account that still works after the last day. The mock only shows a warning on the page of the employee, so this alert is a proposal |
 | Uploads | Hourly | Deletes parts that nothing uses after a day |
 | Idempotency keys | Daily | Deletes keys older than their storage time |
@@ -863,6 +922,8 @@ These exist in the mock, inside the application only. Email or text messages are
 | Payroll submitted | Everybody with `payroll.approve`, except the person who submitted it. With the month, never an amount |
 | Payroll approved or returned | Everybody with `payroll.manage`, except the person who did it |
 | An invoice issued | The people of the client, with its number. Nobody if the matter is confidential |
+| An invoice or a credit note issued that needs an e-invoice | Everybody with `billing.manage`, except the person who issued it |
+| An e-invoice rejected | Everybody with `billing.manage`, except the person who recorded it |
 | A document shared | The people of the client, without its title. Nobody if the matter is confidential |
 | A deadline or a paper of an employee that comes closer or has ended | See above |
 
@@ -872,17 +933,17 @@ Each step can go live in the frontend by itself with `VITE_REAL_MODULES` (sectio
 
 | Step | Modules | Depends on | Includes |
 | --- | --- | --- | --- |
-| 1 | `auth`, `settings` | – | Users, invitations, roles with permissions that can change, Sanctum, two factors, `Accept-Language`, error format, audit log, idempotency keys. Firm details, tax rates and document templates, because later steps read them. The open work of an account stays at zero until step 5 |
+| 1 | `auth`, `settings` | – | Users, invitations, roles with permissions that can change, Sanctum, two factors, `Accept-Language`, error format, audit log, idempotency keys. Firm details, tax rates, the settings for e-invoices and document templates, because later steps read them. The open work of an account stays at zero until step 5 |
 | 2 | `clients` | 1 | Clients, contacts, KYC, `GET /consultants`, activity history |
 | 3 | `conflicts`, `matters` | 2 | Together: the check reads the matters, and activating a matter reads the check. The rule for confidential matters, as one shared scope that everything later uses |
 | 4 | `documents` | 3 | Uploads, private storage, versions, documents made from a template |
 | 5 | `tasks`, `time` | 3, 4 | Tasks attach documents. Time names tasks. Hourly rates |
-| 6 | `billing` | 5 | Counters, invoices, quotations, expenses, payments, credit notes. One shared check for a closed month, which refuses nothing until step 11 can close one |
+| 6 | `billing`, `einvoicing` | 5 | Counters, invoices, quotations, expenses, payments, credit notes. E-invoices as records that people keep by hand: they share the tables of the invoices, so both move together. The connection to a provider is a project of its own, see section 11. One shared check for a closed month, which refuses nothing until step 11 can close one |
 | 7 | `funds` | 6 | Transfers pay invoices |
 | 8 | `advocates`, `cases` | 3, 4 | Court lists, licences, agreements, levels, judgments. A judgment suggests deadlines, so the rules of step 9 are needed for it |
 | 9 | `deadlines`, `hearings` | 5, 8 | Rules, alerts, clashes. Actions become tasks |
 | 10 | `hr` | 1, 4 | Employees, papers, salaries, leave, payroll, and the pages about oneself |
-| 11 | `accounting` | 6, 7, 8, 10 | Accounts, journal, office expenses, months, reports. Automatic entries need every module that moves money |
+| 11 | `accounting` | 6, 7, 8, 10 | Accounts, journal, invoices of suppliers, office expenses, months, reports. Automatic entries need every module that moves money |
 | 12 | `portal` | 4, 6, 7, 9 | Reading only, limited to the client of the account |
 | 13 | `notifications`, `search`, `dashboard` | All | They read everything, so they come last |
 
@@ -926,7 +987,7 @@ VITE_ENABLE_MOCKS=true
 VITE_REAL_MODULES=auth,clients
 ```
 
-The names are the tags of `openapi.yaml`: `auth`, `dashboard`, `clients`, `conflicts`, `matters`, `documents`, `tasks`, `time`, `billing`, `funds`, `cases`, `hearings`, `deadlines`, `advocates`, `accounting`, `hr`, `portal`, `settings`, `search`, `notifications`. An unknown name stops the start with a message.
+The names are the tags of `openapi.yaml`: `auth`, `dashboard`, `clients`, `conflicts`, `matters`, `documents`, `tasks`, `time`, `billing`, `einvoicing`, `funds`, `cases`, `hearings`, `deadlines`, `advocates`, `accounting`, `hr`, `portal`, `settings`, `search`, `notifications`. An unknown name stops the start with a message.
 
 - **The session is real as soon as one module is.** Signing in, `/auth/me` and signing out go to Laravel, also when `auth` is not in the list. The CSRF cookie comes from Laravel and is sent with every request. The mocks ignore it.
 - The mocks follow the real session. They look for a user with the same id, and otherwise take the demo account with the same role. So “my tasks” of a mocked module can belong to a demo person.
@@ -962,9 +1023,9 @@ Nothing here is a statement about the law. The demo uses samples, and somebody w
 
 11. **Every tax rate and category in the demo is a sample.** Which one applies to which service, to costs passed on, and to clients abroad.
 12. The date that decides. The mock takes the rate of the supply date, and the rate of its own date for an office expense. The VAT summary counts invoices and credit notes on their issue date.
-13. VAT that the firm paid. The summary takes it from office expenses only. Costs paid for clients and fees of advocates are recorded without VAT, and nothing says which VAT may not be claimed.
+13. VAT that the firm paid. The summary takes it from office expenses only, so the invoice of a supplier counts from the day it is paid. Costs paid for clients and fees of advocates are recorded without VAT, and nothing says which VAT may not be claimed.
 14. What an invoice and a credit note must show, and what happens when a rate changes between the service, the invoice and the payment.
-15. Electronic invoicing. The status in the demo is an example. Nothing is sent anywhere.
+15. Electronic invoicing. People record by hand what they did on the pages of their provider, and nothing is sent anywhere. To be confirmed: from which day the firm needs it, the last day for sending, which date of a job is its supply date, credit notes for invoices from before that day, private persons, clients abroad and in free zones, invoices by the hour for work over a longer time, and whether general words on the lines are enough. Section 11 has the details.
 16. The reports are no tax return, and corporate tax is not worked out.
 
 ### By an accountant
@@ -992,3 +1053,66 @@ Nothing here is a statement about the law. The demo uses samples, and somebody w
 31. The placeholders on printed documents: the tax number, the address, the licence and the bank account. An administrator replaces them under Settings, and printed pages carry a notice until none is left. In the mock they are in `src/mocks/db/seed-work.ts`.
 32. What each role may do. The default of section 5 is a proposal.
 33. The open questions in `API-CONTRACT.md`.
+
+## 11. E-invoices of the UAE
+
+For whoever builds the connection later. Read in the official documents in December 2026. Three decisions changed them during that year (66, 197 and 269), so read them again first. This is no legal or tax advice.
+
+### How it works
+
+The firm appoints one accredited service provider. The provider takes its invoices, checks them, passes them to the provider of the client and reports them to the Federal Tax Authority. It also delivers the invoices of suppliers. A PDF is no e-invoice. A client who is not on the network yet can still need the PDF as well.
+
+| Yearly revenue | Provider appointed by | Required from |
+| --- | --- | --- |
+| AED 50 million or more | 30 October 2026 | 1 January 2027 |
+| Less | 31 March 2027 | 1 July 2027 |
+
+It is about every person in business, registered for VAT or not. Supplies to private persons are left out. A firm can start earlier.
+
+### Time limits
+
+| The firm | An invoice is issued and sent within | A credit note is issued and sent within |
+| --- | --- | --- |
+| Registered for VAT | 14 days from the date of supply | 14 days from the change, such as a new price or the end of an order |
+| Not registered | 14 business days from the transaction, or from its payment if that came first | The same |
+
+- The date of supply is the earliest of three days: the services were completed, the client paid, the invoice was issued. Contracts with periodic payments have a rule of their own.
+- One invoice for all supplies of a month to the same client is due 14 days after the end of the month.
+- The mock counts plain days, as many as the settings say. For an invoice it starts from the supply date that people enter, or from the issue date when that came first. For a credit note it starts from the day of the change, which people enter too. It knows neither business days nor invoices for a whole month.
+
+### What the frontend has
+
+- The start date, the provider, the number of the firm on the network and the days for sending, under Settings.
+- The details that an e-invoice needs and that were missing: city, emirate or state, country, number on the network and TRN of a client, whether a person buys for a business, how the client is asked to pay, and the reason of a credit note from the official list.
+- A page for each invoice and credit note that shows what has to be sent, what is still missing, until when, and every attempt with its answer. People record both by hand.
+- A list of what has to be sent, is late, waits for an answer or was rejected.
+- Invoices of suppliers, entered by hand with their file, until they are paid or refused.
+
+### What is not built
+
+- The XML file and its checks.
+- The connection to a provider: sending, answers, and invoices of suppliers that arrive by themselves. It belongs in the backend, with the keys of the provider.
+- A search for the number of a client on the network.
+- Credit notes of suppliers, invoices that a client writes for the firm, foreign currencies, and payments in advance.
+
+### Values for the XML
+
+From PINT AE 1.0.4, the version of the format that was valid when this was written. The provider may take JSON or a table of its own instead. The names on the left are those of `API-CONTRACT.md`.
+
+| In the API | In the file |
+| --- | --- |
+| Every file | Specification `urn:peppol:pint:billing-1@ae-1`, process `urn:peppol:bis:billing`, currency AED |
+| `kind` | `invoice` 380, or 480 when everything is out of scope. `credit_note` 381, or 81. Negative invoices are not allowed |
+| `marks` | A row of eight flags in this order: free zone, deemed supply, margin scheme, summary invoice, continuous supply, disclosed agent, e-commerce, export |
+| `electronic_address` | Scheme `0235` and ten digits, which are the first ten of the TRN. `9900000099` for a buyer abroad, `9900000098` for one who is not on the network |
+| `subdivision` | Required. There is no list of codes for it |
+| `tax_category` | `standard` S, `zero` Z, `exempt` E, `out_of_scope` O |
+| `payment_means` | `cash` 10, `cheque` 20, `bank_transfer` 30, `card` 54 or 55 |
+| `unit` | `hour`: minutes, unit MIN with the base quantity 60, so that no rounding is needed. `one`: C62 |
+| `corrects.kind` | `cancelled` DL8.61.1.A, `supply_changed` DL8.61.1.B, `price_changed` DL8.61.1.C, `returned` DL8.61.1.D, `tax_error` DL8.61.1.E, `volume_discount` VD |
+
+### Sources
+
+- Ministerial Decisions 243 and 244 of 2025 with their changes, the guidelines and the list of required fields: [Ministry of Finance](https://mof.gov.ae/en/about-us/initiatives/einvoicing/)
+- Time limits: article 6 of Ministerial Decision 243, articles 25, 26, 62 and 67 of the [VAT law](https://mof.gov.ae/wp-content/uploads/2025/12/Federal-Decree-Law-No.-8-of-2017-and-amendments-en-3.12.25.pdf), and articles 59 and 60 of its [executive regulation](https://mof.gov.ae/wp-content/uploads/2026/10/Cabinet-Decision-No.-52-of-2017-of-the-Executive-Regulation-of-Federal-Decree-Law-No-8-of-2017-and-its-amendments_En.pdf)
+- The format: [PINT AE](https://docs.peppol.eu/poac/ae/pint-ae/)

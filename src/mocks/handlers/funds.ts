@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { MOVEMENT_STATUSES, REQUEST_TYPES, type FundsStatement, type FundsSummary } from '@/features/funds/types'
 import type { LocalizedText } from '@/lib/types'
 import { canSeeMatter, matterRef, typed } from '../access'
-import { addPayment, clientOfMatter, findMatter, invoiceBalance, isIssued, logInvoice, toInvoiceItem, toParty } from '../billing'
+import { addPayment, clientOfMatter, findMatter, invoiceBalance, isIssued, logInvoice, toInvoiceItem } from '../billing'
 import { db, persist } from '../db'
 import { nowIso, today } from '../db/clock'
 import { parseHundredths, sum, toMoney } from '../db/money'
@@ -13,6 +13,7 @@ import { fail, forbidden, guarded, INVALID, invalid, isOneOf, notFound, paginate
 import { financial } from '../idempotency'
 import { nextId } from '../ids'
 import { notify } from '../notify'
+import { toFirm, toParty } from '../parties'
 import { CLOSED_PERIOD, isClosed } from '../periods'
 import { normalize } from '../text'
 import { reasonError } from './clients'
@@ -117,7 +118,7 @@ function statementOf(user: DbUser, clientId: string, matterId: string, from: str
       balance += m.direction === 'in' ? m.amount : -m.amount
       return { ...toMovement(user, m), balance_after: toMoney(balance) }
     }),
-    firm: db.firm,
+    firm: toFirm(db.firm),
     prepared_at: nowIso(),
   }
 }

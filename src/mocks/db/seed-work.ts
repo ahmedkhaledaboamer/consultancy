@@ -1,11 +1,12 @@
 import type { TaskPriority, TaskStatus } from '@/features/tasks/types'
 import type { LocalizedText } from '@/lib/types'
+import { buyerOf } from '../parties'
 import { grossOf, makeLine, sumLines, timeValue, toDuration, type LineDraft } from '../lines'
 import { addDays } from './clock'
 import { standardRate } from './rates'
 import { seedDocuments } from './seed-documents'
-import type { DbMatter } from './types'
-import type { DbFundMovement, DbInvoice, DbLine, DbQuotation, DbTask, DbTimeEntry, WorkTables } from './types-work'
+import type { DbClient, DbMatter } from './types'
+import type { DbEInvoice, DbFundMovement, DbInvoice, DbLine, DbQuotation, DbTask, DbTimeEntry, WorkTables } from './types-work'
 
 // Tasks, time, billing and client funds of the demo. Everything is fictional, and the parts add up:
 // billed time is on a real invoice, and every fund balance is the sum of its movements.
@@ -155,7 +156,35 @@ const FEE_NAMES = {
 const monthName = (month: string, language: string) =>
   new Intl.DateTimeFormat(`${language}-AE-u-nu-latn-ca-gregory`, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`))
 
-function seedInvoices(now: string, matters: DbMatter[], rows: InvoiceRow[], timeEntries: DbTimeEntry[], expenses: WorkTables['expenses']): DbInvoice[] {
+/** The firm in the demo has started before it has to. */
+const E_INVOICE_START = 120
+/** Its provider, and its number there: the first ten digits of its TRN. */
+const VIA = { provider: 'Example E-Invoicing Provider', participant_id: '1000000000' }
+/** By days since the issue: what the first answer was, and whether it was put right afterwards. */
+const REJECTED: Record<number, { reason: LocalizedText; corrected: boolean }> = {
+  76: { reason: t('The tax registration number of the buyer does not match the register', 'رقم التسجيل الضريبي للمشتري لا يطابق السجل'), corrected: true },
+  36: { reason: t('The electronic address of the buyer was not found', 'لم يُعثر على العنوان الإلكتروني للمشتري'), corrected: false },
+}
+const [WAITING, NOT_SENT] = [24, 12]
+
+/** What people recorded about the e-invoice of an issued invoice. */
+function seedEInvoice(now: string, age: number, k: number, consumer: boolean): DbEInvoice {
+  if (age > E_INVOICE_START) return { exempt: 'before_start', attempts: [] }
+  if (consumer) return { exempt: 'consumer', attempts: [] }
+  if (age < NOT_SENT) return { exempt: null, attempts: [] }
+  const attempt = (sent: number, answer: 'accepted' | 'rejected' | null, reason: LocalizedText | null = null): DbEInvoice['attempts'][number] => {
+    const [sent_on, on] = [addDays(now, -sent), addDays(now, 1 - sent)]
+    return {
+      ...VIA, sent_on, reference: `PRV-${880_000 + k * 419 + sent}`, by: ACCOUNTANT, at: `${sent_on}T13:00:00+04:00`,
+      answer: answer && { outcome: answer, on, reason, by: ACCOUNTANT, at: `${on}T09:20:00+04:00` },
+    }
+  }
+  const rejected = REJECTED[age]
+  if (rejected) return { exempt: null, attempts: [attempt(age - 1, 'rejected', rejected.reason), ...(rejected.corrected ? [attempt(age - 5, 'accepted')] : [])] }
+  return { exempt: null, attempts: [attempt(age - 1, age === WAITING ? null : 'accepted')] }
+}
+
+function seedInvoices(now: string, matters: DbMatter[], rows: InvoiceRow[], timeEntries: DbTimeEntry[], expenses: WorkTables['expenses'], isConsumer: (clientId: string) => boolean): DbInvoice[] {
   const used = new Map<string, number>()
   let receipts = 0
   return rows.map(([m, age, aed, paidPercent, paidAfter, draft = false], k): DbInvoice => {
@@ -223,6 +252,7 @@ function seedInvoices(now: string, matters: DbMatter[], rows: InvoiceRow[], time
       lines,
       notes: NONE,
       quotation_id: null,
+      payment_means: 'bank_transfer',
       payments: paidPercent
         ? [{
             id: `RCT-${pad(++receipts)}`, paid_on, amount: (totals.total * paidPercent) / 100,
@@ -230,7 +260,7 @@ function seedInvoices(now: string, matters: DbMatter[], rows: InvoiceRow[], time
             by: ACCOUNTANT, movement_id: null,
           }]
         : [],
-      e_invoice: draft || age < 12 ? 'not_sent' : age < 40 ? 'pending' : k === 20 ? 'rejected' : 'accepted',
+      e_invoice: draft ? null : seedEInvoice(now, age, k, isConsumer(matter.client_id)),
       created_by,
       created_at: `${addDays(issued_on, -1)}T10:00:00+04:00`,
       issued_by: draft ? null : PARTNER,
@@ -336,12 +366,13 @@ function seedMovements(now: string, matters: DbMatter[], invoices: DbInvoice[]):
 
 // ---------------------------------------------------------------------------------------------
 
-export function seedWork(now: string, matters: DbMatter[], rows: InvoiceRow[]): WorkTables {
+export function seedWork(now: string, matters: DbMatter[], clients: DbClient[], rows: InvoiceRow[]): WorkTables {
+  const clientOf = (id: string) => clients.find((c) => c.id === id)!
   const timeEntries: DbTimeEntry[] = seedRecentTime(now, matters).map((entry, i) => ({ ...entry, id: `TIME-${pad(i + 1)}` }))
   const expenses: WorkTables['expenses'] = RECENT_EXPENSES.map(([m, age, aed, tax_category, description], i) => ({
     id: `EXP-${pad(i + 1)}`, matter_id: matters[m - 1]!.id, spent_on: addDays(now, -age), description, amount: aed * 100, tax_category, created_by: ACCOUNTANT,
   }))
-  const invoices = seedInvoices(now, matters, rows, timeEntries, expenses)
+  const invoices = seedInvoices(now, matters, rows, timeEntries, expenses, (id) => !buyerOf(clientOf(id)).in_business)
   const fundMovements = seedMovements(now, matters, invoices)
   const quotations = seedQuotations(now, matters, invoices)
   const tasks = seedTasks(now, matters)
@@ -359,14 +390,17 @@ export function seedWork(now: string, matters: DbMatter[], rows: InvoiceRow[]): 
   })
   const issued_on = addDays(now, -6)
   const creditNotes: WorkTables['creditNotes'] = [{
-    id: `CRN-${issued_on.slice(0, 4)}-0001`, invoice_id: credited.id, issued_on, lines: [line], ...sumLines([line]), by: PARTNER,
+    id: `CRN-${issued_on.slice(0, 4)}-0001`, invoice_id: credited.id, issued_on, kind: 'price_changed', occurred_on: addDays(now, -8), lines: [line], ...sumLines([line]), by: PARTNER,
+    e_invoice: { exempt: null, attempts: [] },
     reason: t('Time was charged twice for the same meeting', 'احتُسب وقت الاجتماع نفسه مرتين'),
   }]
   credited.log.push({ text: t('Credit note issued', 'صدر إشعار دائن'), by: PARTNER, at: `${issued_on}T12:00:00+04:00` })
 
   const firm: WorkTables['firm'] = {
     name: t('Epixaura Legal Consultancy', 'إبيكسورا للاستشارات القانونية'),
-    address: t('Office 000, Example Tower, Business Bay, Dubai, UAE', 'مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة'),
+    address: t('Office 000, Example Tower, Business Bay', 'مكتب 000، برج المثال، الخليج التجاري'),
+    city: t('Dubai', 'دبي'),
+    emirate: 'dubai',
     trn: '100000000000003',
     licence: '000000',
     phone: '+971 4 555 0000',
@@ -377,10 +411,15 @@ export function seedWork(now: string, matters: DbMatter[], rows: InvoiceRow[]): 
     },
     placeholder: true,
   }
-  for (const paper of [...invoices.filter((i) => !i.draft), ...creditNotes]) paper.firm = structuredClone(firm)
+  for (const paper of [...invoices.filter((i) => !i.draft), ...creditNotes]) {
+    const { matter_id } = 'invoice_id' in paper ? credited : paper
+    paper.firm = structuredClone(firm)
+    paper.buyer = buyerOf(clientOf(matters.find((m) => m.id === matter_id)!.client_id))
+  }
 
   return {
     firm,
+    eInvoicing: { ...VIA, starts_on: addDays(now, -E_INVOICE_START), send_within_days: 14 },
     taxCategories: [
       { code: 'standard', name: t('Standard rate', 'النسبة الأساسية'), rate: '5.00' },
       { code: 'zero', name: t('Zero rate', 'نسبة الصفر'), rate: '0.00' },

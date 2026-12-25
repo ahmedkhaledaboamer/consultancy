@@ -45,6 +45,10 @@ export async function become(page: Page, role: 'Partner' | 'Legal consultant' | 
   await expect(page.getByRole('combobox', { name: 'Demo role' })).toContainText(role)
 }
 
+/** A calendar day in Dubai, counted from today. */
+export const inDays = (days: number) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(new Date(Date.now() + days * 86_400_000))
+
 /** Asks the mock API from inside the page, for numbers that depend on today's date. */
 export const ask = <T>(page: Page, path: string) =>
   page.evaluate(async (url) => ((await (await fetch(url)).json()) as { data: unknown }).data, `/api/v1${path}`) as Promise<T>

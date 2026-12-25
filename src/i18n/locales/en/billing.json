@@ -1,7 +1,7 @@
 {
   "title": "Billing",
   "description": "Quotations, invoices, payments and credit notes of the firm.",
-  "tabs": { "label": "Billing sections", "invoices": "Invoices", "quotations": "Quotations", "expenses": "Expenses", "credits": "Credit notes", "aging": "Aging" },
+  "tabs": { "label": "Billing sections", "invoices": "Invoices", "quotations": "Quotations", "expenses": "Expenses", "credits": "Credit notes", "eInvoices": "E-invoices", "aging": "Aging" },
   "fields": {
     "number": "Number",
     "client": "Client",
@@ -9,7 +9,7 @@
     "issued": "Issue date",
     "due": "Due date",
     "supply": "Supply date",
-    "supplyHint": "The date the services were completed.",
+    "supplyHint": "The date the services were completed, or of a payment that came first.",
     "terms": "Payment terms (days)",
     "status": "Status",
     "eInvoice": "E-invoice",
@@ -19,6 +19,8 @@
     "reason": "Reason",
     "reference": "Reference",
     "method": "Method",
+    "paymentMeans": "Payment method",
+    "paymentMeansHint": "How the client is asked to pay. The e-invoice needs it.",
     "amount": "Amount",
     "date": "Date",
     "paidOn": "Payment date",
@@ -41,11 +43,12 @@
     "cancelled": "Cancelled"
   },
   "eInvoice": {
+    "not_required": "Not required",
     "not_sent": "Not sent",
     "pending": "Pending",
     "accepted": "Accepted",
     "rejected": "Rejected",
-    "hint": "Example status only. This system is not connected to the tax authority."
+    "hint": "People record it by hand. This system is not connected to the tax authority."
   },
   "method": { "bank_transfer": "Bank transfer", "cheque": "Cheque", "card": "Card", "cash": "Cash", "client_funds": "Client funds" },
   "summary": {
@@ -160,7 +163,18 @@
     "confirmDescription": "It is locked at once and lowers the balance of the invoice.",
     "empty": "No credit notes yet.",
     "number": "Credit note",
-    "nothing": "Enter an amount on at least one line."
+    "nothing": "Enter an amount on at least one line.",
+    "kindLabel": "What is corrected",
+    "occurred": "Date of the change",
+    "occurredHint": "The time limit for sending the credit note counts from this day.",
+    "kind": {
+      "price_changed": "The agreed price changed",
+      "tax_error": "VAT was charged or treated wrongly",
+      "cancelled": "The service was cancelled",
+      "returned": "The fee was given back, in full or in part",
+      "supply_changed": "The nature of the service changed",
+      "volume_discount": "Discount for volume"
+    }
   },
   "quotation": {
     "one": "Quotation",
@@ -244,6 +258,8 @@
     "swift": "SWIFT",
     "notes": "Notes",
     "reason": "Reason for the credit",
+    "invoicedValue": "Invoiced value before VAT",
+    "correctValue": "Correct value before VAT",
     "placeholder": "Sample document. The supplier’s tax number, address and bank details are placeholders.",
     "receivedFrom": "Received from",
     "amountReceived": "Amount received",

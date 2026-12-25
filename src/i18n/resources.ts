@@ -14,6 +14,7 @@ import arCases from './locales/ar/cases.json'
 import arDeadlines from './locales/ar/deadlines.json'
 import arHearings from './locales/ar/hearings.json'
 import arAccounting from './locales/ar/accounting.json'
+import arEInvoicing from './locales/ar/einvoicing.json'
 import arHr from './locales/ar/hr.json'
 import arPortal from './locales/ar/portal.json'
 import arSettings from './locales/ar/settings.json'
@@ -33,6 +34,7 @@ import enCases from './locales/en/cases.json'
 import enDeadlines from './locales/en/deadlines.json'
 import enHearings from './locales/en/hearings.json'
 import enAccounting from './locales/en/accounting.json'
+import enEInvoicing from './locales/en/einvoicing.json'
 import enHr from './locales/en/hr.json'
 import enPortal from './locales/en/portal.json'
 import enSettings from './locales/en/settings.json'
@@ -44,12 +46,12 @@ export const resources = {
     common: enCommon, auth: enAuth, dashboard: enDashboard, clients: enClients, conflicts: enConflicts, matters: enMatters,
     billing: enBilling, documents: enDocuments, funds: enFunds, tasks: enTasks, time: enTime,
     advocates: enAdvocates, cases: enCases, deadlines: enDeadlines, hearings: enHearings,
-    accounting: enAccounting, hr: enHr, portal: enPortal, settings: enSettings,
+    accounting: enAccounting, einvoicing: enEInvoicing, hr: enHr, portal: enPortal, settings: enSettings,
   },
   ar: {
     common: arCommon, auth: arAuth, dashboard: arDashboard, clients: arClients, conflicts: arConflicts, matters: arMatters,
     billing: arBilling, documents: arDocuments, funds: arFunds, tasks: arTasks, time: arTime,
     advocates: arAdvocates, cases: arCases, deadlines: arDeadlines, hearings: arHearings,
-    accounting: arAccounting, hr: arHr, portal: arPortal, settings: arSettings,
+    accounting: arAccounting, einvoicing: arEInvoicing, hr: arHr, portal: arPortal, settings: arSettings,
   },
 } as const

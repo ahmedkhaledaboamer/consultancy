@@ -1,0 +1,64 @@
+{
+  "one": { "invoice": "E-invoice of invoice", "credit_note": "E-invoice of credit note" },
+  "kind": { "invoice": "Invoice", "credit_note": "Credit note" },
+  "notice": "Nothing is sent from here",
+  "noticeText": "This system is not connected to a service provider or to the tax authority. Send each document on the pages of your provider, then record here what was sent and what came back.",
+  "start": {
+    "none": "No start date is set yet, so no document needs an e-invoice.",
+    "ahead": "Documents issued from {{date}} on need an e-invoice. Earlier ones do not.",
+    "settings": "Open the settings"
+  },
+  "list": {
+    "search": "Search by number, client or reference", "allStatuses": "All statuses", "allKinds": "Invoices and credit notes", "late": "Late", "only": "Show only", "empty": "No e-invoices here."
+  },
+  "fields": {
+    "number": "Number", "kind": "Document", "client": "Client", "issued": "Issue date", "status": "Status", "sendBy": "Send by", "sent": "Sent", "total": "Total",
+    "supply": "Supply date", "due": "Due date", "payment": "Payment method", "corrects": "Invoice it corrects", "occurred": "Date of the change", "correction": "What is corrected", "marks": "Marked as",
+    "matter": "Matter", "provider": "Service provider", "name": "Name", "address": "Address", "city": "City", "subdivision": "Emirate or state", "country": "Country",
+    "trn": "TRN", "licence": "Trade licence number", "electronicAddress": "Electronic address", "reference": "Number at the provider"
+  },
+  "state": {
+    "consumer": "No e-invoice is needed, because the client is a private person. If the client buys for a business, correct the client's details. That counts for documents issued afterwards.",
+    "before_start": "No e-invoice is needed, because this was issued before the firm started with e-invoices.",
+    "not_sent": "Send it by {{date}}.",
+    "late": "It should have been sent by {{date}}.",
+    "pending": "Sent on {{date}}. No answer has been recorded yet.",
+    "accepted": "Accepted on {{date}}.",
+    "rejected": "Rejected on {{date}}. Put right what the answer names, then send it again.",
+    "invoiceFirst": "The e-invoice of the invoice has to be accepted before this one can be sent."
+  },
+  "missing": {
+    "title": "Some details are missing, so this cannot be sent yet", "seller": "The firm", "buyer": "The client",
+    "address": "address", "city": "city", "subdivision": "emirate or state", "separator": ", ",
+    "editBuyer": "Edit the client", "editSeller": "Edit the firm", "ask": "Ask somebody who may change these details."
+  },
+  "pdf": {
+    "offNetwork": "The client has no e-invoicing number yet. Give the client the PDF as well.",
+    "abroad": "The client is outside the UAE. Give the client the PDF as well.",
+    "open": "Open the print view"
+  },
+  "placeholder": "Some details of the firm are stand-ins. Replace them before anything is really sent.",
+  "document": "The document",
+  "seller": "Seller",
+  "buyer": "Buyer",
+  "marks": { "free_zone": "Client in a free zone", "continuous_supply": "Continuous service", "export": "Service exported" },
+  "lines": {
+    "title": "What is sent", "note": "General words only. What was done for the client is confidential and stays out. The PDF has the full text.",
+    "item": "Item", "quantity": "Quantity", "price": "Unit price", "discount": "Discount", "net": "Net", "vat": "VAT", "total": "Total", "hours": "hours"
+  },
+  "attempts": {
+    "title": "Sent and answered", "none": "Nothing has been recorded yet.", "sent": "Sent on {{date}}", "waiting": "No answer yet",
+    "accepted": "Accepted on {{date}}", "rejected": "Rejected on {{date}}", "by": "Recorded by {{name}}, {{at}}"
+  },
+  "actions": {
+    "openInvoice": "Open the invoice", "openCreditNote": "Open the credit note", "send": "Record as sent", "answer": "Record the answer", "correct": "Correct the answer"
+  },
+  "sendDialog": {
+    "title": "Record {{number}} as sent", "text": "Do this after you have sent it on the pages of your provider. Nothing is sent from here.",
+    "date": "Date sent", "referenceHint": "The number the provider gave it.", "done": "Recorded as sent."
+  },
+  "answerDialog": {
+    "title": "Record the answer for {{number}}", "text": "Copy what the pages of your provider show.", "outcome": "Answer", "accepted": "Accepted", "rejected": "Rejected",
+    "date": "Date of the answer", "reason": "Reason given", "reasonHint": "At least 10 characters.", "save": "Record answer", "done": "Answer recorded."
+  }
+}

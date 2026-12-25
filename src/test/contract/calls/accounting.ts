@@ -1,7 +1,7 @@
 import { db } from '@/mocks/db'
 import { addDays, today } from '@/mocks/db/clock'
 import { shiftMonth } from '@/mocks/periods'
-import { as, send, sendTwice, upload } from '../harness'
+import { as, INVOICE, send, sendTwice, upload } from '../harness'
 
 const REASON = 'Booked on the wrong account'
 const entry = {
@@ -12,6 +12,12 @@ const expense = {
   date: today(), payee: 'Sample Stationery LLC', description: 'Paper and folders', account_id: 'ACC-5230', paid_from: 'ACC-1120', reference: 'BILL-204', net: '320.00',
   tax_category: 'standard', receipt: null,
 }
+
+const bill = {
+  supplier: 'Sample Print LLC', trn: '100999999900003', number: 'SP-1', issued_on: today(), due_on: addDays(today(), 30), net: '200.00', tax_category: 'standard', vat: '',
+  file: null,
+}
+const cost = { date: today(), description: 'Printing', account_id: 'ACC-5230', paid_from: 'ACC-1110', reference: 'FT-9001' }
 
 export default async function accounting() {
   await send('listAccounts')
@@ -51,8 +57,8 @@ export default async function accounting() {
   await send('reverseJournalEntry', { ...drafted, body: { date: today(), reason: REASON } })
   await send('reverseJournalEntry', { ...drafted, body: { date: today(), reason: REASON }, status: 409 })
   await send('getJournalEntry', drafted)
-  await send('getJournalEntry', { path: { id: 'AJ-INV-2026-0028' } })
-  await send('reverseJournalEntry', { path: { id: 'AJ-INV-2026-0028' }, body: { date: today(), reason: REASON }, status: 409 })
+  await send('getJournalEntry', { path: { id: `AJ-${INVOICE}` } })
+  await send('reverseJournalEntry', { path: { id: `AJ-${INVOICE}` }, body: { date: today(), reason: REASON }, status: 409 })
   const other = await send<{ id: string }>('createJournalEntry', { body: entry })
   await send('removeJournalEntry', { path: { id: other.id } })
   await send('listJournalEntries', { query: { search: 'inv', status: 'posted', source: 'invoice', account: 'ACC-4100', from: '2026-01-01', to: today(), sort: '-total' } })
@@ -60,16 +66,37 @@ export default async function accounting() {
 
   await send('listOfficeExpenses', { query: { search: 'oex', status: 'recorded', account: 'ACC-5230', sort: 'payee' } })
   await send('previewOfficeExpense', { body: { date: today(), net: '320.00', tax_category: 'standard' } })
-  const cost = await sendTwice<{ id: string }>('createOfficeExpense', { body: { ...expense, receipt: await upload('receipt.pdf') } })
-  await send('downloadExpenseReceipt', { path: { id: cost.id } })
-  db.officeExpenses.find((row) => row.id === cost.id)!.receipt!.key = 'lost'
-  await send('downloadExpenseReceipt', { path: { id: cost.id }, status: 410 })
+  await send('previewOfficeExpense', { body: { date: today(), net: '320.00', tax_category: 'standard', vat: '16.01' } })
+  const spent = await sendTwice<{ id: string }>('createOfficeExpense', { body: { ...expense, receipt: await upload('receipt.pdf') } })
+  await send('downloadExpenseReceipt', { path: { id: spent.id } })
+  db.officeExpenses.find((row) => row.id === spent.id)!.receipt!.key = 'lost'
+  await send('downloadExpenseReceipt', { path: { id: spent.id }, status: 410 })
   await send('downloadExpenseReceipt', { path: { id: 'OEX-0001' }, status: 404 })
-  await send('reverseOfficeExpense', { path: { id: cost.id }, body: { reason: 'no' }, status: 422 })
-  await send('reverseOfficeExpense', { path: { id: cost.id }, body: { reason: REASON } })
-  await send('reverseOfficeExpense', { path: { id: cost.id }, body: { reason: REASON }, status: 409 })
+  await send('reverseOfficeExpense', { path: { id: spent.id }, body: { reason: 'no' }, status: 422 })
+  await send('reverseOfficeExpense', { path: { id: spent.id }, body: { reason: REASON } })
+  await send('reverseOfficeExpense', { path: { id: spent.id }, body: { reason: REASON }, status: 409 })
   await send('listOfficeExpenses', { query: { status: 'reversed' } })
   await send('listOfficeExpenses', { query: { per_page: 100 } })
+
+  await send('listSupplierInvoices', { query: { search: 'example', status: 'overdue', sort: 'due_on' } })
+  await send('listSupplierInvoices', { query: { per_page: 100 } })
+  const came = await sendTwice<{ id: string }>('createSupplierInvoice', { body: { ...bill, file: await upload('invoice.pdf') } })
+  const supplied = { path: { id: came.id } }
+  await send('createSupplierInvoice', { body: bill, status: 422 })
+  await send('updateSupplierInvoice', { ...supplied, body: { ...bill, vat: '12.00' }, status: 422 })
+  await send('updateSupplierInvoice', { ...supplied, body: { ...bill, vat: '10.01' } })
+  await send('downloadSupplierInvoiceFile', supplied)
+  await send('paySupplierInvoice', { ...supplied, body: { ...cost, date: addDays(today(), 1) }, status: 422 })
+  const paid = await sendTwice<{ expense_id: string }>('paySupplierInvoice', { ...supplied, body: cost })
+  await send('updateSupplierInvoice', { ...supplied, body: bill, status: 409 })
+  await send('refuseSupplierInvoice', { ...supplied, body: { reason: REASON }, status: 409 })
+  await send('listOfficeExpenses', { query: { search: 'sample print' } })
+  await send('reverseOfficeExpense', { path: { id: paid.expense_id }, body: { reason: REASON } })
+  await send('refuseSupplierInvoice', { ...supplied, body: { reason: 'no' }, status: 422 })
+  await send('refuseSupplierInvoice', { ...supplied, body: { reason: REASON } })
+  db.supplierInvoices.find((row) => row.id === came.id)!.file!.key = 'lost'
+  await send('downloadSupplierInvoiceFile', { ...supplied, status: 410 })
+  await send('downloadSupplierInvoiceFile', { path: { id: 'SIN-0002' }, status: 404 })
 
   const range = { from: `${today().slice(0, 4)}-01-01`, to: today() }
   for (const name of ['trial-balance', 'profit-loss', 'balance-sheet', 'vat', 'reconciliation']) {

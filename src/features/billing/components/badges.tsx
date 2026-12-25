@@ -1,5 +1,5 @@
 import {
-  BanIcon, CircleCheckIcon, CircleDashedIcon, CircleXIcon, ClockAlertIcon, FilePenIcon, HourglassIcon, ReceiptTextIcon, SendIcon, Undo2Icon,
+  BanIcon, CircleCheckIcon, CircleDashedIcon, CircleMinusIcon, CircleXIcon, ClockAlertIcon, FilePenIcon, HourglassIcon, ReceiptTextIcon, SendIcon, Undo2Icon,
   type LucideIcon,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -24,6 +24,7 @@ export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
 }
 
 const E_INVOICE: Record<EInvoiceStatus, Look> = {
+  not_required: { tone: 'neutral', icon: CircleMinusIcon },
   not_sent: { tone: 'neutral', icon: CircleDashedIcon },
   pending: { tone: 'warning', icon: HourglassIcon },
   accepted: { tone: 'success', icon: CircleCheckIcon },

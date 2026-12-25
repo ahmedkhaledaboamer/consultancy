@@ -3,6 +3,7 @@ import type { LocalizedText } from '@/lib/types'
 import { matterTitle, person } from './access'
 import { db } from './db'
 import type { DbClient, DbMatter } from './db/types'
+import { fullAddress } from './parties'
 
 interface Template extends TemplateSummary {
   title: string
@@ -84,7 +85,7 @@ export function mergeTemplate(template: Pick<Template, 'language' | 'title' | 'p
   const { client, matter, date } = source
   const values: Record<string, string | null> = {
     client_name: client?.name[language] ?? null,
-    client_address: client?.address[language] ?? null,
+    client_address: client ? fullAddress(client)[language] : null,
     matter_title: matter ? matterTitle(matter)[language] : null,
     matter_id: matter?.id ?? null,
     lead_name: matter ? person(matter.lawyer_id).name[language] : null,

@@ -84,6 +84,14 @@ export const handoffParts = (): Record<string, string> => ({
     ['any issued state', 'credited or paid', 'createCreditNote', 'When nothing is left to pay: `credited` if nothing was paid, otherwise `paid`.'],
     ['issued or partially_paid', 'overdue', '', 'The day after the due date, while there is a balance.'],
   ]),
+  'e-invoice-transitions': steps([
+    ['–', 'not_sent', 'issueInvoice', 'The start date has come, and the client is a company or a person in business.'],
+    ['–', 'not_required', 'issueInvoice', 'The client is a private person, or the start date has not come. This never changes afterwards.'],
+    ['–', 'not_sent or not_required', 'createCreditNote', 'It follows its invoice.'],
+    ['not_sent or rejected', 'pending', 'recordEInvoiceSent', 'No detail of the two sides is missing. For a credit note, the e-invoice of its invoice is accepted.'],
+    ['pending', 'accepted or rejected', 'recordEInvoiceAnswer', 'With the day of the answer. A rejection has a reason.'],
+    ['accepted or rejected', 'rejected or accepted', 'recordEInvoiceAnswer', 'To correct a mistake, until a credit note for the invoice has been sent.'],
+  ]),
   'quotation-transitions': steps([
     ['–', 'draft', 'createQuotation', 'At least one line.'],
     ['draft', 'sent', 'sendQuotation', 'Still valid.'],
@@ -136,6 +144,12 @@ export const handoffParts = (): Record<string, string> => ({
   'expense-transitions': steps([
     ['–', 'recorded', 'createOfficeExpense', 'A day in an open month, not in the future. It is in the books at once.'],
     ['recorded', 'reversed', 'reverseOfficeExpense', 'Once, with a reason. The reversal is dated today.'],
+  ]),
+  'supplier-invoice-transitions': steps([
+    ['–', 'open', 'createSupplierInvoice', 'The supplier has no other invoice with this number that was not refused.'],
+    ['open', 'paid', 'paySupplierInvoice', 'A day in an open month, not in the future and not before the invoice. It makes an office expense.'],
+    ['open', 'refused', 'refuseSupplierInvoice', 'With a reason. Final.'],
+    ['paid', 'open', 'reverseOfficeExpense', 'The office expense that paid it is reversed.'],
   ]),
   'month-transitions': steps([
     ['open', 'closed', 'closeAccountingMonth', 'It has ended and follows the last closed month. It has no draft entries, and its payroll is approved if there is one.'],

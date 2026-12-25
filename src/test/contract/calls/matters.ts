@@ -1,4 +1,5 @@
-import { as, send } from '../harness'
+import { db } from '@/mocks/db'
+import { as, HIDDEN_MATTER, numbered, send } from '../harness'
 
 const NOTE = 'Everything is finished'
 const party = { role: 'opponent', relation: null, type: 'company', name_en: 'Sample Opponent LLC', name_ar: '', identifier: '', phone: '', email: '' }
@@ -33,12 +34,12 @@ export default async function matters() {
   await send('updateMatter', { path: { id }, body: { confidential: false }, status: 409 })
   await send('changeMatterStatus', { path: { id }, body: { status: 'active' }, status: 409 })
   await send('addMatterParty', { path: { id }, body: party, status: 409 })
-  await send('updateMatterParty', { path: { id: 'MAT-2025-001', partyId: 'PTY-001' }, body: party, status: 409 })
-  await send('removeMatterParty', { path: { id: 'MAT-2025-001', partyId: 'PTY-001' }, status: 409 })
+  await send('updateMatterParty', { path: { id: numbered(db.matters, '-001'), partyId: 'PTY-001' }, body: party, status: 409 })
+  await send('removeMatterParty', { path: { id: numbered(db.matters, '-001'), partyId: 'PTY-001' }, status: 409 })
 
   as('consultant')
   // Confidential, and this consultant does not work on it.
-  const hidden = { id: 'MAT-2026-033' }
+  const hidden = { id: HIDDEN_MATTER }
   await send('getMatter', { path: hidden, status: 403 })
   await send('listMatterActivity', { path: hidden, status: 403 })
   await send('changeMatterStatus', { path: hidden, body: { status: 'on_hold' }, status: 403 })

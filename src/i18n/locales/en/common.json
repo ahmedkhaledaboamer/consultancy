@@ -147,6 +147,15 @@
     "reason": "Reason",
     "reasonHint": "At least 10 characters. It is kept in the history."
   },
+  "emirates": {
+    "abu_dhabi": "Abu Dhabi",
+    "ajman": "Ajman",
+    "dubai": "Dubai",
+    "fujairah": "Fujairah",
+    "ras_al_khaimah": "Ras Al Khaimah",
+    "sharjah": "Sharjah",
+    "umm_al_quwain": "Umm Al Quwain"
+  },
   "files": {
     "hint": "PDF, Word, PNG or JPEG, up to 10 MB",
     "remove": "Remove file",
@@ -179,6 +188,7 @@
     "phone": "Enter a valid phone number, such as +971 50 555 0100.",
     "contactWay": "Enter a phone number or an email.",
     "trn": "A TRN has 15 digits.",
+    "tenDigits": "This number has 10 digits.",
     "money": "Enter an amount above zero with up to 2 decimals.",
     "percent": "Enter a percentage from 0.01 to 100.",
     "percentTotal": "Ownership adds up to more than 100%.",

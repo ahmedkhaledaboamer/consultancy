@@ -10,6 +10,7 @@ import { sum, toMoney } from './db/money'
 import type { DbUser } from './db/types'
 import type { DbAdjustment, DbEmployee, DbEmployeeDocument, DbLeave, DbPayroll, DbPayrollLine } from './db/types-office'
 import { can } from './http'
+import { toFirm } from './parties'
 import { lastDay } from './periods'
 
 // Employees, leave and payroll. A salary leaves this file only through toSalary, toPayroll and toPayslip.
@@ -205,5 +206,5 @@ export function toPayslip(p: DbPayroll, employeeId: string): Payslip | null {
   const line = isFinal(p) ? p.lines.find((l) => l.employee_id === employeeId) : undefined
   if (!line) return null
   const e = findEmployee(employeeId)!
-  return { ...toLine(line), id: p.id, month: p.month, title: accountOf(e)?.title ?? e.title, joined_on: e.joined_on, paid_on: p.paid?.on ?? null, firm: db.firm }
+  return { ...toLine(line), id: p.id, month: p.month, title: accountOf(e)?.title ?? e.title, joined_on: e.joined_on, paid_on: p.paid?.on ?? null, firm: toFirm(db.firm) }
 }

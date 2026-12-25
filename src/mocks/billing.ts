@@ -1,17 +1,18 @@
 import {
-  DISCOUNT_TYPES, LINE_KINDS, type BillableItem, type CreditNote, type CreditNoteItem, type Expense, type FirmProfile, type Invoice,
-  type InvoiceItem, type InvoiceLine, type InvoiceStatus, type Party, type Payment, type Quotation, type QuotationItem,
-  type QuotationStatus, type Totals,
+  DISCOUNT_TYPES, LINE_KINDS, type BillableItem, type CreditNote, type CreditNoteItem, type Expense, type Invoice, type InvoiceItem,
+  type InvoiceLine, type InvoiceStatus, type Payment, type Quotation, type QuotationItem, type QuotationStatus, type Totals,
 } from '@/features/billing/types'
 import type { LocalizedText } from '@/lib/types'
 import { canSeeMatter, matterRef, person, typed } from './access'
 import { db } from './db'
 import { addDays, daysBetween, today } from './db/clock'
 import { parseHundredths, sum, toMoney } from './db/money'
-import type { DbClient, DbMatter, DbUser } from './db/types'
+import type { DbMatter, DbUser } from './db/types'
 import type { DbCreditNote, DbExpense, DbInvoice, DbLine, DbQuotation } from './db/types-work'
+import { invoiceEStatus, statusOf } from './e-invoice-status'
 import { can, INVALID, isOneOf, REQUIRED, text } from './http'
 import { discountOf, grossOf, makeLine, sumLines, toDuration, type LineDraft } from './lines'
+import { toFirm, toParty } from './parties'
 import { rateOn } from './tax-rates'
 import { entryValue, invoiceWith } from './time'
 
@@ -26,6 +27,8 @@ const canName = (user: DbUser, matterId: string) => canSeeMatter(user, findMatte
 // Invoice figures. Every screen, the dashboard and the client pages use these and nothing else.
 
 export const isIssued = (i: DbInvoice) => !i.draft && !i.cancelled
+/** For VAT a supply is never later than its invoice. */
+export const taxDate = (i: DbInvoice) => (i.supply_date < i.issued_on ? i.supply_date : i.issued_on)
 export const paidOn = (i: DbInvoice) => sum(i.payments.map((p) => p.amount))
 export const creditNotesOf = (i: DbInvoice) => db.creditNotes.filter((note) => note.invoice_id === i.id)
 export const creditedOn = (i: DbInvoice) => sum(creditNotesOf(i).map((note) => note.total))
@@ -219,25 +222,18 @@ export function toTotals(lines: DbLine[]): Totals {
 // ---------------------------------------------------------------------------------------------
 // What the API sends
 
-/** Issued papers keep the details of their day, also when those were stand-ins. A draft has none yet. */
-export const firmOf = (row: { firm?: FirmProfile }): FirmProfile => row.firm ?? db.firm
-
-export const toParty = (client: DbClient): Party => ({
-  id: client.id, name: client.name, address: client.address, trn: client.company?.trn ?? null,
-})
-
 export function toInvoiceItem(user: DbUser, i: DbInvoice): InvoiceItem {
-  const { id, name } = clientOfMatter(i.matter_id)
+  const client = clientOfMatter(i.matter_id)
   const status = invoiceStatus(i)
   return {
     id: i.id,
-    client: { id, name },
+    client: { id: client.id, name: client.name },
     matter: matterRef(user, i.matter_id),
     issued_on: i.draft ? null : i.issued_on,
     due_on: i.draft ? null : i.due_on,
     days_overdue: status === 'overdue' ? daysBetween(i.due_on, today()) : 0,
     status,
-    e_invoice: i.e_invoice,
+    e_invoice: invoiceEStatus(i, client),
     total: toMoney(i.total),
     balance: toMoney(invoiceBalance(i)),
   }
@@ -252,23 +248,29 @@ export function toCreditNoteItem(user: DbUser, note: DbCreditNote): CreditNoteIt
   const invoice = db.invoices.find((i) => i.id === note.invoice_id)!
   const { id, name } = clientOfMatter(invoice.matter_id)
   return {
-    id: note.id, invoice_id: note.invoice_id, client: { id, name }, issued_on: note.issued_on,
-    reason: canName(user, invoice.matter_id) ? note.reason : null,
+    id: note.id, invoice_id: note.invoice_id, client: { id, name }, issued_on: note.issued_on, kind: note.kind,
+    reason: canName(user, invoice.matter_id) ? note.reason : null, e_invoice: statusOf(note.e_invoice),
     net: toMoney(note.net), vat: toMoney(note.vat), total: toMoney(note.total),
   }
 }
 
 export function toCreditNote(user: DbUser, note: DbCreditNote): CreditNote {
   const invoice = db.invoices.find((i) => i.id === note.invoice_id)!
+  const notes = creditNotesOf(invoice)
+  // A second note starts from what the first one left.
+  const invoiced = invoice.net - sum(notes.slice(0, notes.indexOf(note)).map((earlier) => earlier.net))
   return {
     ...toCreditNoteItem(user, note),
-    client: toParty(clientOfMatter(invoice.matter_id)),
+    client: toParty(clientOfMatter(invoice.matter_id), note),
     matter: matterRef(user, invoice.matter_id),
     invoice_issued_on: invoice.issued_on,
+    occurred_on: note.occurred_on,
+    invoiced_net: toMoney(invoiced),
+    correct_net: toMoney(invoiced - note.net),
     lines: note.lines.map((l) => toLine(l, canName(user, invoice.matter_id))),
     totals: toTotals(note.lines),
     issued_by: person(note.by),
-    firm: firmOf(note),
+    firm: toFirm(note.firm ?? db.firm),
   }
 }
 
@@ -280,9 +282,10 @@ export function toInvoice(user: DbUser, i: DbInvoice): Invoice {
   const owed = owedToClient(i)
   return {
     ...toInvoiceItem(user, i),
-    client: toParty(clientOfMatter(i.matter_id)),
+    client: toParty(clientOfMatter(i.matter_id), i),
     supply_date: i.supply_date,
     payment_terms_days: i.terms_days,
+    payment_means: i.payment_means,
     notes: visible ? i.notes : { en: '', ar: '' },
     quotation_id: i.quotation_id,
     lines: i.lines.map((l) => toLine(l, visible)),
@@ -296,7 +299,7 @@ export function toInvoice(user: DbUser, i: DbInvoice): Invoice {
     created_at: i.created_at,
     issued_by: i.issued_by ? person(i.issued_by) : null,
     cancelled: i.cancelled && { ...i.cancelled, by: person(i.cancelled.by), reason: visible ? i.cancelled.reason : { en: '', ar: '' } },
-    firm: firmOf(i),
+    firm: toFirm(i.firm ?? db.firm),
     activity: i.log
       .map((entry, n) => ({ id: `${i.id}-${n}`, description: entry.text, actor: person(entry.by).name, created_at: entry.at }))
       .toReversed(),

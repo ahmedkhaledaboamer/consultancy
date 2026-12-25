@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { PaperclipIcon, PlusIcon, Undo2Icon } from 'lucide-react'
 import { useState } from 'react'
-import { FormProvider, useForm, useFormContext, useWatch } from 'react-hook-form'
+import { FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -20,16 +20,16 @@ import { Button } from '@/components/ui/button'
 import { useCan } from '@/features/auth/hooks'
 import { useTaxOptions } from '@/features/billing/use-tax-options'
 import { dubaiToday } from '@/lib/today'
-import { useDebounced } from '@/lib/use-debounced'
 import { useDownload } from '@/lib/use-download'
 import { useFormSubmit } from '@/lib/use-form-submit'
 import { useFormat } from '@/lib/use-format'
 import { useList } from '@/lib/use-list-state'
 import { money, requiredDate, requiredText, text } from '@/lib/validation'
 import { accountingApi } from '../api'
-import { useCreateExpense, useExpensePreview, useOfficeExpenses, useReverseExpense } from '../hooks'
+import { useCreateExpense, useOfficeExpenses, useReverseExpense } from '../hooks'
 import type { OfficeExpense, StoredFile } from '../types'
 import { useAccountOptions } from '../use-accounts'
+import { ExpenseTotals } from './expense-totals'
 
 const FILTERS = ['search', 'status', 'account'] as const
 
@@ -47,10 +47,15 @@ export function OfficeExpensesPanel() {
     {
       id: 'payee', meta: { label: t('expenses.payee') }, enableSorting: true,
       cell: ({ row: { original } }) => (
-        <span className="grid whitespace-normal">
+        <span className="grid justify-items-start whitespace-normal">
           <bdi className="font-medium">{original.payee}</bdi>
           <bdi className="text-muted-foreground">{format.text(original.description)}</bdi>
           <span className="text-muted-foreground"><Ref>{original.id}</Ref></span>
+          {original.supplier_invoice && (
+            <Link to={`/accounting?tab=supplier-invoices&search=${original.supplier_invoice.id}`} className="justify-self-start text-primary underline-offset-4 hover:underline">
+              {t('expenses.fromInvoice', { number: `\u2066${original.supplier_invoice.number}\u2069` })}
+            </Link>
+          )}
         </span>
       ),
     },
@@ -135,7 +140,7 @@ function ReverseDialog({ expense, onClose }: { expense: OfficeExpense; onClose: 
   return (
     <ReasonDialog
       title={t('expenses.reverseTitle')}
-      description={t('expenses.reverseText')}
+      description={[t('expenses.reverseText'), expense.supplier_invoice && t('expenses.reverseOpens')].filter(Boolean).join(' ')}
       submit={t('expenses.reverseAction')}
       destructive
       onSubmit={async (reason) => {
@@ -179,31 +184,9 @@ function ExpenseDialog({ onClose }: { onClose: () => void }) {
           <MoneyField name="net" label={t('expenses.net')} />
           <SelectField name="tax_category" label={t('expenses.tax')} options={taxes} />
         </div>
-        <ExpenseTotals />
+        <ExpenseTotals date="date" />
         <FileField name="receipt" label={t('expenses.receipt')} optional />
       </FormDialog>
     </FormProvider>
-  )
-}
-
-/** VAT and total as the API works them out, for the rate in force on the date. */
-function ExpenseTotals() {
-  const { t } = useTranslation('accounting')
-  const format = useFormat()
-  const { control } = useFormContext<{ date: string; net: string; tax_category: string }>()
-  const [date, net, tax_category] = useWatch({ control, name: ['date', 'net', 'tax_category'] })
-  const settled = JSON.parse(useDebounced(JSON.stringify({ date, net: net.trim(), tax_category }), 300)) as { date: string; net: string; tax_category: string }
-  const ready = settled.date !== '' && settled.tax_category !== '' && money.safeParse(settled.net).success
-  const { data } = useExpensePreview(settled, ready)
-  return (
-    <div role="status" className="rounded-lg border bg-muted/50 p-3 text-sm">
-      {ready && data ? (
-        <dl className="grid gap-1.5">
-          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">{t('expenses.vat')} <Ref>{format.number(data.tax_rate)}%</Ref></dt><dd><Money value={data.vat} /></dd></div>
-          <div className="flex justify-between gap-4 font-medium"><dt>{t('expenses.total')}</dt><dd><Money value={data.total} /></dd></div>
-        </dl>
-      ) : <p className="text-muted-foreground">{t('expenses.pendingTotals')}</p>}
-      <p className="mt-2 text-xs text-muted-foreground">{t('expenses.vatHint')}</p>
-    </div>
   )
 }

@@ -44,6 +44,9 @@ tags:
   - name: billing
     x-displayName: Billing
     description: Invoices, payments, credit notes, quotations and expenses. Every total is calculated by the server in whole fils, with VAT rounded for each line.
+  - name: einvoicing
+    x-displayName: E-invoicing
+    description: "Issued invoices and credit notes as e-invoices of the UAE: what has to be sent, what was sent, and what came back. People record every step by hand, after they did it on the pages of their service provider. Nothing is sent from here, and there is no connection to a provider or to the tax authority."
   - name: funds
     x-displayName: Client funds
     description: Money the firm holds for its clients, kept for one matter at a time. It is never income. A posted movement is never changed or deleted, only reversed by another one.
@@ -61,7 +64,7 @@ tags:
     description: Licensed advocates who plead for the firm’s clients, and what the firm agreed to pay them.
   - name: accounting
     x-displayName: Accounting
-    description: "The books of the firm: chart of accounts, journal, office expenses, closed months and reports. Money of clients has accounts of its own and is in no figure of the firm."
+    description: "The books of the firm: chart of accounts, journal, invoices of suppliers, office expenses, closed months and reports. Money of clients has accounts of its own and is in no figure of the firm."
   - name: hr
     x-displayName: HR
     description: Employees, their papers, leave and payroll. The addresses under `/me` are what everybody sees about themselves. Salaries need `hr.salaries`, which administrators do not have.
@@ -70,7 +73,7 @@ tags:
     description: "What a client may read: their matters, shared documents, invoices, hearings to come and money held. Every answer is put together field by field. A client user gets 403 from every other section, except signing in and notifications."
   - name: settings
     x-displayName: Settings and administration
-    description: Accounts, what each role may do, tax rates, document templates and the details of the firm. Every change is written to a history that nobody can edit.
+    description: Accounts, what each role may do, tax rates, e-invoicing, document templates and the details of the firm. Every change is written to a history that nobody can edit.
   - name: search
     x-displayName: Search
     description: One search over everything the user may see.
@@ -960,7 +963,11 @@ paths:
         - `consultant_id`: Required, a user with the role partner or consultant.
         - `phone`: Required, 7 to 20 digits, spaces, brackets or hyphens, with an optional leading `+`.
         - `email`: Required, an email address.
-        - `address`: Required.
+        - `address`: Required. Building, office and street.
+        - `city`: Required.
+        - `country`: Required, an ISO 3166 country code.
+        - `emirate`: Required for an address in the UAE, one of the seven emirates.
+        - `participant_id`: Empty or 10 digits: the number of the client on the e-invoicing network.
         - `preferred_language`: `en` or `ar`.
         - `source`: One of the client sources.
         - `nationality`: Individual: required, an ISO 3166 country code.
@@ -970,9 +977,14 @@ paths:
         - `licence_number`: Company: required.
         - `licence_authority`: Company: one of the licence authorities.
         - `licence_expires_on`: Company: required, `YYYY-MM-DD`.
-        - `trn`: Company: empty or 15 digits.
+        - `trn`: Empty or 15 digits.
         - `signatory_en`: Company: required unless `signatory_ar` is filled in.
         - `owners`: Company: at least one. Every `percent` is above zero with up to 2 decimals, and together they are at most 100.
+
+        **Rules**
+
+        - `emirate` and `participant_id` are only kept for an address in the UAE, `region` only for one abroad. An e-invoice to a client abroad needs the region, so leaving it empty is allowed here and stops that e-invoice.
+        - An individual has a `trn` only with `in_business`: somebody who buys the services for a business of their own. Only then do they need e-invoices.
 
         **Side effects**
 
@@ -1003,7 +1015,12 @@ paths:
               consultant_id: usr_003
               phone: +971 4 000 0000
               email: office@client.example
-              address: Sample street 2, Dubai
+              address: Sample street 2
+              city: Riyadh
+              emirate: ""
+              region: Riyadh Province
+              country: SA
+              participant_id: ""
               preferred_language: ar
               source: referral
               licence_number: L-00001
@@ -1049,8 +1066,17 @@ paths:
                   open_matters: 0
                   created_on: 2026-12-25
                   address:
-                    en: Sample street 2, Dubai
-                    ar: Sample street 2, Dubai
+                    en: Sample street 2
+                    ar: Sample street 2
+                  city:
+                    en: Riyadh
+                    ar: Riyadh
+                  emirate: null
+                  region:
+                    en: Riyadh Province
+                    ar: Riyadh Province
+                  country: SA
+                  participant_id: null
                   preferred_language: ar
                   source: referral
                   individual: null
@@ -1235,8 +1261,17 @@ paths:
                   open_matters: 0
                   created_on: 2026-12-25
                   address:
-                    en: Sample street 2, Dubai
-                    ar: Sample street 2, Dubai
+                    en: Sample street 2
+                    ar: Sample street 2
+                  city:
+                    en: Riyadh
+                    ar: Riyadh
+                  emirate: null
+                  region:
+                    en: Riyadh Province
+                    ar: Riyadh Province
+                  country: SA
+                  participant_id: null
                   preferred_language: ar
                   source: referral
                   individual: null
@@ -1296,7 +1331,11 @@ paths:
         - `consultant_id`: Required, a user with the role partner or consultant.
         - `phone`: Required, 7 to 20 digits, spaces, brackets or hyphens, with an optional leading `+`.
         - `email`: Required, an email address.
-        - `address`: Required.
+        - `address`: Required. Building, office and street.
+        - `city`: Required.
+        - `country`: Required, an ISO 3166 country code.
+        - `emirate`: Required for an address in the UAE, one of the seven emirates.
+        - `participant_id`: Empty or 10 digits: the number of the client on the e-invoicing network.
         - `preferred_language`: `en` or `ar`.
         - `source`: One of the client sources.
         - `nationality`: Individual: required, an ISO 3166 country code.
@@ -1306,17 +1345,19 @@ paths:
         - `licence_number`: Company: required.
         - `licence_authority`: Company: one of the licence authorities.
         - `licence_expires_on`: Company: required, `YYYY-MM-DD`.
-        - `trn`: Company: empty or 15 digits.
+        - `trn`: Empty or 15 digits.
         - `signatory_en`: Company: required unless `signatory_ar` is filled in.
         - `owners`: Company: at least one. Every `percent` is above zero with up to 2 decimals, and together they are at most 100.
 
         **Rules**
 
         - Text that is sent back unchanged in the language of the request keeps its stored translation. New text is stored as typed for both languages.
+        - `emirate` and `participant_id` are only kept for an address in the UAE, `region` only for one abroad. An e-invoice to a client abroad needs the region, so leaving it empty is allowed here and stops that e-invoice.
+        - An individual has a `trn` only with `in_business`: somebody who buys the services for a business of their own. Only then do they need e-invoices.
 
         **Side effects**
 
-        - When the name or the identity details change, an approved KYC file goes back to `pending`. A new TRN alone does not do that.
+        - When the name or the identity details change, an approved KYC file goes back to `pending`. The address and the tax details alone do not do that.
 
         **Activity history.** Client details updated, and “KYC returned to review because identity details changed” when that happens
       security:
@@ -1350,7 +1391,12 @@ paths:
               consultant_id: usr_003
               phone: +971 4 111 1111
               email: office@client.example
-              address: Sample street 2, Dubai
+              address: Sample street 2
+              city: Sharjah
+              emirate: sharjah
+              region: Riyadh Province
+              country: AE
+              participant_id: ""
               preferred_language: ar
               source: referral
               licence_number: L-00001
@@ -1396,8 +1442,17 @@ paths:
                   open_matters: 0
                   created_on: 2026-12-25
                   address:
-                    en: Sample street 2, Dubai
-                    ar: Sample street 2, Dubai
+                    en: Sample street 2
+                    ar: Sample street 2
+                  city:
+                    en: Sharjah
+                    ar: Sharjah
+                  emirate: sharjah
+                  region:
+                    en: ""
+                    ar: ""
+                  country: AE
+                  participant_id: null
                   preferred_language: ar
                   source: referral
                   individual: null
@@ -1518,8 +1573,17 @@ paths:
                   open_matters: 0
                   created_on: 2026-12-25
                   address:
-                    en: Sample street 2, Dubai
-                    ar: Sample street 2, Dubai
+                    en: Sample street 2
+                    ar: Sample street 2
+                  city:
+                    en: Sharjah
+                    ar: Sharjah
+                  emirate: sharjah
+                  region:
+                    en: ""
+                    ar: ""
+                  country: AE
+                  participant_id: null
                   preferred_language: ar
                   source: referral
                   individual: null
@@ -1563,7 +1627,7 @@ paths:
                           name:
                             en: Khalid Al Suhail
                             ar: خالد السهيل
-                        created_at: 2026-12-25T10:57:47+04:00
+                        created_at: 2026-12-25T15:06:49+04:00
                   archived:
                     reason:
                       en: Checked against the file
@@ -1641,8 +1705,17 @@ paths:
                   open_matters: 0
                   created_on: 2026-12-25
                   address:
-                    en: Sample street 2, Dubai
-                    ar: Sample street 2, Dubai
+                    en: Sample street 2
+                    ar: Sample street 2
+                  city:
+                    en: Sharjah
+                    ar: Sharjah
+                  emirate: sharjah
+                  region:
+                    en: ""
+                    ar: ""
+                  country: AE
+                  participant_id: null
                   preferred_language: ar
                   source: referral
                   individual: null
@@ -1686,7 +1759,7 @@ paths:
                           name:
                             en: Khalid Al Suhail
                             ar: خالد السهيل
-                        created_at: 2026-12-25T10:57:47+04:00
+                        created_at: 2026-12-25T15:06:49+04:00
                   archived: null
         "401":
           $ref: "#/components/responses/Unauthenticated"
@@ -1786,8 +1859,17 @@ paths:
                   open_matters: 0
                   created_on: 2026-12-25
                   address:
-                    en: Sample street 2, Dubai
-                    ar: Sample street 2, Dubai
+                    en: Sample street 2
+                    ar: Sample street 2
+                  city:
+                    en: Sharjah
+                    ar: Sharjah
+                  emirate: sharjah
+                  region:
+                    en: ""
+                    ar: ""
+                  country: AE
+                  participant_id: null
                   preferred_language: ar
                   source: referral
                   individual: null
@@ -1912,8 +1994,17 @@ paths:
                   open_matters: 0
                   created_on: 2026-12-25
                   address:
-                    en: Sample street 2, Dubai
-                    ar: Sample street 2, Dubai
+                    en: Sample street 2
+                    ar: Sample street 2
+                  city:
+                    en: Sharjah
+                    ar: Sharjah
+                  emirate: sharjah
+                  region:
+                    en: ""
+                    ar: ""
+                  country: AE
+                  participant_id: null
                   preferred_language: ar
                   source: referral
                   individual: null
@@ -1957,7 +2048,7 @@ paths:
                           name:
                             en: Khalid Al Suhail
                             ar: خالد السهيل
-                        created_at: 2026-12-25T10:57:47+04:00
+                        created_at: 2026-12-25T15:06:49+04:00
                   archived: null
         "401":
           $ref: "#/components/responses/Unauthenticated"
@@ -2250,7 +2341,7 @@ paths:
                     description:
                       en: Client restored
                       ar: استُعيد العميل من الأرشيف
-                    created_at: 2026-12-25T10:57:47+04:00
+                    created_at: 2026-12-25T15:06:50+04:00
                     actor:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
@@ -2439,7 +2530,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:48+04:00
+                  created_at: 2026-12-25T15:06:50+04:00
                   matches: []
                   decisions: []
                   allowed_decisions:
@@ -2513,7 +2604,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:48+04:00
+                  created_at: 2026-12-25T15:06:50+04:00
                   matches:
                     - role: client
                       relation: null
@@ -2623,7 +2714,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:48+04:00
+                  created_at: 2026-12-25T15:06:50+04:00
                   matches:
                     - role: client
                       relation: null
@@ -2653,7 +2744,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      created_at: 2026-12-25T10:57:48+04:00
+                      created_at: 2026-12-25T15:06:50+04:00
                   allowed_decisions:
                     - clear
         "401":
@@ -3841,7 +3932,7 @@ paths:
                     description:
                       en: Status changed to Conflict review
                       ar: تغيّرت الحالة إلى مراجعة التعارض
-                    created_at: 2026-12-25T10:58:00+04:00
+                    created_at: 2026-12-25T15:06:56+04:00
                     actor:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
@@ -4260,7 +4351,7 @@ paths:
                 ends_on: 2030-12-31
                 renewal_notice_days: "30"
                 value: "10000.00"
-              upload_id: UPL-1798181873116-0
+              upload_id: UPL-1798196812597-0
       responses:
         "201":
           description: Created.
@@ -4289,7 +4380,7 @@ paths:
                       en: Unpaid subcontract works, Tower B
                       ar: أعمال مقاولة باطن غير مدفوعة، البرج ب
                   category: contract
-                  updated_at: 2026-12-25T10:57:53+04:00
+                  updated_at: 2026-12-25T15:06:52+04:00
                   restricted: false
                   title:
                     en: Sample contract
@@ -4313,7 +4404,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:53+04:00
+                  created_at: 2026-12-25T15:06:52+04:00
                   contract:
                     parties:
                       en: Sample Seller and Sample Buyer
@@ -4337,7 +4428,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      uploaded_at: 2026-12-25T10:57:53+04:00
+                      uploaded_at: 2026-12-25T15:06:52+04:00
                   shared: null
                   archive: null
                   allowed_statuses:
@@ -4417,7 +4508,7 @@ paths:
                       en: Unpaid subcontract works, Tower B
                       ar: أعمال مقاولة باطن غير مدفوعة، البرج ب
                   category: contract
-                  updated_at: 2026-12-25T10:57:53+04:00
+                  updated_at: 2026-12-25T15:06:52+04:00
                   restricted: false
                   title:
                     en: Sample contract, signed copy
@@ -4441,7 +4532,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:53+04:00
+                  created_at: 2026-12-25T15:06:52+04:00
                   contract:
                     parties:
                       en: Sample Seller and Sample Buyer
@@ -4465,7 +4556,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      uploaded_at: 2026-12-25T10:57:53+04:00
+                      uploaded_at: 2026-12-25T15:06:52+04:00
                   shared: null
                   archive: null
                   allowed_statuses:
@@ -4574,7 +4665,7 @@ paths:
                       en: Unpaid subcontract works, Tower B
                       ar: أعمال مقاولة باطن غير مدفوعة، البرج ب
                   category: contract
-                  updated_at: 2026-12-25T10:57:53+04:00
+                  updated_at: 2026-12-25T15:06:52+04:00
                   restricted: false
                   title:
                     en: Sample contract, signed copy
@@ -4598,7 +4689,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:53+04:00
+                  created_at: 2026-12-25T15:06:52+04:00
                   contract:
                     parties:
                       en: Sample Seller and Sample Buyer
@@ -4622,7 +4713,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      uploaded_at: 2026-12-25T10:57:53+04:00
+                      uploaded_at: 2026-12-25T15:06:52+04:00
                   shared: null
                   archive: null
                   allowed_statuses:
@@ -4716,7 +4807,7 @@ paths:
                       en: Unpaid subcontract works, Tower B
                       ar: أعمال مقاولة باطن غير مدفوعة، البرج ب
                   category: contract
-                  updated_at: 2026-12-25T10:57:53+04:00
+                  updated_at: 2026-12-25T15:06:52+04:00
                   restricted: false
                   title:
                     en: Sample contract, signed copy
@@ -4740,7 +4831,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:53+04:00
+                  created_at: 2026-12-25T15:06:52+04:00
                   contract:
                     parties:
                       en: Sample Seller and Sample Buyer
@@ -4764,7 +4855,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      uploaded_at: 2026-12-25T10:57:53+04:00
+                      uploaded_at: 2026-12-25T15:06:52+04:00
                   shared: null
                   archive: null
                   allowed_statuses:
@@ -4834,7 +4925,7 @@ paths:
             schema:
               $ref: "#/components/schemas/DocumentVersionRequest"
             example:
-              upload_id: UPL-1798181873274-0
+              upload_id: UPL-1798196812662-0
               note: Corrected
       responses:
         "201":
@@ -4864,7 +4955,7 @@ paths:
                       en: Unpaid subcontract works, Tower B
                       ar: أعمال مقاولة باطن غير مدفوعة، البرج ب
                   category: contract
-                  updated_at: 2026-12-25T10:57:53+04:00
+                  updated_at: 2026-12-25T15:06:52+04:00
                   restricted: false
                   title:
                     en: Sample contract, signed copy
@@ -4888,7 +4979,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:53+04:00
+                  created_at: 2026-12-25T15:06:52+04:00
                   contract:
                     parties:
                       en: Sample Seller and Sample Buyer
@@ -4912,7 +5003,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      uploaded_at: 2026-12-25T10:57:53+04:00
+                      uploaded_at: 2026-12-25T15:06:52+04:00
                   shared: null
                   archive: null
                   allowed_statuses:
@@ -5005,7 +5096,7 @@ paths:
                       en: Unpaid subcontract works, Tower B
                       ar: أعمال مقاولة باطن غير مدفوعة، البرج ب
                   category: contract
-                  updated_at: 2026-12-25T10:57:53+04:00
+                  updated_at: 2026-12-25T15:06:52+04:00
                   restricted: false
                   title:
                     en: Sample contract, signed copy
@@ -5029,7 +5120,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:53+04:00
+                  created_at: 2026-12-25T15:06:52+04:00
                   contract:
                     parties:
                       en: Sample Seller and Sample Buyer
@@ -5053,7 +5144,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      uploaded_at: 2026-12-25T10:57:53+04:00
+                      uploaded_at: 2026-12-25T15:06:52+04:00
                   shared: null
                   archive: null
                   allowed_statuses:
@@ -5210,7 +5301,7 @@ paths:
                       en: Unpaid subcontract works, Tower B
                       ar: أعمال مقاولة باطن غير مدفوعة، البرج ب
                   category: contract
-                  updated_at: 2026-12-25T10:57:53+04:00
+                  updated_at: 2026-12-25T15:06:52+04:00
                   restricted: false
                   title:
                     en: Sample contract, signed copy
@@ -5234,7 +5325,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:53+04:00
+                  created_at: 2026-12-25T15:06:52+04:00
                   contract:
                     parties:
                       en: Sample Seller and Sample Buyer
@@ -5258,14 +5349,14 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      uploaded_at: 2026-12-25T10:57:53+04:00
+                      uploaded_at: 2026-12-25T15:06:52+04:00
                   shared:
                     by:
                       id: usr_002
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    at: 2026-12-25T10:57:53+04:00
+                    at: 2026-12-25T15:06:52+04:00
                   archive: null
                   allowed_statuses:
                     - in_review
@@ -5360,7 +5451,7 @@ paths:
                       en: Unpaid subcontract works, Tower B
                       ar: أعمال مقاولة باطن غير مدفوعة، البرج ب
                   category: contract
-                  updated_at: 2026-12-25T10:57:53+04:00
+                  updated_at: 2026-12-25T15:06:52+04:00
                   restricted: false
                   title:
                     en: Sample contract, signed copy
@@ -5384,7 +5475,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:53+04:00
+                  created_at: 2026-12-25T15:06:52+04:00
                   contract:
                     parties:
                       en: Sample Seller and Sample Buyer
@@ -5408,7 +5499,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      uploaded_at: 2026-12-25T10:57:53+04:00
+                      uploaded_at: 2026-12-25T15:06:52+04:00
                   shared: null
                   archive:
                     reason:
@@ -5419,7 +5510,7 @@ paths:
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    at: 2026-12-25T10:57:53+04:00
+                    at: 2026-12-25T15:06:52+04:00
                   allowed_statuses: []
                   can:
                     edit: false
@@ -5498,7 +5589,7 @@ paths:
                       en: Unpaid subcontract works, Tower B
                       ar: أعمال مقاولة باطن غير مدفوعة، البرج ب
                   category: contract
-                  updated_at: 2026-12-25T10:57:53+04:00
+                  updated_at: 2026-12-25T15:06:52+04:00
                   restricted: false
                   title:
                     en: Sample contract, signed copy
@@ -5522,7 +5613,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:53+04:00
+                  created_at: 2026-12-25T15:06:52+04:00
                   contract:
                     parties:
                       en: Sample Seller and Sample Buyer
@@ -5546,7 +5637,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      uploaded_at: 2026-12-25T10:57:53+04:00
+                      uploaded_at: 2026-12-25T15:06:52+04:00
                   shared: null
                   archive: null
                   allowed_statuses: []
@@ -5771,7 +5862,7 @@ paths:
                       en: Unpaid subcontract works, Tower B
                       ar: أعمال مقاولة باطن غير مدفوعة، البرج ب
                   category: contract
-                  updated_at: 2026-12-25T10:57:53+04:00
+                  updated_at: 2026-12-25T15:06:52+04:00
                   restricted: false
                   title:
                     en: Confidentiality undertaking, Golden Palm Contracting LLC
@@ -5784,21 +5875,21 @@ paths:
                   version: 1
                   file_name: nda-en-MAT-2025-005.docx
                   kind: other
-                  size: 2770
+                  size: 2775
                   alert: null
                   created_by:
                     id: usr_002
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:53+04:00
+                  created_at: 2026-12-25T15:06:52+04:00
                   contract: null
                   versions:
                     - number: 1
                       file_name: nda-en-MAT-2025-005.docx
                       mime: application/vnd.openxmlformats-officedocument.wordprocessingml.document
                       kind: other
-                      size: 2770
+                      size: 2775
                       note:
                         en: ""
                         ar: ""
@@ -5808,7 +5899,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      uploaded_at: 2026-12-25T10:57:53+04:00
+                      uploaded_at: 2026-12-25T15:06:52+04:00
                   shared: null
                   archive: null
                   allowed_statuses:
@@ -5894,7 +5985,7 @@ paths:
                 additionalProperties: false
               example:
                 data:
-                  id: UPL-1798181859236-0
+                  id: UPL-1798196805956-0
                   received: 0
                   size: 14
         "401":
@@ -5989,7 +6080,7 @@ paths:
                 additionalProperties: false
               example:
                 data:
-                  id: UPL-1798181859236-0
+                  id: UPL-1798196805956-0
                   received: 14
                   size: 14
         "401":
@@ -6278,7 +6369,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:58:05+04:00
+                  created_at: 2026-12-25T15:06:59+04:00
                   completed_at: null
         "401":
           $ref: "#/components/responses/Unauthenticated"
@@ -6541,7 +6632,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      created_at: 2026-12-25T10:58:06+04:00
+                      created_at: 2026-12-25T15:06:59+04:00
                   attachments: []
                   can_edit: true
                   description:
@@ -6552,8 +6643,8 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:58:05+04:00
-                  completed_at: 2026-12-25T10:58:06+04:00
+                  created_at: 2026-12-25T15:06:59+04:00
+                  completed_at: 2026-12-25T15:06:59+04:00
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -6683,7 +6774,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:58:05+04:00
+                  created_at: 2026-12-25T15:06:59+04:00
                   completed_at: null
         "401":
           $ref: "#/components/responses/Unauthenticated"
@@ -6798,7 +6889,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      created_at: 2026-12-25T10:58:06+04:00
+                      created_at: 2026-12-25T15:06:59+04:00
                   attachments: []
                   can_edit: true
                   description:
@@ -6809,8 +6900,8 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:58:05+04:00
-                  completed_at: 2026-12-25T10:58:06+04:00
+                  created_at: 2026-12-25T15:06:59+04:00
+                  completed_at: 2026-12-25T15:06:59+04:00
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -6925,7 +7016,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:58:05+04:00
+                  created_at: 2026-12-25T15:06:59+04:00
                   completed_at: null
         "401":
           $ref: "#/components/responses/Unauthenticated"
@@ -7036,7 +7127,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      created_at: 2026-12-25T10:58:06+04:00
+                      created_at: 2026-12-25T15:06:59+04:00
                   attachments: []
                   can_edit: true
                   description:
@@ -7047,7 +7138,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:58:05+04:00
+                  created_at: 2026-12-25T15:06:59+04:00
                   completed_at: null
         "401":
           $ref: "#/components/responses/Unauthenticated"
@@ -7160,7 +7251,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      created_at: 2026-12-25T10:58:06+04:00
+                      created_at: 2026-12-25T15:06:59+04:00
                   attachments:
                     - restricted: false
                       id: DOC-0006
@@ -7178,7 +7269,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:58:05+04:00
+                  created_at: 2026-12-25T15:06:59+04:00
                   completed_at: null
         "401":
           $ref: "#/components/responses/Unauthenticated"
@@ -7342,7 +7433,7 @@ paths:
                 additionalProperties: false
               example:
                 data:
-                  id: TMR-1798181887540
+                  id: TMR-1798196819775
                   matter:
                     restricted: false
                     id: MAT-2025-005
@@ -7358,7 +7449,7 @@ paths:
                     en: Read the file
                     ar: Read the file
                   billable: true
-                  started_at: 2026-12-25T10:58:07+04:00
+                  started_at: 2026-12-25T15:06:59+04:00
                   elapsed_seconds: 0
         "401":
           $ref: "#/components/responses/Unauthenticated"
@@ -8292,7 +8383,7 @@ paths:
                       name:
                         en: Huda Al Rayyan
                         ar: هدى الريان
-                    at: 2026-12-25T10:58:07+04:00
+                    at: 2026-12-25T15:06:59+04:00
                   invoice_id: null
                   can:
                     edit: false
@@ -8847,6 +8938,7 @@ paths:
         - `matter_id`: Required, a visible matter of the client.
         - `supply_date`: Required, `YYYY-MM-DD`.
         - `payment_terms_days`: 0 to 999.
+        - `payment_means`: How the client is asked to pay: `bank_transfer`, `cheque`, `card` or `cash`.
         - `lines`: At least one.
         - `lines.*.description`: Required. Also carries the error when the item is on another invoice, was billed already or appears twice.
         - `lines.*.quantity`: A positive number. For time, expenses and agreed fees the server uses its own.
@@ -8889,6 +8981,7 @@ paths:
               matter_id: MAT-2025-005
               supply_date: 2026-12-25
               payment_terms_days: "30"
+              payment_means: bank_transfer
               notes: Thank you
               lines:
                 - kind: time
@@ -8921,8 +9014,8 @@ paths:
                       en: Golden Palm Contracting LLC
                       ar: النخلة الذهبية للمقاولات ذ.م.م
                     address:
-                      en: Office 142, Business Bay, Dubai
-                      ar: مكتب 142، الخليج التجاري، دبي
+                      en: Office 142, Business Bay, Dubai, UAE
+                      ar: مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100200540738003"
                   matter:
                     restricted: false
@@ -8939,6 +9032,7 @@ paths:
                   balance: "0.00"
                   supply_date: 2026-12-25
                   payment_terms_days: 30
+                  payment_means: bank_transfer
                   notes:
                     en: Thank you
                     ar: Thank you
@@ -8984,7 +9078,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:43+04:00
+                  created_at: 2026-12-25T15:06:48+04:00
                   issued_by: null
                   cancelled: null
                   firm:
@@ -9016,7 +9110,7 @@ paths:
                       actor:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                      created_at: 2026-12-25T10:57:43+04:00
+                      created_at: 2026-12-25T15:06:48+04:00
                   can:
                     edit: true
                     issue: true
@@ -9050,7 +9144,8 @@ paths:
         **Rules**
 
         - The status is worked out from the balance and the due date: partially paid, paid, overdue and credited are never set by hand.
-        - An issued invoice shows the firm as it was on the issue date. A draft shows it as it is now.
+        - An issued invoice shows the firm and the client as they are stored with it. A draft shows them as they are now.
+        - `e_invoice` is the status of its e-invoice. A draft shows what it would be if it were issued today.
       security:
         - session: []
       x-permission: billing.view
@@ -9091,8 +9186,8 @@ paths:
                       en: Golden Palm Contracting LLC
                       ar: النخلة الذهبية للمقاولات ذ.م.م
                     address:
-                      en: Office 142, Business Bay, Dubai
-                      ar: مكتب 142، الخليج التجاري، دبي
+                      en: Office 142, Business Bay, Dubai, UAE
+                      ar: مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100200540738003"
                   matter:
                     restricted: false
@@ -9109,6 +9204,7 @@ paths:
                   balance: "4926.88"
                   supply_date: 2026-12-25
                   payment_terms_days: 30
+                  payment_means: bank_transfer
                   notes:
                     en: Thank you for your trust
                     ar: Thank you for your trust
@@ -9168,9 +9264,11 @@ paths:
                           en: Golden Palm Contracting LLC
                           ar: النخلة الذهبية للمقاولات ذ.م.م
                       issued_on: 2026-12-25
+                      kind: price_changed
                       reason:
                         en: Agreed with the client
                         ar: Agreed with the client
+                      e_invoice: not_sent
                       net: "50.00"
                       vat: "2.50"
                       total: "52.50"
@@ -9179,7 +9277,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:43+04:00
+                  created_at: 2026-12-25T15:06:48+04:00
                   issued_by:
                     id: usr_002
                     name:
@@ -9215,7 +9313,7 @@ paths:
                       actor:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                      created_at: 2026-12-25T10:57:43+04:00
+                      created_at: 2026-12-25T15:06:48+04:00
                   can:
                     edit: false
                     issue: false
@@ -9246,6 +9344,7 @@ paths:
         - `matter_id`: Required, a visible matter of the client.
         - `supply_date`: Required, `YYYY-MM-DD`.
         - `payment_terms_days`: 0 to 999.
+        - `payment_means`: How the client is asked to pay: `bank_transfer`, `cheque`, `card` or `cash`.
         - `lines`: At least one.
         - `lines.*.description`: Required. Also carries the error when the item is on another invoice, was billed already or appears twice.
         - `lines.*.quantity`: A positive number. For time, expenses and agreed fees the server uses its own.
@@ -9288,6 +9387,7 @@ paths:
               matter_id: MAT-2025-005
               supply_date: 2026-12-25
               payment_terms_days: "30"
+              payment_means: bank_transfer
               notes: Thank you for your trust
               lines:
                 - kind: time
@@ -9320,8 +9420,8 @@ paths:
                       en: Golden Palm Contracting LLC
                       ar: النخلة الذهبية للمقاولات ذ.م.م
                     address:
-                      en: Office 142, Business Bay, Dubai
-                      ar: مكتب 142، الخليج التجاري، دبي
+                      en: Office 142, Business Bay, Dubai, UAE
+                      ar: مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100200540738003"
                   matter:
                     restricted: false
@@ -9338,6 +9438,7 @@ paths:
                   balance: "0.00"
                   supply_date: 2026-12-25
                   payment_terms_days: 30
+                  payment_means: bank_transfer
                   notes:
                     en: Thank you for your trust
                     ar: Thank you for your trust
@@ -9383,7 +9484,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:43+04:00
+                  created_at: 2026-12-25T15:06:48+04:00
                   issued_by: null
                   cancelled: null
                   firm:
@@ -9415,7 +9516,7 @@ paths:
                       actor:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                      created_at: 2026-12-25T10:57:43+04:00
+                      created_at: 2026-12-25T15:06:48+04:00
                   can:
                     edit: true
                     issue: true
@@ -9456,8 +9557,9 @@ paths:
         **Side effects**
 
         - The time on the invoice becomes `billed`.
-        - The details of the firm are stored with the invoice.
+        - The details of the firm and the client are stored with it. Later changes do not reach it, except while its e-invoice still has to be sent: recording that stores them again.
         - The entry is in the books, dated today.
+        - It needs an e-invoice, unless the client is a private person or the start date in the settings has not come. Then everybody with `billing.manage` is notified, except the user.
         - The people of the client find it in their portal and are notified with its number, unless the matter is confidential.
 
         **Activity history.** Invoice issued (history of the invoice)
@@ -9500,8 +9602,8 @@ paths:
                       en: Golden Palm Contracting LLC
                       ar: النخلة الذهبية للمقاولات ذ.م.م
                     address:
-                      en: Office 142, Business Bay, Dubai
-                      ar: مكتب 142، الخليج التجاري، دبي
+                      en: Office 142, Business Bay, Dubai, UAE
+                      ar: مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100200540738003"
                   matter:
                     restricted: false
@@ -9518,6 +9620,7 @@ paths:
                   balance: "5079.38"
                   supply_date: 2026-12-25
                   payment_terms_days: 30
+                  payment_means: bank_transfer
                   notes:
                     en: Thank you for your trust
                     ar: Thank you for your trust
@@ -9563,7 +9666,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:43+04:00
+                  created_at: 2026-12-25T15:06:48+04:00
                   issued_by:
                     id: usr_002
                     name:
@@ -9599,7 +9702,7 @@ paths:
                       actor:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                      created_at: 2026-12-25T10:57:43+04:00
+                      created_at: 2026-12-25T15:06:48+04:00
                   can:
                     edit: false
                     issue: false
@@ -9693,8 +9796,8 @@ paths:
                       en: Golden Palm Contracting LLC
                       ar: النخلة الذهبية للمقاولات ذ.م.م
                     address:
-                      en: Office 142, Business Bay, Dubai
-                      ar: مكتب 142، الخليج التجاري، دبي
+                      en: Office 142, Business Bay, Dubai, UAE
+                      ar: مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100200540738003"
                   matter:
                     restricted: false
@@ -9706,11 +9809,12 @@ paths:
                   due_on: null
                   days_overdue: 0
                   status: cancelled
-                  e_invoice: not_sent
+                  e_invoice: not_required
                   total: "945.00"
                   balance: "0.00"
                   supply_date: 2026-12-25
                   payment_terms_days: 30
+                  payment_means: bank_transfer
                   notes:
                     en: Thank you
                     ar: Thank you
@@ -9756,7 +9860,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:43+04:00
+                  created_at: 2026-12-25T15:06:48+04:00
                   issued_by: null
                   cancelled:
                     reason:
@@ -9767,7 +9871,7 @@ paths:
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    at: 2026-12-25T10:57:44+04:00
+                    at: 2026-12-25T15:06:48+04:00
                   firm:
                     name:
                       en: Epixaura Legal Consultancy
@@ -9797,7 +9901,7 @@ paths:
                       actor:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                      created_at: 2026-12-25T10:57:44+04:00
+                      created_at: 2026-12-25T15:06:48+04:00
                   can:
                     edit: false
                     issue: false
@@ -9896,8 +10000,8 @@ paths:
                       en: Golden Palm Contracting LLC
                       ar: النخلة الذهبية للمقاولات ذ.م.م
                     address:
-                      en: Office 142, Business Bay, Dubai
-                      ar: مكتب 142، الخليج التجاري، دبي
+                      en: Office 142, Business Bay, Dubai, UAE
+                      ar: مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100200540738003"
                   matter:
                     restricted: false
@@ -9914,6 +10018,7 @@ paths:
                   balance: "4979.38"
                   supply_date: 2026-12-25
                   payment_terms_days: 30
+                  payment_means: bank_transfer
                   notes:
                     en: Thank you for your trust
                     ar: Thank you for your trust
@@ -9970,7 +10075,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:43+04:00
+                  created_at: 2026-12-25T15:06:48+04:00
                   issued_by:
                     id: usr_002
                     name:
@@ -10006,7 +10111,7 @@ paths:
                       actor:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                      created_at: 2026-12-25T10:57:43+04:00
+                      created_at: 2026-12-25T15:06:48+04:00
                   can:
                     edit: false
                     issue: false
@@ -10041,6 +10146,8 @@ paths:
 
         **Validation**
 
+        - `kind`: Required, one of the reasons for a credit note in the rules for e-invoices.
+        - `occurred_on`: Required, the day of the change. Not in the future, and not before the supply date of the invoice or its issue date, whichever came first.
         - `reason`: Required, at least 10 characters after trimming.
         - `lines`: At least one amount.
         - `lines.*.net`: Before VAT, up to what is left to credit on the line.
@@ -10053,8 +10160,9 @@ paths:
 
         **Side effects**
 
-        - The details of the firm are stored with the credit note.
+        - The details of the firm and the client are stored with it. Later changes do not reach it, except while its e-invoice still has to be sent: recording that stores them again.
         - The entry is in the books, dated today.
+        - It needs an e-invoice when its invoice does. Then everybody with `billing.manage` is notified, except the user.
 
         **Activity history.** Credit note {id} issued (history of the invoice)
       security:
@@ -10081,6 +10189,8 @@ paths:
             schema:
               $ref: "#/components/schemas/CreditInput"
             example:
+              kind: price_changed
+              occurred_on: 2026-12-25
               reason: Agreed with the client
               lines:
                 - line_id: L2
@@ -10108,13 +10218,15 @@ paths:
                       en: Golden Palm Contracting LLC
                       ar: النخلة الذهبية للمقاولات ذ.م.م
                     address:
-                      en: Office 142, Business Bay, Dubai
-                      ar: مكتب 142، الخليج التجاري، دبي
+                      en: Office 142, Business Bay, Dubai, UAE
+                      ar: مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100200540738003"
                   issued_on: 2026-12-25
+                  kind: price_changed
                   reason:
                     en: Agreed with the client
                     ar: Agreed with the client
+                  e_invoice: not_sent
                   net: "50.00"
                   vat: "2.50"
                   total: "52.50"
@@ -10125,6 +10237,9 @@ paths:
                       en: Unpaid subcontract works, Tower B
                       ar: أعمال مقاولة باطن غير مدفوعة، البرج ب
                   invoice_issued_on: 2026-12-25
+                  occurred_on: 2026-12-25
+                  invoiced_net: "4837.50"
+                  correct_net: "4787.50"
                   lines:
                     - id: L2
                       kind: other
@@ -10208,7 +10323,7 @@ paths:
       description: |-
         **Rules**
 
-        - It shows the present details of the firm, not those of the payment date.
+        - It shows the present details of the firm and the client, not those of the payment date.
       security:
         - session: []
       x-permission: billing.view
@@ -10261,8 +10376,8 @@ paths:
                       en: Golden Palm Contracting LLC
                       ar: النخلة الذهبية للمقاولات ذ.م.م
                     address:
-                      en: Office 142, Business Bay, Dubai
-                      ar: مكتب 142، الخليج التجاري، دبي
+                      en: Office 142, Business Bay, Dubai, UAE
+                      ar: مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100200540738003"
                   firm:
                     name:
@@ -10358,9 +10473,11 @@ paths:
                         en: Golden Palm Contracting LLC
                         ar: النخلة الذهبية للمقاولات ذ.م.م
                     issued_on: 2026-12-19
+                    kind: price_changed
                     reason:
                       en: Time was charged twice for the same meeting
                       ar: احتُسب وقت الاجتماع نفسه مرتين
+                    e_invoice: not_sent
                     net: "1200.00"
                     vat: "60.00"
                     total: "1260.00"
@@ -10388,7 +10505,8 @@ paths:
 
         **Rules**
 
-        - It shows the firm as it was on the issue date.
+        - It shows the firm and the client as they are stored with it.
+        - `invoiced_net` and `correct_net` are the value on the invoice and the right one, which a tax credit note has to show. A later note starts from what the earlier ones left.
       security:
         - session: []
       x-permission: billing.view
@@ -10428,13 +10546,15 @@ paths:
                       en: Golden Palm Contracting LLC
                       ar: النخلة الذهبية للمقاولات ذ.م.م
                     address:
-                      en: Office 142, Business Bay, Dubai
-                      ar: مكتب 142، الخليج التجاري، دبي
+                      en: Office 142, Business Bay, Dubai, UAE
+                      ar: مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100200540738003"
                   issued_on: 2026-12-25
+                  kind: price_changed
                   reason:
                     en: Agreed with the client
                     ar: Agreed with the client
+                  e_invoice: not_sent
                   net: "50.00"
                   vat: "2.50"
                   total: "52.50"
@@ -10445,6 +10565,9 @@ paths:
                       en: Unpaid subcontract works, Tower B
                       ar: أعمال مقاولة باطن غير مدفوعة، البرج ب
                   invoice_issued_on: 2026-12-25
+                  occurred_on: 2026-12-25
+                  invoiced_net: "4837.50"
+                  correct_net: "4787.50"
                   lines:
                     - id: L2
                       kind: other
@@ -10872,8 +10995,8 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  sent_at: 2026-12-25T10:57:44+04:00
-                  accepted_at: 2026-12-25T10:57:44+04:00
+                  sent_at: 2026-12-25T15:06:48+04:00
+                  accepted_at: 2026-12-25T15:06:48+04:00
                   can:
                     edit: false
                     send: false
@@ -11159,7 +11282,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  sent_at: 2026-12-25T10:57:44+04:00
+                  sent_at: 2026-12-25T15:06:48+04:00
                   accepted_at: null
                   can:
                     edit: false
@@ -11295,8 +11418,8 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  sent_at: 2026-12-25T10:57:44+04:00
-                  accepted_at: 2026-12-25T10:57:44+04:00
+                  sent_at: 2026-12-25T15:06:48+04:00
+                  accepted_at: 2026-12-25T15:06:48+04:00
                   can:
                     edit: false
                     send: false
@@ -11332,6 +11455,7 @@ paths:
 
         - The lines do not count towards an agreed fixed fee or milestone. See the open questions.
         - The supply date is today, and VAT is worked out again with the rates of today.
+        - The client is asked to pay by bank transfer. The draft can be changed.
 
         **Side effects**
 
@@ -11379,8 +11503,8 @@ paths:
                       en: Golden Palm Contracting LLC
                       ar: النخلة الذهبية للمقاولات ذ.م.م
                     address:
-                      en: Office 142, Business Bay, Dubai
-                      ar: مكتب 142، الخليج التجاري، دبي
+                      en: Office 142, Business Bay, Dubai, UAE
+                      ar: مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100200540738003"
                   matter:
                     restricted: false
@@ -11397,6 +11521,7 @@ paths:
                   balance: "0.00"
                   supply_date: 2026-12-25
                   payment_terms_days: 30
+                  payment_means: bank_transfer
                   notes:
                     en: ""
                     ar: ""
@@ -11442,7 +11567,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  created_at: 2026-12-25T10:57:44+04:00
+                  created_at: 2026-12-25T15:06:48+04:00
                   issued_by: null
                   cancelled: null
                   firm:
@@ -11474,7 +11599,7 @@ paths:
                       actor:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                      created_at: 2026-12-25T10:57:44+04:00
+                      created_at: 2026-12-25T15:06:48+04:00
                   can:
                     edit: true
                     issue: true
@@ -11808,6 +11933,683 @@ paths:
         "409":
           $ref: "#/components/responses/Conflict"
           description: The expense is on an invoice, drafts included. Also while a request with the same key is still running.
+        "419":
+          $ref: "#/components/responses/CsrfExpired"
+        "422":
+          $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /e-invoices:
+    get:
+      operationId: listEInvoices
+      tags:
+        - einvoicing
+      summary: Everything that was issued, with the status of its e-invoice.
+      description: |-
+        **Record access.** None. A confidential matter appears without its title, and nothing that people typed on a line is ever shown here.
+
+        **Rules**
+
+        - Drafts and cancelled drafts are left out.
+        - `send_by` adds the days in the settings to the supply date of an invoice (its issue date when that came first), or to `occurred_on` of a credit note. It is null once it was sent or when it need not be.
+      security:
+        - session: []
+      x-permission: billing.view
+      x-roles:
+        - admin
+        - partner
+        - accountant
+      x-screens:
+        - /billing
+      parameters:
+        - name: search
+          in: query
+          required: false
+          description: Free text. Ignores case, Arabic diacritics and spelling variants of alef, taa marbuta and yaa. Looks in the number, the client and the reference of the provider.
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          description: "`not_sent`, `late`, `pending`, `rejected`, `accepted` or `not_required`. `late` is whatever should have been sent by now."
+          schema:
+            type: string
+        - name: kind
+          in: query
+          required: false
+          description: "`invoice` or `credit_note`."
+          schema:
+            type: string
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+        - name: sort
+          in: query
+          required: false
+          description: "Default: `-issued_on`. A leading minus turns the order around."
+          schema:
+            type: string
+            enum:
+              - id
+              - -id
+              - client
+              - -client
+              - issued_on
+              - -issued_on
+              - send_by
+              - -send_by
+              - total
+              - -total
+            default: -issued_on
+      responses:
+        "200":
+          description: Done.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/EInvoiceItem"
+                  meta:
+                    $ref: "#/components/schemas/EInvoiceListMeta"
+                required:
+                  - data
+                  - meta
+                additionalProperties: false
+              example:
+                data:
+                  - id: INV-2026-0026
+                    kind: invoice
+                    client:
+                      id: CL-1010
+                      name:
+                        en: Al Waha Medical Centre LLC
+                        ar: مركز الواحة الطبي ذ.م.م
+                    issued_on: 2026-11-19
+                    total: "14910.00"
+                    status: rejected
+                    exemption: null
+                    send_by: 2026-12-03
+                    late: true
+                    sent_on: 2026-11-20
+                    reference: PRV-890510
+                meta:
+                  current_page: 1
+                  last_page: 1
+                  per_page: 10
+                  total: 1
+                  counts:
+                    not_sent: 2
+                    late: 1
+                    pending: 1
+                    rejected: 1
+                  starts_on: 2026-08-27
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /e-invoices/{id}:
+    get:
+      operationId: getEInvoice
+      tags:
+        - einvoicing
+      summary: One invoice or credit note the way it is sent, with every attempt.
+      description: |-
+        **Record access.** None. A confidential matter appears without its title, and nothing that people typed on a line is ever shown here.
+
+        **Rules**
+
+        - Until it is recorded as sent, and after a rejection, both sides show their present details, so a correction counts at once. What was recorded as sent keeps the details of that moment, and the provider it was sent through.
+        - A line says in general words what kind of work it was. What was done stays between the firm and its client, on the invoice itself.
+        - An address on the network is `0235:` and ten digits. A buyer abroad gets `0235:9900000099`, and one in the UAE without a number `0235:9900000098`.
+        - `missing` names what has to be completed before it can be sent: the address, the city, or the emirate, state or province of a side.
+        - `marks` follow from the client and the lines: a licence of a free zone, a retainer or stage payments, and a client abroad.
+      security:
+        - session: []
+      x-permission: billing.view
+      x-roles:
+        - admin
+        - partner
+        - accountant
+      x-screens:
+        - /billing/e-invoices/:id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The id of the record.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Done.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/EInvoice"
+                required:
+                  - data
+                additionalProperties: false
+              example:
+                data:
+                  id: INV-2026-0021
+                  kind: invoice
+                  client:
+                    id: CL-1025
+                    name:
+                      en: Terra Verde Landscaping LLC
+                      ar: تيرا فيردي لتنسيق الحدائق ذ.م.م
+                  issued_on: 2026-10-10
+                  total: "18112.50"
+                  status: accepted
+                  exemption: null
+                  send_by: null
+                  late: false
+                  sent_on: 2026-10-15
+                  reference: PRV-888451
+                  matter:
+                    restricted: false
+                    id: MAT-2026-027
+                    title:
+                      en: Municipal maintenance contract
+                      ar: عقد صيانة بلدية
+                  supply_date: 2026-10-10
+                  due_on: 2026-11-09
+                  payment_means: bank_transfer
+                  corrects: null
+                  marks:
+                    - continuous_supply
+                  provider: Example E-Invoicing Provider
+                  seller:
+                    name:
+                      en: Epixaura Legal Consultancy
+                      ar: إبيكسورا للاستشارات القانونية
+                    electronic_address: 0235:1000000000
+                    trn: "100000000000003"
+                    address:
+                      en: Office 000, Example Tower, Business Bay
+                      ar: مكتب 000، برج المثال، الخليج التجاري
+                    city:
+                      en: Dubai
+                      ar: دبي
+                    subdivision:
+                      en: Dubai
+                      ar: دبي
+                    country: AE
+                    licence: "000000"
+                    placeholder: true
+                  buyer:
+                    name:
+                      en: Terra Verde Landscaping LLC
+                      ar: تيرا فيردي لتنسيق الحدائق ذ.م.م
+                    electronic_address: 0235:9900000098
+                    trn: "100201303075003"
+                    address:
+                      en: Office 275, Deira
+                      ar: مكتب 275، ديرة
+                    city:
+                      en: Dubai
+                      ar: دبي
+                    subdivision:
+                      en: Dubai
+                      ar: دبي
+                    country: AE
+                    on_network: false
+                  lines:
+                    - id: L1
+                      item:
+                        en: Legal consultancy services
+                        ar: خدمات استشارات قانونية
+                      description:
+                        en: Stage payment of the agreed fee
+                        ar: دفعة مرحلية من الأتعاب المتفق عليها
+                      quantity: "1"
+                      unit: one
+                      unit_price: "15000.00"
+                      discount: "0.00"
+                      net: "15000.00"
+                      tax_category: standard
+                      tax_rate: "5.00"
+                      vat: "750.00"
+                      total: "15750.00"
+                  totals:
+                    subtotal: "17250.00"
+                    discount: "0.00"
+                    net: "17250.00"
+                    vat: "862.50"
+                    total: "18112.50"
+                    taxes:
+                      - category: standard
+                        name:
+                          en: Standard rate
+                          ar: النسبة الأساسية
+                        rate: "5.00"
+                        net: "17250.00"
+                        vat: "862.50"
+                  missing: []
+                  attempts:
+                    - sent_on: 2026-10-15
+                      reference: PRV-888451
+                      by:
+                        id: usr_004
+                        name:
+                          en: Ravi Menon
+                          ar: رافي مينون
+                      at: 2026-10-15T13:00:00+04:00
+                      answer:
+                        outcome: accepted
+                        answered_on: 2026-10-16
+                        reason: null
+                        by:
+                          id: usr_004
+                          name:
+                            en: Ravi Menon
+                            ar: رافي مينون
+                        at: 2026-10-16T09:20:00+04:00
+                  can:
+                    send: false
+                    answer: true
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+          description: Also for an invoice that was not issued.
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /e-invoices/{id}/submissions:
+    post:
+      operationId: recordEInvoiceSent
+      tags:
+        - einvoicing
+      summary: Records that a person sent it through the provider. Nothing is sent by this request.
+      description: |-
+        **Record access.** None. A confidential matter appears without its title, and nothing that people typed on a line is ever shown here.
+
+        **Validation**
+
+        - `sent_on`: Required, not in the future, and not before the issue date or the last answer.
+        - `reference`: Required.
+
+        **Side effects**
+
+        - The status becomes `pending`.
+        - The present details of the firm and the client are stored with the invoice or credit note, so its printed page says what was sent.
+
+        **Activity history.** E-invoice recorded as sent ({reference}), or E-invoice of {id} recorded as sent ({reference}) (history of the invoice)
+      security:
+        - session: []
+          csrf: []
+      x-permission: billing.manage
+      x-roles:
+        - admin
+        - partner
+        - accountant
+      x-screens:
+        - /billing/e-invoices/:id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The id of the record.
+          schema:
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmissionInput"
+            example:
+              sent_on: 2026-12-25
+              reference: PRV-1
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/EInvoice"
+                required:
+                  - data
+                additionalProperties: false
+              example:
+                data:
+                  id: INV-2026-0026
+                  kind: invoice
+                  client:
+                    id: CL-1010
+                    name:
+                      en: Al Waha Medical Centre LLC
+                      ar: مركز الواحة الطبي ذ.م.م
+                  issued_on: 2026-11-19
+                  total: "14910.00"
+                  status: pending
+                  exemption: null
+                  send_by: null
+                  late: false
+                  sent_on: 2026-12-25
+                  reference: PRV-1
+                  matter:
+                    restricted: true
+                    id: null
+                    title: null
+                  supply_date: 2026-11-19
+                  due_on: 2026-12-19
+                  payment_means: bank_transfer
+                  corrects: null
+                  marks: []
+                  provider: Example E-Invoicing Provider
+                  seller:
+                    name:
+                      en: Epixaura Legal Consultancy
+                      ar: إبيكسورا للاستشارات القانونية
+                    electronic_address: 0235:1000000000
+                    trn: "100000000000003"
+                    address:
+                      en: Office 000, Example Tower, Business Bay
+                      ar: مكتب 000، برج المثال، الخليج التجاري
+                    city:
+                      en: Dubai
+                      ar: دبي
+                    subdivision:
+                      en: Dubai
+                      ar: دبي
+                    country: AE
+                    licence: "000000"
+                    placeholder: true
+                  buyer:
+                    name:
+                      en: Al Waha Medical Centre LLC
+                      ar: مركز الواحة الطبي ذ.م.م
+                    electronic_address: 0235:1002007012
+                    trn: "100200701230003"
+                    address:
+                      en: Office 170, Jumeirah Lakes Towers
+                      ar: مكتب 170، أبراج بحيرات الجميرا
+                    city:
+                      en: Dubai
+                      ar: دبي
+                    subdivision:
+                      en: Dubai
+                      ar: دبي
+                    country: AE
+                    on_network: true
+                  lines:
+                    - id: L1
+                      item:
+                        en: Legal consultancy services
+                        ar: خدمات استشارات قانونية
+                      description:
+                        en: Professional services by the hour
+                        ar: خدمات مهنية محتسبة بالساعة
+                      quantity: 3:00
+                      unit: hour
+                      unit_price: "1250.00"
+                      discount: "0.00"
+                      net: "3750.00"
+                      tax_category: standard
+                      tax_rate: "5.00"
+                      vat: "187.50"
+                      total: "3937.50"
+                  totals:
+                    subtotal: "14200.00"
+                    discount: "0.00"
+                    net: "14200.00"
+                    vat: "710.00"
+                    total: "14910.00"
+                    taxes:
+                      - category: standard
+                        name:
+                          en: Standard rate
+                          ar: النسبة الأساسية
+                        rate: "5.00"
+                        net: "14200.00"
+                        vat: "710.00"
+                  missing: []
+                  attempts:
+                    - sent_on: 2026-12-25
+                      reference: PRV-1
+                      by:
+                        id: usr_004
+                        name:
+                          en: Ravi Menon
+                          ar: رافي مينون
+                      at: 2026-12-25T15:06:53+04:00
+                      answer: null
+                  can:
+                    send: false
+                    answer: true
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+          description: Also for an invoice that was not issued.
+        "409":
+          $ref: "#/components/responses/Conflict"
+          description: It need not be sent, was sent already, or misses a detail. For a credit note also while the e-invoice of its invoice is not accepted. Also while a request with the same key is still running.
+        "419":
+          $ref: "#/components/responses/CsrfExpired"
+        "422":
+          $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /e-invoices/{id}/answer:
+    post:
+      operationId: recordEInvoiceAnswer
+      tags:
+        - einvoicing
+      summary: Records the answer that came back for the last attempt.
+      description: |-
+        **Record access.** None. A confidential matter appears without its title, and nothing that people typed on a line is ever shown here.
+
+        **Validation**
+
+        - `outcome`: `accepted` or `rejected`.
+        - `answered_on`: Required, not in the future, and not before it was sent.
+        - `reason`: Rejection: required, at least 10 characters after trimming. Ignored otherwise.
+
+        **Rules**
+
+        - Sending it again corrects an answer that was recorded by mistake.
+        - After a rejection it can be sent again. Every attempt stays on record.
+
+        **Side effects**
+
+        - A rejection notifies everybody with `billing.manage`, except the user.
+
+        **Activity history.** E-invoice accepted, or E-invoice rejected (history of the invoice)
+      security:
+        - session: []
+          csrf: []
+      x-permission: billing.manage
+      x-roles:
+        - admin
+        - partner
+        - accountant
+      x-screens:
+        - /billing/e-invoices/:id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The id of the record.
+          schema:
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerInput"
+            example:
+              outcome: rejected
+              answered_on: 2026-12-25
+              reason: The city of the buyer does not exist
+      responses:
+        "200":
+          description: Done.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/EInvoice"
+                required:
+                  - data
+                additionalProperties: false
+              example:
+                data:
+                  id: INV-2026-0026
+                  kind: invoice
+                  client:
+                    id: CL-1010
+                    name:
+                      en: Al Waha Medical Centre LLC
+                      ar: مركز الواحة الطبي ذ.م.م
+                  issued_on: 2026-11-19
+                  total: "14910.00"
+                  status: rejected
+                  exemption: null
+                  send_by: 2026-12-03
+                  late: true
+                  sent_on: 2026-12-25
+                  reference: PRV-1
+                  matter:
+                    restricted: true
+                    id: null
+                    title: null
+                  supply_date: 2026-11-19
+                  due_on: 2026-12-19
+                  payment_means: bank_transfer
+                  corrects: null
+                  marks: []
+                  provider: Example E-Invoicing Provider
+                  seller:
+                    name:
+                      en: Epixaura Legal Consultancy
+                      ar: إبيكسورا للاستشارات القانونية
+                    electronic_address: 0235:1000000000
+                    trn: "100000000000003"
+                    address:
+                      en: Office 000, Example Tower, Business Bay
+                      ar: مكتب 000، برج المثال، الخليج التجاري
+                    city:
+                      en: Dubai
+                      ar: دبي
+                    subdivision:
+                      en: Dubai
+                      ar: دبي
+                    country: AE
+                    licence: "000000"
+                    placeholder: true
+                  buyer:
+                    name:
+                      en: Al Waha Medical Centre LLC
+                      ar: مركز الواحة الطبي ذ.م.م
+                    electronic_address: 0235:1002007012
+                    trn: "100200701230003"
+                    address:
+                      en: Office 170, Jumeirah Lakes Towers
+                      ar: مكتب 170، أبراج بحيرات الجميرا
+                    city:
+                      en: Dubai
+                      ar: دبي
+                    subdivision:
+                      en: Dubai
+                      ar: دبي
+                    country: AE
+                    on_network: true
+                  lines:
+                    - id: L1
+                      item:
+                        en: Legal consultancy services
+                        ar: خدمات استشارات قانونية
+                      description:
+                        en: Professional services by the hour
+                        ar: خدمات مهنية محتسبة بالساعة
+                      quantity: 3:00
+                      unit: hour
+                      unit_price: "1250.00"
+                      discount: "0.00"
+                      net: "3750.00"
+                      tax_category: standard
+                      tax_rate: "5.00"
+                      vat: "187.50"
+                      total: "3937.50"
+                  totals:
+                    subtotal: "14200.00"
+                    discount: "0.00"
+                    net: "14200.00"
+                    vat: "710.00"
+                    total: "14910.00"
+                    taxes:
+                      - category: standard
+                        name:
+                          en: Standard rate
+                          ar: النسبة الأساسية
+                        rate: "5.00"
+                        net: "14200.00"
+                        vat: "710.00"
+                  missing: []
+                  attempts:
+                    - sent_on: 2026-12-25
+                      reference: PRV-1
+                      by:
+                        id: usr_004
+                        name:
+                          en: Ravi Menon
+                          ar: رافي مينون
+                      at: 2026-12-25T15:06:53+04:00
+                      answer:
+                        outcome: rejected
+                        answered_on: 2026-12-25
+                        reason:
+                          en: The city of the buyer does not exist
+                          ar: The city of the buyer does not exist
+                        by:
+                          id: usr_004
+                          name:
+                            en: Ravi Menon
+                            ar: رافي مينون
+                        at: 2026-12-25T15:06:53+04:00
+                  can:
+                    send: true
+                    answer: true
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+          description: Also for an invoice that was not issued.
+        "409":
+          $ref: "#/components/responses/Conflict"
+          description: It was never sent, or a credit note for the invoice has been sent. Also while a request with the same key is still running.
         "419":
           $ref: "#/components/responses/CsrfExpired"
         "422":
@@ -12263,9 +13065,9 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  requested_at: 2026-12-25T10:57:55+04:00
+                  requested_at: 2026-12-25T15:06:54+04:00
                   decided_by: null
-                  decided_at: 2026-12-25T10:57:55+04:00
+                  decided_at: 2026-12-25T15:06:54+04:00
                   rejection: null
                   reverses: null
                   reversed_by: null
@@ -12347,7 +13149,7 @@ paths:
                       due_on: 2027-01-08
                       days_overdue: 0
                       status: issued
-                      e_invoice: pending
+                      e_invoice: accepted
                       total: "37380.00"
                       balance: "36120.00"
         "401":
@@ -12432,8 +13234,8 @@ paths:
                       en: Golden Palm Contracting LLC
                       ar: النخلة الذهبية للمقاولات ذ.م.م
                     address:
-                      en: Office 142, Business Bay, Dubai
-                      ar: مكتب 142، الخليج التجاري، دبي
+                      en: Office 142, Business Bay, Dubai, UAE
+                      ar: مكتب 142، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100200540738003"
                   matter:
                     restricted: false
@@ -12508,7 +13310,7 @@ paths:
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
-                  prepared_at: 2026-12-25T10:57:55+04:00
+                  prepared_at: 2026-12-25T15:06:54+04:00
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -12608,13 +13410,13 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  requested_at: 2026-12-25T10:57:55+04:00
+                  requested_at: 2026-12-25T15:06:54+04:00
                   decided_by:
                     id: usr_001
                     name:
                       en: Huda Al Rayyan
                       ar: هدى الريان
-                  decided_at: 2026-12-25T10:57:55+04:00
+                  decided_at: 2026-12-25T15:06:54+04:00
                   rejection: null
                   reverses: null
                   reversed_by: null
@@ -12723,13 +13525,13 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  requested_at: 2026-12-25T10:57:55+04:00
+                  requested_at: 2026-12-25T15:06:54+04:00
                   decided_by:
                     id: usr_001
                     name:
                       en: Huda Al Rayyan
                       ar: هدى الريان
-                  decided_at: 2026-12-25T10:57:55+04:00
+                  decided_at: 2026-12-25T15:06:54+04:00
                   rejection:
                     en: Agreed with the client
                     ar: Agreed with the client
@@ -12850,7 +13652,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  requested_at: 2026-12-25T10:57:55+04:00
+                  requested_at: 2026-12-25T15:06:54+04:00
                   decided_by: null
                   decided_at: null
                   rejection: null
@@ -14163,7 +14965,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      uploaded_at: 2026-12-25T10:57:46+04:00
+                      uploaded_at: 2026-12-25T15:06:49+04:00
                     recorded_by:
                       id: usr_002
                       name:
@@ -14253,7 +15055,7 @@ paths:
               summary: The claim was accepted in part.
               outcome: partial
               amount_awarded: "30000.00"
-              document: UPL-1798181865996-0
+              document: UPL-1798196809226-0
       responses:
         "201":
           description: Created.
@@ -14291,7 +15093,7 @@ paths:
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    uploaded_at: 2026-12-25T10:57:46+04:00
+                    uploaded_at: 2026-12-25T15:06:49+04:00
                   recorded_by:
                     id: usr_002
                     name:
@@ -14601,7 +15403,7 @@ paths:
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    uploaded_at: 2026-12-25T10:57:45+04:00
+                    uploaded_at: 2026-12-25T15:06:49+04:00
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -14649,7 +15451,7 @@ paths:
             schema:
               $ref: "#/components/schemas/AttachFileRequest"
             example:
-              file: UPL-1798181865873-0
+              file: UPL-1798196809204-0
       responses:
         "201":
           description: Created.
@@ -14676,7 +15478,7 @@ paths:
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  uploaded_at: 2026-12-25T10:57:45+04:00
+                  uploaded_at: 2026-12-25T15:06:49+04:00
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -14738,7 +15540,7 @@ paths:
                     description:
                       en: Next court level added
                       ar: أُضيفت درجة التقاضي التالية
-                    created_at: 2026-12-25T10:57:46+04:00
+                    created_at: 2026-12-25T15:06:49+04:00
                     actor:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
@@ -15236,7 +16038,7 @@ paths:
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    recorded_at: 2026-12-25T10:57:56+04:00
+                    recorded_at: 2026-12-25T15:06:54+04:00
                   actions:
                     - id: ACN-002
                       title:
@@ -15587,7 +16389,7 @@ paths:
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    recorded_at: 2026-12-25T10:57:56+04:00
+                    recorded_at: 2026-12-25T15:06:54+04:00
                   actions:
                     - id: ACN-002
                       title:
@@ -15746,7 +16548,7 @@ paths:
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    recorded_at: 2026-12-25T10:57:56+04:00
+                    recorded_at: 2026-12-25T15:06:54+04:00
                   actions:
                     - id: ACN-002
                       title:
@@ -16073,7 +16875,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      at: 2026-12-25T10:57:51+04:00
+                      at: 2026-12-25T15:06:51+04:00
                   can_verify: true
                   can_change: true
                   can_reassign: true
@@ -16257,7 +17059,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      at: 2026-12-25T10:57:51+04:00
+                      at: 2026-12-25T15:06:51+04:00
                   can_verify: true
                   can_change: true
                   can_reassign: true
@@ -16356,7 +17158,7 @@ paths:
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    at: 2026-12-25T10:57:51+04:00
+                    at: 2026-12-25T15:06:51+04:00
                   completed: null
                   history:
                     - reason: null
@@ -16368,7 +17170,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      at: 2026-12-25T10:57:51+04:00
+                      at: 2026-12-25T15:06:51+04:00
                   can_verify: false
                   can_change: true
                   can_reassign: true
@@ -16578,7 +17380,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      at: 2026-12-25T10:57:51+04:00
+                      at: 2026-12-25T15:06:51+04:00
                   can_verify: true
                   can_change: true
                   can_reassign: true
@@ -16699,7 +17501,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      at: 2026-12-25T10:57:51+04:00
+                      at: 2026-12-25T15:06:51+04:00
                   can_verify: true
                   can_change: true
                   can_reassign: true
@@ -16769,7 +17571,7 @@ paths:
               $ref: "#/components/schemas/CompletionRequest"
             example:
               note: Filed today
-              proof: UPL-1798181871744-0
+              proof: UPL-1798196811976-0
       responses:
         "200":
           description: Done.
@@ -16825,7 +17627,7 @@ paths:
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    at: 2026-12-25T10:57:51+04:00
+                    at: 2026-12-25T15:06:51+04:00
                     note:
                       en: Filed today
                       ar: Filed today
@@ -16841,7 +17643,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      uploaded_at: 2026-12-25T10:57:51+04:00
+                      uploaded_at: 2026-12-25T15:06:51+04:00
                   history:
                     - reason:
                         en: Filed today
@@ -16854,7 +17656,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      at: 2026-12-25T10:57:51+04:00
+                      at: 2026-12-25T15:06:51+04:00
                   can_verify: false
                   can_change: false
                   can_reassign: false
@@ -17868,7 +18670,7 @@ paths:
                 - level: first_instance
                   amount: "9000.00"
               signed_on: 2026-12-25
-              document: UPL-1798181860937-0
+              document: UPL-1798196806875-0
       responses:
         "201":
           description: Created.
@@ -17923,7 +18725,7 @@ paths:
                       name:
                         en: Huda Al Rayyan
                         ar: هدى الريان
-                    uploaded_at: 2026-12-25T10:57:41+04:00
+                    uploaded_at: 2026-12-25T15:06:46+04:00
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -18115,7 +18917,7 @@ paths:
                       name:
                         en: Huda Al Rayyan
                         ar: هدى الريان
-                    uploaded_at: 2026-12-25T10:57:41+04:00
+                    uploaded_at: 2026-12-25T15:06:46+04:00
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -18158,7 +18960,7 @@ paths:
             schema:
               $ref: "#/components/schemas/AttachFileRequest"
             example:
-              file: UPL-1798181861071-0
+              file: UPL-1798196806898-0
       responses:
         "201":
           description: Created.
@@ -18185,7 +18987,7 @@ paths:
                     name:
                       en: Huda Al Rayyan
                       ar: هدى الريان
-                  uploaded_at: 2026-12-25T10:57:41+04:00
+                  uploaded_at: 2026-12-25T15:06:46+04:00
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -18965,7 +19767,7 @@ paths:
                     name:
                       en: Ravi Menon
                       ar: رافي مينون
-                  created_at: 2026-12-25T10:57:38+04:00
+                  created_at: 2026-12-25T15:06:45+04:00
                   posted_by: null
                   posted_at: null
                   can:
@@ -19126,13 +19928,13 @@ paths:
                     name:
                       en: Ravi Menon
                       ar: رافي مينون
-                  created_at: 2026-12-25T10:57:38+04:00
+                  created_at: 2026-12-25T15:06:45+04:00
                   posted_by:
                     id: usr_004
                     name:
                       en: Ravi Menon
                       ar: رافي مينون
-                  posted_at: 2026-12-25T10:57:39+04:00
+                  posted_at: 2026-12-25T15:06:45+04:00
                   can:
                     edit: false
                     post: false
@@ -19249,7 +20051,7 @@ paths:
                     name:
                       en: Ravi Menon
                       ar: رافي مينون
-                  created_at: 2026-12-25T10:57:38+04:00
+                  created_at: 2026-12-25T15:06:45+04:00
                   posted_by: null
                   posted_at: null
                   can:
@@ -19400,13 +20202,13 @@ paths:
                     name:
                       en: Ravi Menon
                       ar: رافي مينون
-                  created_at: 2026-12-25T10:57:38+04:00
+                  created_at: 2026-12-25T15:06:45+04:00
                   posted_by:
                     id: usr_004
                     name:
                       en: Ravi Menon
                       ar: رافي مينون
-                  posted_at: 2026-12-25T10:57:39+04:00
+                  posted_at: 2026-12-25T15:06:45+04:00
                   can:
                     edit: false
                     post: false
@@ -19522,13 +20324,13 @@ paths:
                     name:
                       en: Ravi Menon
                       ar: رافي مينون
-                  created_at: 2026-12-25T10:57:39+04:00
+                  created_at: 2026-12-25T15:06:45+04:00
                   posted_by:
                     id: usr_004
                     name:
                       en: Ravi Menon
                       ar: رافي مينون
-                  posted_at: 2026-12-25T10:57:39+04:00
+                  posted_at: 2026-12-25T15:06:45+04:00
                   can:
                     edit: false
                     post: false
@@ -19657,6 +20459,7 @@ paths:
                     entry_id: AJ-OEX-0004
                     reversed: null
                     can_reverse: true
+                    supplier_invoice: null
                 meta:
                   current_page: 1
                   last_page: 1
@@ -19724,7 +20527,7 @@ paths:
               reference: BILL-204
               net: "320.00"
               tax_category: standard
-              receipt: UPL-1798181859236-0
+              receipt: UPL-1798196805956-0
       responses:
         "201":
           description: Created.
@@ -19775,6 +20578,7 @@ paths:
                   entry_id: AJ-OEX-0053
                   reversed: null
                   can_reverse: true
+                  supplier_invoice: null
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -19800,6 +20604,7 @@ paths:
         **Rules**
 
         - The rate is the one of the date. Values that are not valid count as zero, so this never answers 422.
+        - With `vat` the total uses that amount: a supplier may round in another way.
       security:
         - session: []
           csrf: []
@@ -19862,6 +20667,10 @@ paths:
         **Rules**
 
         - The reversal is dated today. The expense and its entry stay on record.
+
+        **Side effects**
+
+        - The invoice of a supplier that was paid with it is open again.
 
         **Activity history.** The mock records nothing. The backend has to.
       security:
@@ -19950,6 +20759,7 @@ paths:
                         ar: رافي مينون
                     entry_id: AJ-OEX-0053-R
                   can_reverse: false
+                  supplier_invoice: null
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -20012,6 +20822,619 @@ paths:
           $ref: "#/components/responses/TooManyRequests"
         "500":
           $ref: "#/components/responses/ServerError"
+  /accounting/supplier-invoices:
+    get:
+      operationId: listSupplierInvoices
+      tags:
+        - accounting
+      summary: Invoices that came in from suppliers, with search and filters.
+      description: |-
+        **Rules**
+
+        - People enter them by hand. There is no connection to a service provider that would deliver e-invoices.
+        - An invoice that is not paid is in no account and no report. See the open questions.
+      security:
+        - session: []
+      x-permission: accounting.view
+      x-roles:
+        - admin
+        - partner
+        - accountant
+      x-screens:
+        - /accounting
+      parameters:
+        - name: search
+          in: query
+          required: false
+          description: Free text. Ignores case, Arabic diacritics and spelling variants of alef, taa marbuta and yaa. Looks in both numbers, the supplier and the TRN.
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          description: "`open`, `overdue`, `paid` or `refused`. `overdue` is an open one after its due date."
+          schema:
+            type: string
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+        - name: sort
+          in: query
+          required: false
+          description: "Default: `-issued_on`. A leading minus turns the order around."
+          schema:
+            type: string
+            enum:
+              - issued_on
+              - -issued_on
+              - due_on
+              - -due_on
+              - supplier
+              - -supplier
+              - total
+              - -total
+            default: -issued_on
+      responses:
+        "200":
+          description: Done.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SupplierInvoice"
+                  meta:
+                    $ref: "#/components/schemas/PaginationMeta"
+                required:
+                  - data
+                  - meta
+                additionalProperties: false
+              example:
+                data:
+                  - id: SIN-0002
+                    supplier: Example Legal Books
+                    trn: null
+                    number: LB-7705
+                    issued_on: 2026-11-20
+                    due_on: 2026-12-20
+                    overdue: true
+                    net: "620.00"
+                    tax_category: exempt
+                    tax_rate: "0.00"
+                    vat: "0.00"
+                    vat_typed: null
+                    total: "620.00"
+                    file: null
+                    status: open
+                    expense_id: null
+                    refused: null
+                    received_by:
+                      id: usr_004
+                      name:
+                        en: Ravi Menon
+                        ar: رافي مينون
+                    can:
+                      edit: true
+                      pay: true
+                      refuse: true
+                meta:
+                  current_page: 1
+                  last_page: 1
+                  per_page: 10
+                  total: 1
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    post:
+      operationId: createSupplierInvoice
+      tags:
+        - accounting
+      summary: Enters an invoice of a supplier.
+      description: |-
+        **Validation**
+
+        - `supplier`: Required.
+        - `trn`: Empty or 15 digits. Required when there is VAT.
+        - `number`: Required. Refused when the supplier has another invoice with this number that was not refused. Suppliers are the same by their TRN, or by their name when neither has one.
+        - `issued_on`: Required, not in the future.
+        - `due_on`: Empty, or a day from `issued_on` on.
+        - `net`: Required, a decimal string above zero with up to 12 digits and 2 decimals. Before VAT.
+        - `tax_category`: One of the tax categories.
+        - `vat`: Empty for the exact rate of `issued_on`, or a decimal string that is at most AED 1.00 away from it, because suppliers round in different ways.
+        - `file`: Empty, or a finished upload of this user.
+
+        **Rules**
+
+        - The server keeps the tax rate of `issued_on` with the invoice.
+        - `vat_typed` is set when the VAT is not exactly that rate on the net amount.
+
+        **Side effects**
+
+        - Uses up the upload.
+
+        **Activity history.** The mock records nothing. The backend has to.
+      security:
+        - session: []
+          csrf: []
+      x-permission: accounting.manage
+      x-roles:
+        - admin
+        - partner
+        - accountant
+      x-screens:
+        - /accounting
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierInvoiceRequest"
+            example:
+              supplier: Sample Print LLC
+              trn: "100999999900003"
+              number: SP-1
+              issued_on: 2026-12-25
+              due_on: 2027-01-24
+              net: "200.00"
+              tax_category: standard
+              vat: ""
+              file: UPL-1798196806065-0
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SupplierInvoice"
+                required:
+                  - data
+                additionalProperties: false
+              example:
+                data:
+                  id: SIN-0006
+                  supplier: Sample Print LLC
+                  trn: "100999999900003"
+                  number: SP-1
+                  issued_on: 2026-12-25
+                  due_on: 2027-01-24
+                  overdue: false
+                  net: "200.00"
+                  tax_category: standard
+                  tax_rate: "5.00"
+                  vat: "10.00"
+                  vat_typed: null
+                  total: "210.00"
+                  file:
+                    file_name: invoice.pdf
+                    size: 14
+                  status: open
+                  expense_id: null
+                  refused: null
+                  received_by:
+                    id: usr_004
+                    name:
+                      en: Ravi Menon
+                      ar: رافي مينون
+                  can:
+                    edit: true
+                    pay: true
+                    refuse: true
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+          description: A request with the same key is still running.
+        "419":
+          $ref: "#/components/responses/CsrfExpired"
+        "422":
+          $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /accounting/supplier-invoices/{id}:
+    put:
+      operationId: updateSupplierInvoice
+      tags:
+        - accounting
+      summary: Changes an open invoice of a supplier.
+      description: |-
+        **Validation**
+
+        - `supplier`: Required.
+        - `trn`: Empty or 15 digits. Required when there is VAT.
+        - `number`: Required. Refused when the supplier has another invoice with this number that was not refused. Suppliers are the same by their TRN, or by their name when neither has one.
+        - `issued_on`: Required, not in the future.
+        - `due_on`: Empty, or a day from `issued_on` on.
+        - `net`: Required, a decimal string above zero with up to 12 digits and 2 decimals. Before VAT.
+        - `tax_category`: One of the tax categories.
+        - `vat`: Empty for the exact rate of `issued_on`, or a decimal string that is at most AED 1.00 away from it, because suppliers round in different ways.
+        - `file`: Empty, or a finished upload of this user.
+
+        **Rules**
+
+        - Without a new file the present one stays.
+
+        **Activity history.** The mock records nothing. The backend has to.
+      security:
+        - session: []
+          csrf: []
+      x-permission: accounting.manage
+      x-roles:
+        - admin
+        - partner
+        - accountant
+      x-screens:
+        - /accounting
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The id of the record.
+          schema:
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierInvoiceRequest"
+            example:
+              supplier: Sample Print LLC
+              trn: "100999999900003"
+              number: SP-1
+              issued_on: 2026-12-25
+              due_on: 2027-01-24
+              net: "200.00"
+              tax_category: standard
+              vat: "10.01"
+              file: null
+      responses:
+        "200":
+          description: Done.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SupplierInvoice"
+                required:
+                  - data
+                additionalProperties: false
+              example:
+                data:
+                  id: SIN-0006
+                  supplier: Sample Print LLC
+                  trn: "100999999900003"
+                  number: SP-1
+                  issued_on: 2026-12-25
+                  due_on: 2027-01-24
+                  overdue: false
+                  net: "200.00"
+                  tax_category: standard
+                  tax_rate: "5.00"
+                  vat: "10.01"
+                  vat_typed: "10.01"
+                  total: "210.01"
+                  file:
+                    file_name: invoice.pdf
+                    size: 14
+                  status: open
+                  expense_id: null
+                  refused: null
+                  received_by:
+                    id: usr_004
+                    name:
+                      en: Ravi Menon
+                      ar: رافي مينون
+                  can:
+                    edit: true
+                    pay: true
+                    refuse: true
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+          description: The invoice has been paid or refused. Also while a request with the same key is still running.
+        "419":
+          $ref: "#/components/responses/CsrfExpired"
+        "422":
+          $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /accounting/supplier-invoices/{id}/payment:
+    post:
+      operationId: paySupplierInvoice
+      tags:
+        - accounting
+      summary: Records the payment of the whole invoice.
+      description: |-
+        **Validation**
+
+        - `date`: Required, `YYYY-MM-DD`, not in the future and not in a closed month. Not before the invoice date.
+        - `description`: Required.
+        - `account_id`: Required, an active account with `expense` in its `uses`.
+        - `paid_from`: Required, an active account with `payment` in its `uses`.
+
+        **Rules**
+
+        - It only records the payment. No money is moved.
+        - There are no payments in parts.
+
+        **Side effects**
+
+        - Makes an office expense with the amounts, the tax rate and the file of the invoice. `expense_id` names it, and its entry is in the books at once.
+
+        **Activity history.** The mock records nothing. The backend has to.
+      security:
+        - session: []
+          csrf: []
+      x-permission: accounting.manage
+      x-roles:
+        - admin
+        - partner
+        - accountant
+      x-screens:
+        - /accounting
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The id of the record.
+          schema:
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierPaymentInput"
+            example:
+              date: 2026-12-25
+              description: Printing
+              account_id: ACC-5230
+              paid_from: ACC-1110
+              reference: FT-9001
+      responses:
+        "201":
+          description: Created.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SupplierInvoice"
+                required:
+                  - data
+                additionalProperties: false
+              example:
+                data:
+                  id: SIN-0006
+                  supplier: Sample Print LLC
+                  trn: "100999999900003"
+                  number: SP-1
+                  issued_on: 2026-12-25
+                  due_on: 2027-01-24
+                  overdue: false
+                  net: "200.00"
+                  tax_category: standard
+                  tax_rate: "5.00"
+                  vat: "10.01"
+                  vat_typed: "10.01"
+                  total: "210.01"
+                  file:
+                    file_name: invoice.pdf
+                    size: 14
+                  status: paid
+                  expense_id: OEX-0054
+                  refused: null
+                  received_by:
+                    id: usr_004
+                    name:
+                      en: Ravi Menon
+                      ar: رافي مينون
+                  can:
+                    edit: false
+                    pay: false
+                    refuse: false
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+          description: The invoice has been paid or refused. Also while a request with the same key is still running.
+        "419":
+          $ref: "#/components/responses/CsrfExpired"
+        "422":
+          $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /accounting/supplier-invoices/{id}/refuse:
+    post:
+      operationId: refuseSupplierInvoice
+      tags:
+        - accounting
+      summary: Marks an invoice that will not be paid, such as one with a mistake.
+      description: |-
+        **Validation**
+
+        - `reason`: Required, at least 10 characters after trimming.
+
+        **Rules**
+
+        - It stays on record. The supplier is not told by the system.
+        - The number is free again, so a corrected invoice with the same number can be entered.
+
+        **Activity history.** The mock records nothing. The backend has to.
+      security:
+        - session: []
+          csrf: []
+      x-permission: accounting.manage
+      x-roles:
+        - admin
+        - partner
+        - accountant
+      x-screens:
+        - /accounting
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The id of the record.
+          schema:
+            type: string
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReasonRequest"
+            example:
+              reason: Booked on the wrong account
+      responses:
+        "200":
+          description: Done.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/SupplierInvoice"
+                required:
+                  - data
+                additionalProperties: false
+              example:
+                data:
+                  id: SIN-0006
+                  supplier: Sample Print LLC
+                  trn: "100999999900003"
+                  number: SP-1
+                  issued_on: 2026-12-25
+                  due_on: 2027-01-24
+                  overdue: false
+                  net: "200.00"
+                  tax_category: standard
+                  tax_rate: "5.00"
+                  vat: "10.01"
+                  vat_typed: "10.01"
+                  total: "210.01"
+                  file:
+                    file_name: invoice.pdf
+                    size: 14
+                  status: refused
+                  expense_id: null
+                  refused:
+                    reason:
+                      en: Booked on the wrong account
+                      ar: Booked on the wrong account
+                    by:
+                      id: usr_004
+                      name:
+                        en: Ravi Menon
+                        ar: رافي مينون
+                    at: 2026-12-25T15:06:46+04:00
+                  received_by:
+                    id: usr_004
+                    name:
+                      en: Ravi Menon
+                      ar: رافي مينون
+                  can:
+                    edit: false
+                    pay: false
+                    refuse: false
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+          description: The invoice has been paid or refused. Also while a request with the same key is still running.
+        "419":
+          $ref: "#/components/responses/CsrfExpired"
+        "422":
+          $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /accounting/supplier-invoices/{id}/file:
+    get:
+      operationId: downloadSupplierInvoiceFile
+      tags:
+        - accounting
+      summary: The file of an invoice of a supplier.
+      description: "**Activity history.** The mock records nothing. The backend has to."
+      security:
+        - session: []
+      x-permission: accounting.view
+      x-roles:
+        - admin
+        - partner
+        - accountant
+      x-screens:
+        - /accounting
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The id of the record.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The bytes of the file.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+          description: Also when there is no file.
+        "410":
+          $ref: "#/components/responses/Gone"
+          description: The file is no longer stored.
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
   /accounting/periods:
     get:
       operationId: getAccountingPeriods
@@ -20051,7 +21474,7 @@ paths:
                   periods:
                     - month: 2026-12
                       closed: false
-                      entries: 21
+                      entries: 23
                       drafts: 1
                       can:
                         close: false
@@ -20129,7 +21552,7 @@ paths:
                   periods:
                     - month: 2026-12
                       closed: false
-                      entries: 21
+                      entries: 23
                       drafts: 1
                       can:
                         close: false
@@ -20144,7 +21567,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      at: 2026-12-25T10:57:39+04:00
+                      at: 2026-12-25T15:06:46+04:00
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -20211,7 +21634,7 @@ paths:
                   periods:
                     - month: 2026-12
                       closed: false
-                      entries: 21
+                      entries: 23
                       drafts: 1
                       can:
                         close: false
@@ -20228,7 +21651,7 @@ paths:
                         name:
                           en: Khalid Al Suhail
                           ar: خالد السهيل
-                      at: 2026-12-25T10:57:39+04:00
+                      at: 2026-12-25T15:06:46+04:00
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -20260,7 +21683,7 @@ paths:
 
         - Posted entries only. Every figure is worked out by the server.
         - The balance sheet is as of `to`. Client money stands apart, with its own check, and is in none of the totals of the firm. The profit of the year is worked out for the calendar year.
-        - The VAT summary counts invoices and credit notes on their issue date, and input VAT from office expenses only. A tax adviser has to confirm both. Nothing is sent to an authority.
+        - The VAT summary counts invoices and credit notes on their issue date, and input VAT from office expenses only, so the invoice of a supplier counts from the day it is paid. A tax adviser has to confirm both. Nothing is sent to an authority.
         - The reconciliation compares the books with the other modules as they are now, whatever the dates.
       security:
         - session: []
@@ -20329,7 +21752,7 @@ paths:
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
-                  prepared_at: 2026-12-25T10:57:39+04:00
+                  prepared_at: 2026-12-25T15:06:46+04:00
                   rows:
                     - account:
                         id: ACC-1110
@@ -20341,14 +21764,14 @@ paths:
                       client_money: false
                       opening: "506125.50"
                       opening_side: debit
-                      debit: "790177.50"
-                      credit: "1007229.00"
+                      debit: "790387.51"
+                      credit: "1007439.01"
                       closing: "289074.00"
                       closing_side: debit
                   total_debit: "1927295.00"
                   total_credit: "1927295.00"
-                  movement_debit: "3913190.50"
-                  movement_credit: "3913190.50"
+                  movement_debit: "3913610.52"
+                  movement_credit: "3913610.52"
                   balanced: true
         "401":
           $ref: "#/components/responses/Unauthenticated"
@@ -21287,7 +22710,7 @@ paths:
               number: P0000001
               issued_on: 2025-11-20
               expires_on: 2030-04-08
-              file: UPL-1798181878071-0
+              file: UPL-1798196815594-0
       responses:
         "201":
           description: Created.
@@ -21723,7 +23146,7 @@ paths:
                     name:
                       en: Mariam Al Zeyoudi
                       ar: مريم الزيودي
-                  requested_at: 2026-12-25T10:57:58+04:00
+                  requested_at: 2026-12-25T15:06:55+04:00
                   decided_by: null
                   decided_at: null
                   rejection: null
@@ -21890,13 +23313,13 @@ paths:
                     name:
                       en: Mariam Al Zeyoudi
                       ar: مريم الزيودي
-                  requested_at: 2026-12-25T10:57:58+04:00
+                  requested_at: 2026-12-25T15:06:55+04:00
                   decided_by:
                     id: usr_002
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  decided_at: 2026-12-25T10:57:58+04:00
+                  decided_at: 2026-12-25T15:06:55+04:00
                   rejection: null
                   can:
                     approve: false
@@ -22076,7 +23499,7 @@ paths:
                       name:
                         en: Mariam Al Zeyoudi
                         ar: مريم الزيودي
-                  created_at: 2026-12-25T10:57:58+04:00
+                  created_at: 2026-12-25T15:06:55+04:00
                   submitted_at: null
                   approved: null
                   returned: null
@@ -22167,15 +23590,15 @@ paths:
                       name:
                         en: Mariam Al Zeyoudi
                         ar: مريم الزيودي
-                  created_at: 2026-12-25T10:57:58+04:00
-                  submitted_at: 2026-12-25T10:57:58+04:00
+                  created_at: 2026-12-25T15:06:55+04:00
+                  submitted_at: 2026-12-25T15:06:55+04:00
                   approved:
                     by:
                       id: usr_002
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    at: 2026-12-25T10:57:58+04:00
+                    at: 2026-12-25T15:06:55+04:00
                   returned: null
                   paid:
                     on: 2026-12-25
@@ -22296,7 +23719,7 @@ paths:
                       name:
                         en: Mariam Al Zeyoudi
                         ar: مريم الزيودي
-                  created_at: 2026-12-25T10:57:58+04:00
+                  created_at: 2026-12-25T15:06:55+04:00
                   submitted_at: null
                   approved: null
                   returned: null
@@ -22396,8 +23819,8 @@ paths:
                       name:
                         en: Mariam Al Zeyoudi
                         ar: مريم الزيودي
-                  created_at: 2026-12-25T10:57:58+04:00
-                  submitted_at: 2026-12-25T10:57:58+04:00
+                  created_at: 2026-12-25T15:06:55+04:00
+                  submitted_at: 2026-12-25T15:06:55+04:00
                   approved: null
                   returned: null
                   paid: null
@@ -22500,15 +23923,15 @@ paths:
                       name:
                         en: Mariam Al Zeyoudi
                         ar: مريم الزيودي
-                  created_at: 2026-12-25T10:57:58+04:00
-                  submitted_at: 2026-12-25T10:57:58+04:00
+                  created_at: 2026-12-25T15:06:55+04:00
+                  submitted_at: 2026-12-25T15:06:55+04:00
                   approved:
                     by:
                       id: usr_002
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    at: 2026-12-25T10:57:58+04:00
+                    at: 2026-12-25T15:06:55+04:00
                   returned: null
                   paid: null
                   can:
@@ -22621,7 +24044,7 @@ paths:
                       name:
                         en: Mariam Al Zeyoudi
                         ar: مريم الزيودي
-                  created_at: 2026-12-25T10:57:58+04:00
+                  created_at: 2026-12-25T15:06:55+04:00
                   submitted_at: null
                   approved: null
                   returned:
@@ -22633,7 +24056,7 @@ paths:
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    at: 2026-12-25T10:57:58+04:00
+                    at: 2026-12-25T15:06:55+04:00
                   paid: null
                   can:
                     edit: false
@@ -22748,15 +24171,15 @@ paths:
                       name:
                         en: Mariam Al Zeyoudi
                         ar: مريم الزيودي
-                  created_at: 2026-12-25T10:57:58+04:00
-                  submitted_at: 2026-12-25T10:57:58+04:00
+                  created_at: 2026-12-25T15:06:55+04:00
+                  submitted_at: 2026-12-25T15:06:55+04:00
                   approved:
                     by:
                       id: usr_002
                       name:
                         en: Khalid Al Suhail
                         ar: خالد السهيل
-                    at: 2026-12-25T10:57:58+04:00
+                    at: 2026-12-25T15:06:55+04:00
                   returned: null
                   paid:
                     on: 2026-12-25
@@ -23056,7 +24479,7 @@ paths:
                     name:
                       en: Layla Haddad
                       ar: ليلى حداد
-                  requested_at: 2026-12-25T10:57:58+04:00
+                  requested_at: 2026-12-25T15:06:55+04:00
                   decided_by: null
                   decided_at: null
                   rejection: null
@@ -23214,13 +24637,13 @@ paths:
                     name:
                       en: Mariam Al Zeyoudi
                       ar: مريم الزيودي
-                  requested_at: 2026-12-25T10:57:58+04:00
+                  requested_at: 2026-12-25T15:06:55+04:00
                   decided_by:
                     id: usr_002
                     name:
                       en: Khalid Al Suhail
                       ar: خالد السهيل
-                  decided_at: 2026-12-25T10:57:58+04:00
+                  decided_at: 2026-12-25T15:06:55+04:00
                   rejection: null
                   can:
                     approve: false
@@ -23921,8 +25344,8 @@ paths:
                       en: Jaziri General Trading LLC
                       ar: الجزيري للتجارة العامة ذ.م.م
                     address:
-                      en: Office 107, Deira, Dubai
-                      ar: مكتب 107، ديرة، دبي
+                      en: Office 107, Deira, Dubai, UAE
+                      ar: مكتب 107، ديرة، دبي، الإمارات العربية المتحدة
                     trn: "100200340123003"
                   lines:
                     - id: "1"
@@ -24892,7 +26315,7 @@ paths:
                       name:
                         en: Huda Al Rayyan
                         ar: هدى الريان
-                    at: 2026-12-25T10:58:04+04:00
+                    at: 2026-12-25T15:06:58+04:00
                   title: Letter to {{client_name}}
                   paragraphs:
                     - Dear {{client_name}},
@@ -25069,7 +26492,7 @@ paths:
                       name:
                         en: Huda Al Rayyan
                         ar: هدى الريان
-                    at: 2026-12-25T10:58:04+04:00
+                    at: 2026-12-25T15:06:58+04:00
                   title: Letter
                   paragraphs:
                     - Dear {{client_name}},
@@ -25162,7 +26585,7 @@ paths:
                       name:
                         en: Huda Al Rayyan
                         ar: هدى الريان
-                    at: 2026-12-25T10:58:04+04:00
+                    at: 2026-12-25T15:06:58+04:00
                   title: Letter
                   paragraphs:
                     - Dear {{client_name}},
@@ -25222,8 +26645,12 @@ paths:
                     en: Epixaura Legal Consultancy
                     ar: إبيكسورا للاستشارات القانونية
                   address:
-                    en: Office 000, Example Tower, Business Bay, Dubai, UAE
-                    ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
+                    en: Office 000, Example Tower, Business Bay
+                    ar: مكتب 000، برج المثال، الخليج التجاري
+                  city:
+                    en: Dubai
+                    ar: دبي
+                  emirate: dubai
                   trn: "100000000000003"
                   licence: "000000"
                   phone: +971 4 555 0000
@@ -25258,8 +26685,11 @@ paths:
 
         - `name_en`: Required.
         - `name_ar`: Required.
-        - `address_en`: Required.
-        - `address_ar`: Required.
+        - `address_en`: Required. Building, office and street.
+        - `address_ar`: The same.
+        - `city_en`: Required.
+        - `city_ar`: Required.
+        - `emirate`: Required, one of the seven emirates.
         - `trn`: Required, 15 digits.
         - `licence`: Required.
         - `phone`: Required, 7 to 20 digits, spaces, brackets or hyphens, with an optional leading `+`.
@@ -25274,7 +26704,7 @@ paths:
         **Rules**
 
         - A stand-in may stay as it is while the other details are filled in.
-        - Invoices and credit notes that are already issued keep the details of their day.
+        - Invoices and credit notes that are already issued keep the details that are stored with them.
         - The history names the changed fields, never their values.
 
         **Activity history.** Firm details changed: {fields} (settings history)
@@ -25295,8 +26725,11 @@ paths:
             example:
               name_en: Epixaura Legal Consultancy
               name_ar: إبيكسورا للاستشارات القانونية
-              address_en: Office 000, Example Tower, Business Bay, Dubai, UAE
-              address_ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
+              address_en: Office 000, Example Tower, Business Bay
+              address_ar: مكتب 000، برج المثال، الخليج التجاري
+              city_en: Dubai
+              city_ar: دبي
+              emirate: dubai
               trn: "100999999900003"
               licence: "000000"
               phone: +971 4 555 0000
@@ -25326,8 +26759,12 @@ paths:
                     en: Epixaura Legal Consultancy
                     ar: إبيكسورا للاستشارات القانونية
                   address:
-                    en: Office 000, Example Tower, Business Bay, Dubai, UAE
-                    ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
+                    en: Office 000, Example Tower, Business Bay
+                    ar: مكتب 000، برج المثال، الخليج التجاري
+                  city:
+                    en: Dubai
+                    ar: دبي
+                  emirate: dubai
                   trn: "100999999900003"
                   licence: "000000"
                   phone: +971 4 555 0000
@@ -25344,6 +26781,129 @@ paths:
                     swift: EXAMPLEXX
                   placeholders:
                     - address_en
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "419":
+          $ref: "#/components/responses/CsrfExpired"
+        "422":
+          $ref: "#/components/responses/ValidationFailed"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /settings/e-invoicing:
+    get:
+      operationId: getEInvoicingSettings
+      tags:
+        - settings
+      summary: The provider of the firm, its number on the network, the start date and the time limit for sending.
+      description: |-
+        **Rules**
+
+        - `official_dates` are the days that the Ministry of Finance has published, by yearly revenue: `large` from AED 50 million on. They belong to the server, because they have changed before.
+        - The days for sending are a setting, because a tax adviser has to confirm how the time limit applies to the firm.
+      security:
+        - session: []
+      x-permission: settings.view
+      x-roles:
+        - admin
+      x-screens:
+        - /settings
+      responses:
+        "200":
+          description: Done.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/EInvoicingSettings"
+                required:
+                  - data
+                additionalProperties: false
+              example:
+                data:
+                  provider: Sample Provider
+                  participant_id: "1009999999"
+                  starts_on: 2027-01-24
+                  send_within_days: 14
+                  official_dates:
+                    - size: large
+                      appoint_by: 2026-10-30
+                      required_from: 2027-01-01
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+        "500":
+          $ref: "#/components/responses/ServerError"
+    put:
+      operationId: updateEInvoicingSettings
+      tags:
+        - settings
+      summary: Changes the settings for e-invoices.
+      description: |-
+        **Validation**
+
+        - `provider`: Required with a start date, and as long as anything that was issued needs an e-invoice.
+        - `participant_id`: Empty or 10 digits. Required like the provider.
+        - `starts_on`: Empty, or a day. A new day is today or later.
+        - `send_within_days`: 1 to 99.
+
+        **Rules**
+
+        - It only keeps the details. No connection is made with them.
+        - What was issued before keeps its status: a new start date counts for what is issued from then on.
+        - The history names the changed fields, never their values.
+
+        **Activity history.** Changed: {fields} (settings history)
+      security:
+        - session: []
+          csrf: []
+      x-permission: settings.manage
+      x-roles:
+        - admin
+      x-screens:
+        - /settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EInvoicingInput"
+            example:
+              provider: Sample Provider
+              participant_id: "1009999999"
+              starts_on: 2027-01-24
+              send_within_days: "14"
+      responses:
+        "200":
+          description: Done.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/EInvoicingSettings"
+                required:
+                  - data
+                additionalProperties: false
+              example:
+                data:
+                  provider: Sample Provider
+                  participant_id: "1009999999"
+                  starts_on: 2027-01-24
+                  send_within_days: 14
+                  official_dates:
+                    - size: large
+                      appoint_by: 2026-10-30
+                      required_from: 2027-01-01
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -25394,14 +26954,14 @@ paths:
                 additionalProperties: false
               example:
                 data:
-                  - id: SET-0005
+                  - id: SET-0015
                     description:
-                      en: Sample Colleague activated again
-                      ar: أُعيد تفعيل حساب زميل تجريبي
+                      en: "Changed: first day"
+                      ar: "تغيّر: أول يوم"
                     actor:
                       en: Huda Al Rayyan
                       ar: هدى الريان
-                    created_at: 2026-12-25T10:58:04+04:00
+                    created_at: 2026-12-25T15:06:58+04:00
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -26290,6 +27850,21 @@ components:
         - signed_on
         - stages
       description: The form with the file replaced by the id of its upload.
+    AnswerInput:
+      type: object
+      properties:
+        outcome:
+          type: string
+        answered_on:
+          type: string
+        reason:
+          type: string
+          description: Only for a rejection.
+      required:
+        - outcome
+        - answered_on
+        - reason
+      additionalProperties: false
     AppliedRule:
       type: object
       properties:
@@ -26966,7 +28541,26 @@ components:
         created_on:
           $ref: "#/components/schemas/IsoDate"
         address:
+          description: Building, office and street. Old records may have the whole address here.
           $ref: "#/components/schemas/LocalizedText"
+        city:
+          $ref: "#/components/schemas/LocalizedText"
+        emirate:
+          anyOf:
+            - $ref: "#/components/schemas/Emirate"
+            - type: "null"
+          description: Null outside the UAE.
+        region:
+          description: State or province outside the UAE.
+          $ref: "#/components/schemas/LocalizedText"
+        country:
+          type: string
+          description: ISO 3166 country code.
+        participant_id:
+          type:
+            - string
+            - "null"
+          description: The ten digits of the client on the e-invoicing network. Null while the client has not joined.
         preferred_language:
           type: string
           enum:
@@ -27004,19 +28598,24 @@ components:
       required:
         - address
         - archived
+        - city
         - company
         - consultant
         - contacts
+        - country
         - created_on
         - email
+        - emirate
         - id
         - individual
         - kyc
         - kyc_status
         - name
         - open_matters
+        - participant_id
         - phone
         - preferred_language
+        - region
         - risk
         - source
         - status
@@ -27039,6 +28638,17 @@ components:
           type: string
         address:
           type: string
+        city:
+          type: string
+        emirate:
+          type: string
+          description: Needed for an address in the UAE.
+        region:
+          type: string
+        country:
+          type: string
+        participant_id:
+          type: string
         preferred_language:
           type: string
           enum:
@@ -27054,6 +28664,8 @@ components:
           type: string
         id_expires_on:
           $ref: "#/components/schemas/IsoDate"
+        in_business:
+          type: boolean
         licence_number:
           type: string
         licence_authority:
@@ -27090,6 +28702,11 @@ components:
         - phone
         - email
         - address
+        - city
+        - emirate
+        - region
+        - country
+        - participant_id
         - preferred_language
         - source
       additionalProperties: false
@@ -27695,6 +29312,10 @@ components:
     CreditInput:
       type: object
       properties:
+        kind:
+          type: string
+        occurred_on:
+          type: string
         reason:
           type: string
         lines:
@@ -27711,10 +29332,21 @@ components:
               - net
             additionalProperties: false
       required:
+        - kind
+        - occurred_on
         - reason
         - lines
       additionalProperties: false
       description: Amounts before VAT to credit, by line.
+    CreditKind:
+      type: string
+      enum:
+        - price_changed
+        - tax_error
+        - cancelled
+        - returned
+        - supply_changed
+        - volume_discount
     CreditNote:
       type: object
       properties:
@@ -27724,10 +29356,14 @@ components:
           type: string
         issued_on:
           $ref: "#/components/schemas/IsoDate"
+        kind:
+          $ref: "#/components/schemas/CreditKind"
         reason:
           anyOf:
             - $ref: "#/components/schemas/LocalizedText"
             - type: "null"
+        e_invoice:
+          $ref: "#/components/schemas/EInvoiceStatus"
         net:
           $ref: "#/components/schemas/Money"
         vat:
@@ -27740,6 +29376,15 @@ components:
           $ref: "#/components/schemas/MatterRef"
         invoice_issued_on:
           $ref: "#/components/schemas/IsoDate"
+        occurred_on:
+          description: The day of the change it is about. The time limit for sending it counts from here.
+          $ref: "#/components/schemas/IsoDate"
+        invoiced_net:
+          description: The value before VAT that was invoiced, less earlier credit notes.
+          $ref: "#/components/schemas/Money"
+        correct_net:
+          description: What that value should have been.
+          $ref: "#/components/schemas/Money"
         lines:
           type: array
           items:
@@ -27752,15 +29397,20 @@ components:
           $ref: "#/components/schemas/FirmProfile"
       required:
         - client
+        - correct_net
+        - e_invoice
         - firm
         - id
         - invoice_id
         - invoice_issued_on
+        - invoiced_net
         - issued_by
         - issued_on
+        - kind
         - lines
         - matter
         - net
+        - occurred_on
         - reason
         - total
         - totals
@@ -27786,10 +29436,14 @@ components:
           additionalProperties: false
         issued_on:
           $ref: "#/components/schemas/IsoDate"
+        kind:
+          $ref: "#/components/schemas/CreditKind"
         reason:
           anyOf:
             - $ref: "#/components/schemas/LocalizedText"
             - type: "null"
+        e_invoice:
+          $ref: "#/components/schemas/EInvoiceStatus"
         net:
           $ref: "#/components/schemas/Money"
         vat:
@@ -27801,7 +29455,9 @@ components:
         - invoice_id
         - client
         - issued_on
+        - kind
         - reason
+        - e_invoice
         - net
         - vat
         - total
@@ -28688,13 +30344,502 @@ components:
         - status
         - matched_on
       additionalProperties: false
+    EInvoice:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The number of the invoice or credit note.
+        kind:
+          type: string
+          enum:
+            - invoice
+            - credit_note
+        client:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              $ref: "#/components/schemas/LocalizedText"
+          required:
+            - id
+            - name
+          additionalProperties: false
+        issued_on:
+          $ref: "#/components/schemas/IsoDate"
+        total:
+          $ref: "#/components/schemas/Money"
+        status:
+          $ref: "#/components/schemas/EInvoiceStatus"
+        exemption:
+          anyOf:
+            - $ref: "#/components/schemas/Exemption"
+            - type: "null"
+        send_by:
+          anyOf:
+            - $ref: "#/components/schemas/IsoDate"
+            - type: "null"
+          description: The last day to send it. Null when it was sent or need not be.
+        late:
+          type: boolean
+        sent_on:
+          anyOf:
+            - $ref: "#/components/schemas/IsoDate"
+            - type: "null"
+        reference:
+          type:
+            - string
+            - "null"
+          description: The number the provider gave it.
+        matter:
+          $ref: "#/components/schemas/MatterRef"
+        supply_date:
+          anyOf:
+            - $ref: "#/components/schemas/IsoDate"
+            - type: "null"
+          description: Null for a credit note, like the due date.
+        due_on:
+          anyOf:
+            - $ref: "#/components/schemas/IsoDate"
+            - type: "null"
+        payment_means:
+          $ref: "#/components/schemas/PaymentMeans"
+        corrects:
+          anyOf:
+            - type: object
+              properties:
+                invoice_id:
+                  type: string
+                issued_on:
+                  $ref: "#/components/schemas/IsoDate"
+                kind:
+                  $ref: "#/components/schemas/CreditKind"
+                occurred_on:
+                  $ref: "#/components/schemas/IsoDate"
+                accepted:
+                  type: boolean
+              required:
+                - invoice_id
+                - issued_on
+                - kind
+                - occurred_on
+                - accepted
+              additionalProperties: false
+            - type: "null"
+          description: "For a credit note: what it corrects and why."
+        marks:
+          type: array
+          items:
+            type: string
+            enum:
+              - free_zone
+              - continuous_supply
+              - export
+          description: Marks the rules ask for, worked out from the client and the lines.
+        provider:
+          type: string
+        seller:
+          type: object
+          additionalProperties: false
+          properties:
+            licence:
+              type: string
+            placeholder:
+              type: boolean
+            name:
+              $ref: "#/components/schemas/LocalizedText"
+            electronic_address:
+              type: string
+              description: Where the network delivers, such as "0235:1002003001".
+            trn:
+              type:
+                - string
+                - "null"
+            address:
+              $ref: "#/components/schemas/LocalizedText"
+            city:
+              $ref: "#/components/schemas/LocalizedText"
+            subdivision:
+              description: The emirate, or the state or province abroad.
+              $ref: "#/components/schemas/LocalizedText"
+            country:
+              type: string
+              description: ISO 3166 country code.
+          required:
+            - address
+            - city
+            - country
+            - electronic_address
+            - licence
+            - name
+            - placeholder
+            - subdivision
+            - trn
+        buyer:
+          type: object
+          additionalProperties: false
+          properties:
+            on_network:
+              type: boolean
+            name:
+              $ref: "#/components/schemas/LocalizedText"
+            electronic_address:
+              type: string
+              description: Where the network delivers, such as "0235:1002003001".
+            trn:
+              type:
+                - string
+                - "null"
+            address:
+              $ref: "#/components/schemas/LocalizedText"
+            city:
+              $ref: "#/components/schemas/LocalizedText"
+            subdivision:
+              description: The emirate, or the state or province abroad.
+              $ref: "#/components/schemas/LocalizedText"
+            country:
+              type: string
+              description: ISO 3166 country code.
+          required:
+            - address
+            - city
+            - country
+            - electronic_address
+            - name
+            - on_network
+            - subdivision
+            - trn
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/EInvoiceLine"
+        totals:
+          $ref: "#/components/schemas/Totals"
+        missing:
+          type: array
+          items:
+            $ref: "#/components/schemas/MissingDetail"
+        attempts:
+          type: array
+          items:
+            $ref: "#/components/schemas/EInvoiceAttempt"
+        can:
+          type: object
+          properties:
+            send:
+              type: boolean
+            answer:
+              type: boolean
+          required:
+            - send
+            - answer
+          additionalProperties: false
+          description: "`answer` stays true after an answer, to correct one that was recorded by mistake."
+      required:
+        - attempts
+        - buyer
+        - can
+        - client
+        - corrects
+        - due_on
+        - exemption
+        - id
+        - issued_on
+        - kind
+        - late
+        - lines
+        - marks
+        - matter
+        - missing
+        - payment_means
+        - provider
+        - reference
+        - seller
+        - send_by
+        - sent_on
+        - status
+        - supply_date
+        - total
+        - totals
+      additionalProperties: false
+    EInvoiceAttempt:
+      type: object
+      properties:
+        sent_on:
+          $ref: "#/components/schemas/IsoDate"
+        reference:
+          type: string
+        by:
+          $ref: "#/components/schemas/Person"
+        at:
+          $ref: "#/components/schemas/IsoDateTime"
+        answer:
+          anyOf:
+            - type: object
+              properties:
+                outcome:
+                  type: string
+                  enum:
+                    - accepted
+                    - rejected
+                answered_on:
+                  $ref: "#/components/schemas/IsoDate"
+                reason:
+                  anyOf:
+                    - $ref: "#/components/schemas/LocalizedText"
+                    - type: "null"
+                by:
+                  $ref: "#/components/schemas/Person"
+                at:
+                  $ref: "#/components/schemas/IsoDateTime"
+              required:
+                - outcome
+                - answered_on
+                - reason
+                - by
+                - at
+              additionalProperties: false
+            - type: "null"
+      required:
+        - sent_on
+        - reference
+        - by
+        - at
+        - answer
+      additionalProperties: false
+    EInvoiceCounts:
+      type: object
+      properties:
+        not_sent:
+          type: number
+        late:
+          type: number
+        pending:
+          type: number
+        rejected:
+          type: number
+      required:
+        - not_sent
+        - late
+        - pending
+        - rejected
+      additionalProperties: false
+    EInvoiceItem:
+      type: object
+      properties:
+        id:
+          type: string
+          description: The number of the invoice or credit note.
+        kind:
+          type: string
+          enum:
+            - invoice
+            - credit_note
+        client:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              $ref: "#/components/schemas/LocalizedText"
+          required:
+            - id
+            - name
+          additionalProperties: false
+        issued_on:
+          $ref: "#/components/schemas/IsoDate"
+        total:
+          $ref: "#/components/schemas/Money"
+        status:
+          $ref: "#/components/schemas/EInvoiceStatus"
+        exemption:
+          anyOf:
+            - $ref: "#/components/schemas/Exemption"
+            - type: "null"
+        send_by:
+          anyOf:
+            - $ref: "#/components/schemas/IsoDate"
+            - type: "null"
+          description: The last day to send it. Null when it was sent or need not be.
+        late:
+          type: boolean
+        sent_on:
+          anyOf:
+            - $ref: "#/components/schemas/IsoDate"
+            - type: "null"
+        reference:
+          type:
+            - string
+            - "null"
+          description: The number the provider gave it.
+      required:
+        - id
+        - kind
+        - client
+        - issued_on
+        - total
+        - status
+        - exemption
+        - send_by
+        - late
+        - sent_on
+        - reference
+      additionalProperties: false
+      description: An issued invoice or credit note, seen as an e-invoice.
+    EInvoiceLine:
+      type: object
+      properties:
+        id:
+          type: string
+        item:
+          $ref: "#/components/schemas/LocalizedText"
+        description:
+          $ref: "#/components/schemas/LocalizedText"
+        quantity:
+          type: string
+          description: Hours as "1:30" when the unit is an hour.
+        unit:
+          type: string
+          enum:
+            - hour
+            - one
+        unit_price:
+          $ref: "#/components/schemas/Money"
+        discount:
+          $ref: "#/components/schemas/Money"
+        net:
+          $ref: "#/components/schemas/Money"
+        tax_category:
+          type: string
+        tax_rate:
+          type: string
+        vat:
+          $ref: "#/components/schemas/Money"
+        total:
+          $ref: "#/components/schemas/Money"
+      required:
+        - id
+        - item
+        - description
+        - quantity
+        - unit
+        - unit_price
+        - discount
+        - net
+        - tax_category
+        - tax_rate
+        - vat
+        - total
+      additionalProperties: false
+      description: "One line as it is sent: general words instead of what was done."
+    EInvoiceListMeta:
+      type: object
+      properties:
+        current_page:
+          type: integer
+        last_page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+        counts:
+          description: Of everything that was issued, whatever the filters.
+          $ref: "#/components/schemas/EInvoiceCounts"
+        starts_on:
+          anyOf:
+            - $ref: "#/components/schemas/IsoDate"
+            - type: "null"
+          description: The day from which e-invoices are needed. Null while no day is decided.
+      required:
+        - current_page
+        - last_page
+        - per_page
+        - total
+        - counts
+        - starts_on
+      additionalProperties: false
+      description: Added to `meta` of the list.
     EInvoiceStatus:
       type: string
       enum:
+        - not_required
         - not_sent
         - pending
         - accepted
         - rejected
+    EInvoicingInput:
+      type: object
+      properties:
+        provider:
+          type: string
+        participant_id:
+          type: string
+        starts_on:
+          type: string
+        send_within_days:
+          type: string
+      required:
+        - provider
+        - participant_id
+        - starts_on
+        - send_within_days
+      additionalProperties: false
+    EInvoicingSettings:
+      type: object
+      properties:
+        provider:
+          type: string
+          description: The accredited service provider the firm has appointed. Empty until then.
+        participant_id:
+          type: string
+          description: Ten digits.
+        starts_on:
+          anyOf:
+            - $ref: "#/components/schemas/IsoDate"
+            - type: "null"
+          description: Invoices issued from this day on need an e-invoice. Null while no day is decided.
+        send_within_days:
+          type: number
+          description: Days from the supply to the last day for sending.
+        official_dates:
+          type: array
+          items:
+            type: object
+            properties:
+              size:
+                type: string
+                enum:
+                  - large
+                  - small
+              appoint_by:
+                $ref: "#/components/schemas/IsoDate"
+              required_from:
+                $ref: "#/components/schemas/IsoDate"
+            required:
+              - size
+              - appoint_by
+              - required_from
+            additionalProperties: false
+          description: What the Ministry of Finance has published, by yearly revenue.
+      required:
+        - provider
+        - participant_id
+        - starts_on
+        - send_within_days
+        - official_dates
+      additionalProperties: false
+    Emirate:
+      type: string
+      enum:
+        - abu_dhabi
+        - ajman
+        - dubai
+        - fujairah
+        - ras_al_khaimah
+        - sharjah
+        - umm_al_quwain
     Employee:
       type: object
       properties:
@@ -29098,6 +31243,11 @@ components:
         - draft
         - posted
         - reversed
+    Exemption:
+      type: string
+      enum:
+        - consumer
+        - before_start
     Expense:
       type: object
       properties:
@@ -29197,6 +31347,9 @@ components:
           type: string
         tax_category:
           type: string
+        vat:
+          type: string
+          description: What the invoice says, when the supplier rounded in another way.
       required:
         - date
         - net
@@ -29425,7 +31578,14 @@ components:
           type: string
         address_en:
           type: string
+          description: Building, office and street.
         address_ar:
+          type: string
+        city_en:
+          type: string
+        city_ar:
+          type: string
+        emirate:
           type: string
         trn:
           type: string
@@ -29452,6 +31612,9 @@ components:
         - name_ar
         - address_en
         - address_ar
+        - city_en
+        - city_ar
+        - emirate
         - trn
         - licence
         - phone
@@ -29513,8 +31676,6 @@ components:
       properties:
         name:
           $ref: "#/components/schemas/LocalizedText"
-        address:
-          $ref: "#/components/schemas/LocalizedText"
         trn:
           type: string
         licence:
@@ -29543,6 +31704,12 @@ components:
         placeholder:
           type: boolean
           description: True while the tax details are stand-ins that must be replaced before real use.
+        address:
+          $ref: "#/components/schemas/LocalizedText"
+        city:
+          $ref: "#/components/schemas/LocalizedText"
+        emirate:
+          $ref: "#/components/schemas/Emirate"
         placeholders:
           type: array
           items:
@@ -29552,6 +31719,9 @@ components:
               - name_ar
               - address_en
               - address_ar
+              - city_en
+              - city_ar
+              - emirate
               - trn
               - licence
               - phone
@@ -29566,7 +31736,9 @@ components:
       required:
         - address
         - bank
+        - city
         - email
+        - emirate
         - licence
         - name
         - phone
@@ -29574,6 +31746,7 @@ components:
         - placeholders
         - trn
       additionalProperties: false
+      description: The address in its parts. Papers show them put together, see FirmProfile.
     FolderInput:
       type: object
       properties:
@@ -30197,11 +32370,20 @@ components:
           type: string
         id_expires_on:
           $ref: "#/components/schemas/IsoDate"
+        in_business:
+          type: boolean
+          description: Buys our services for a business of their own, so they get e-invoices like a company.
+        trn:
+          type:
+            - string
+            - "null"
       required:
         - nationality
         - id_type
         - id_number
         - id_expires_on
+        - in_business
+        - trn
       additionalProperties: false
     Invoice:
       type: object
@@ -30234,6 +32416,8 @@ components:
           $ref: "#/components/schemas/IsoDate"
         payment_terms_days:
           type: number
+        payment_means:
+          $ref: "#/components/schemas/PaymentMeans"
         notes:
           $ref: "#/components/schemas/LocalizedText"
         quotation_id:
@@ -30335,6 +32519,7 @@ components:
         - notes
         - owed_to_client
         - paid
+        - payment_means
         - payment_terms_days
         - payments
         - quotation_id
@@ -30354,6 +32539,8 @@ components:
           type: string
         payment_terms_days:
           type: string
+        payment_means:
+          type: string
         notes:
           type: string
         lines:
@@ -30365,6 +32552,7 @@ components:
         - matter_id
         - supply_date
         - payment_terms_days
+        - payment_means
         - notes
         - lines
       additionalProperties: false
@@ -31591,6 +33779,25 @@ components:
         - title
         - amount
       additionalProperties: false
+    MissingDetail:
+      type: object
+      properties:
+        side:
+          type: string
+          enum:
+            - seller
+            - buyer
+        field:
+          type: string
+          enum:
+            - address
+            - city
+            - subdivision
+      required:
+        - side
+        - field
+      additionalProperties: false
+      description: A detail that is missing and has to be there before it can be sent.
     Money:
       type: string
       pattern: ^-?\d+\.\d{2}$
@@ -31749,6 +33956,20 @@ components:
             - type: "null"
         can_reverse:
           type: boolean
+        supplier_invoice:
+          anyOf:
+            - type: object
+              properties:
+                id:
+                  type: string
+                number:
+                  type: string
+              required:
+                - id
+                - number
+              additionalProperties: false
+            - type: "null"
+          description: Set when it was made from an invoice of the supplier.
       required:
         - id
         - date
@@ -31767,6 +33988,7 @@ components:
         - entry_id
         - reversed
         - can_reverse
+        - supplier_invoice
       additionalProperties: false
     OfficeExpenseRequest:
       type: object
@@ -32006,14 +34228,19 @@ components:
         - method
         - reference
       additionalProperties: false
-    PaymentMethod:
+    PaymentMeans:
       type: string
       enum:
         - bank_transfer
         - cheque
         - card
         - cash
-        - client_funds
+      description: How the client is asked to pay an invoice.
+    PaymentMethod:
+      anyOf:
+        - $ref: "#/components/schemas/PaymentMeans"
+        - type: string
+          const: client_funds
       description: Money from client funds arrives only through an approved transfer.
     PayPayrollRequest:
       type: object
@@ -33510,6 +35737,7 @@ components:
         - users
         - roles
         - tax
+        - e_invoicing
         - templates
         - firm
     Side:
@@ -33557,6 +35785,181 @@ components:
       required:
         - file_name
         - size
+      additionalProperties: false
+    SubmissionInput:
+      type: object
+      properties:
+        sent_on:
+          type: string
+        reference:
+          type: string
+      required:
+        - sent_on
+        - reference
+      additionalProperties: false
+    SupplierInvoice:
+      type: object
+      properties:
+        id:
+          type: string
+        supplier:
+          type: string
+        trn:
+          type:
+            - string
+            - "null"
+          description: Null for a supplier who is not registered for VAT.
+        number:
+          type: string
+          description: The supplier's own number.
+        issued_on:
+          $ref: "#/components/schemas/IsoDate"
+        due_on:
+          anyOf:
+            - $ref: "#/components/schemas/IsoDate"
+            - type: "null"
+        overdue:
+          type: boolean
+        net:
+          $ref: "#/components/schemas/Money"
+        tax_category:
+          type: string
+        tax_rate:
+          type: string
+          description: '"5.00", for the date of the invoice.'
+        vat:
+          $ref: "#/components/schemas/Money"
+        vat_typed:
+          anyOf:
+            - $ref: "#/components/schemas/Money"
+            - type: "null"
+          description: The same amount, when somebody typed it because the supplier rounded in another way.
+        total:
+          $ref: "#/components/schemas/Money"
+        file:
+          anyOf:
+            - $ref: "#/components/schemas/StoredFile"
+            - type: "null"
+        status:
+          type: string
+          enum:
+            - open
+            - paid
+            - refused
+        expense_id:
+          type:
+            - string
+            - "null"
+          description: The office expense it became.
+        refused:
+          anyOf:
+            - type: object
+              properties:
+                reason:
+                  $ref: "#/components/schemas/LocalizedText"
+                by:
+                  $ref: "#/components/schemas/Person"
+                at:
+                  $ref: "#/components/schemas/IsoDateTime"
+              required:
+                - reason
+                - by
+                - at
+              additionalProperties: false
+            - type: "null"
+        received_by:
+          $ref: "#/components/schemas/Person"
+        can:
+          type: object
+          properties:
+            edit:
+              type: boolean
+            pay:
+              type: boolean
+            refuse:
+              type: boolean
+          required:
+            - edit
+            - pay
+            - refuse
+          additionalProperties: false
+      required:
+        - id
+        - supplier
+        - trn
+        - number
+        - issued_on
+        - due_on
+        - overdue
+        - net
+        - tax_category
+        - tax_rate
+        - vat
+        - vat_typed
+        - total
+        - file
+        - status
+        - expense_id
+        - refused
+        - received_by
+        - can
+      additionalProperties: false
+      description: An invoice of a supplier. Once it is paid it becomes an office expense.
+    SupplierInvoiceRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        file:
+          type:
+            - string
+            - "null"
+        supplier:
+          type: string
+        trn:
+          type: string
+        number:
+          type: string
+        issued_on:
+          type: string
+        due_on:
+          type: string
+        net:
+          type: string
+        tax_category:
+          type: string
+        vat:
+          type: string
+          description: Empty when it is exactly the rate on the net amount.
+      required:
+        - due_on
+        - file
+        - issued_on
+        - net
+        - number
+        - supplier
+        - tax_category
+        - trn
+        - vat
+      description: The form with the file replaced by the id of its upload.
+    SupplierPaymentInput:
+      type: object
+      properties:
+        date:
+          type: string
+        description:
+          type: string
+        account_id:
+          type: string
+        paid_from:
+          type: string
+        reference:
+          type: string
+      required:
+        - date
+        - description
+        - account_id
+        - paid_from
+        - reference
       additionalProperties: false
     TaskAttachment:
       anyOf:

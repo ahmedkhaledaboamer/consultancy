@@ -1,7 +1,7 @@
 {
   "title": "Settings",
   "description": "Who may do what, tax rates, templates and the firm's own details.",
-  "tabs": { "label": "Settings sections", "users": "Users", "roles": "Roles and permissions", "tax": "Tax rates", "templates": "Document templates", "firm": "Firm profile", "history": "History" },
+  "tabs": { "label": "Settings sections", "users": "Users", "roles": "Roles and permissions", "tax": "Tax rates", "e_invoicing": "E-invoicing", "templates": "Document templates", "firm": "Firm profile", "history": "History" },
   "users": {
     "search": "Search name, email or client", "empty": "No users match.", "allRoles": "All roles", "allStatuses": "All statuses", "invite": "Invite user", "edit": "Edit {{name}}", "editTitle": "Edit user",
     "name": "Name", "email": "Email", "role": "Role", "status": "Status", "client": "Client", "jobTitle": "Job title", "nameEn": "Name in English", "nameAr": "Name in Arabic", "titleEn": "Job title in English", "titleAr": "Job title in Arabic",
@@ -50,6 +50,19 @@
     "add": "Plan a new rate", "addTitle": "Plan a new rate", "addText": "It starts on the date you choose, tomorrow at the earliest.", "save": "Save rate", "saved": "Rate planned.", "category": "Category", "rate": "Rate", "from": "Starts on",
     "current": "In force", "planned": "Planned", "past": "Earlier", "since": "From {{date}}", "fixed": "Always zero", "remove": "Remove", "removeOf": "Remove the planned rate from {{date}}", "removeTitle": "Remove this planned rate?", "removeText": "The rate before it stays in force.", "removed": "Planned rate removed."
   },
+  "eInvoicing": {
+    "notice": "This system is not connected to a service provider", "noticeText": "The details here decide which documents need an e-invoice and what goes into it. Somebody still sends every document on the provider's own pages.",
+    "firm": "E-invoicing of the firm", "provider": "Service provider", "providerHint": "The accredited provider the firm has appointed.",
+    "number": "E-invoicing number", "numberHint": "The first ten digits of the firm's TRN. The provider confirms it.",
+    "starts": "First day", "startsHint": "Documents issued from this day on need an e-invoice. Earlier ones stay as they are.", "notSet": "Not set",
+    "days": "Days to send", "daysHint": "Counted from the supply date, or for a credit note from the date of the change.",
+    "limit": "A firm that is registered for VAT has 14 days to send an invoice or a credit note. One that is not has 14 business days. A tax adviser must confirm what applies.",
+    "edit": "Edit e-invoicing", "save": "Save details", "saved": "E-invoicing details saved.",
+    "changes": "When registered details of the firm change, tell the provider within 5 business days.",
+    "dates": "Official dates", "datesText": "Published by the Ministry of Finance. A tax adviser must confirm which line applies to the firm.",
+    "revenue": "Yearly revenue", "size": { "large": "AED 50 million or more", "small": "Less than AED 50 million" }, "appoint": "Appoint a provider by", "required": "Required from",
+    "source": "Page of the Ministry of Finance"
+  },
   "templates": {
     "note": "Changed templates are used for new documents only. A lawyer must approve the wording before real use.", "new": "New template", "edit": "Edit {{name}}", "editTitle": "Edit template", "use": "Use a template", "empty": "There are no templates.",
     "inUse": "In use", "retired": "Retired", "retire": "Retire", "retireOf": "Retire {{name}}", "restore": "Use again", "restoreOf": "Use {{name}} again", "retiredDone": "Template retired.", "restoredDone": "Template in use again.",
@@ -62,7 +75,7 @@
     "placeholder": "Some details are stand-ins. Every printed page says so until they are replaced.", "standIn": "Stand-in", "edit": "Edit details", "editTitle": "Edit firm profile", "save": "Save details", "saved": "Firm details saved.",
     "identity": "The firm", "contact": "Contact", "bank": "Bank account for invoices", "bankHint": "The firm's own account. Never the client money account.", "logo": "Logo", "logoHint": "The logo on printed pages is part of the application and cannot be changed here.",
     "fields": {
-      "name_en": "Name in English", "name_ar": "Name in Arabic", "address_en": "Address in English", "address_ar": "Address in Arabic", "trn": "Tax registration number (TRN)", "licence": "Trade licence number", "phone": "Phone", "email": "Email",
+      "name_en": "Name in English", "name_ar": "Name in Arabic", "address_en": "Address in English", "address_ar": "Address in Arabic", "city_en": "City in English", "city_ar": "City in Arabic", "emirate": "Emirate", "trn": "Tax registration number (TRN)", "licence": "Trade licence number", "phone": "Phone", "email": "Email",
       "bank_name_en": "Bank in English", "bank_name_ar": "Bank in Arabic", "account_name_en": "Account name in English", "account_name_ar": "Account name in Arabic", "iban": "IBAN", "swift": "SWIFT / BIC"
     }
   },

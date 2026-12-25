@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/common/page-header'
 import { UrlTabs } from '@/components/common/url-tabs'
+import { EInvoicingPanel } from '../components/e-invoicing-panel'
 import { FirmPanel } from '../components/firm-panel'
 import { HistoryPanel } from '../components/history-panel'
 import { RolesPanel } from '../components/roles-panel'
@@ -20,6 +21,7 @@ export function SettingsPage() {
           { key: 'users', label: t('tabs.users'), content: <UsersPanel /> },
           { key: 'roles', label: t('tabs.roles'), content: <RolesPanel /> },
           { key: 'tax', label: t('tabs.tax'), content: <TaxPanel /> },
+          { key: 'e_invoicing', label: t('tabs.e_invoicing'), content: <EInvoicingPanel /> },
           { key: 'templates', label: t('tabs.templates'), content: <TemplatesPanel /> },
           { key: 'firm', label: t('tabs.firm'), content: <FirmPanel /> },
           { key: 'history', label: t('tabs.history'), content: <HistoryPanel /> },

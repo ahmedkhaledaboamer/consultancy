@@ -26,6 +26,7 @@ export const invoiceSchema = z.object({
   ...place,
   supply_date: requiredDate,
   payment_terms_days: requiredText.refine((v) => !v || /^\d{1,3}$/.test(v), message('wholeNumber')),
+  payment_means: requiredText,
 })
 export const quotationSchema = z.object({ ...place, title: requiredText, valid_until: requiredDate })
 

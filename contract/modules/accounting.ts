@@ -3,11 +3,22 @@ import type { ContractModule } from '../types'
 
 const NAMES = 'Automatic entries name the number of their document, never a client or a matter. Text that people typed is shown as it is.'
 const POSTING_DATE = 'Required, `YYYY-MM-DD`, not in the future and not in a closed month.'
+const OPEN_ONLY = { 409: 'The invoice has been paid or refused. Also while a request with the same key is still running.' }
 const RUNNING = 'Also while a request with the same key is still running.'
 const RANGE = { from: 'First day, `YYYY-MM-DD`. Without it: 1 January of this year.', to: 'Last day, `YYYY-MM-DD`. Without it: today.' }
 const VALID_RANGE = { from: 'A valid date, not after `to`.', to: 'A valid date.' }
 const ACCOUNT = { name_en: REQUIRED, name_ar: REQUIRED }
 const CODE = 'Four digits, not used by another account, and starting with the same digit as the heading.'
+const COST = {
+  description: REQUIRED, account_id: 'Required, an active account with `expense` in its `uses`.', paid_from: 'Required, an active account with `payment` in its `uses`.',
+}
+const SUPPLIER_INVOICE = {
+  supplier: REQUIRED, trn: 'Empty or 15 digits. Required when there is VAT.',
+  number: 'Required. Refused when the supplier has another invoice with this number that was not refused. Suppliers are the same by their TRN, or by their name when neither has one.',
+  issued_on: 'Required, not in the future.', due_on: 'Empty, or a day from `issued_on` on.', net: `${MONEY} Before VAT.`, tax_category: 'One of the tax categories.',
+  vat: 'Empty for the exact rate of `issued_on`, or a decimal string that is at most AED 1.00 away from it, because suppliers round in different ways.',
+  file: 'Empty, or a finished upload of this user.',
+}
 const ENTRY = {
   date: POSTING_DATE, description: REQUIRED, lines: 'At least two.',
   'lines.*.account_id': 'Required, an active account that is no heading and no control account.',
@@ -17,7 +28,7 @@ const ENTRY = {
 export const accounting: ContractModule = {
   name: 'accounting',
   title: 'Accounting',
-  description: 'The books of the firm: chart of accounts, journal, office expenses, closed months and reports. Money of clients has accounts of its own and is in no figure of the firm.',
+  description: 'The books of the firm: chart of accounts, journal, invoices of suppliers, office expenses, closed months and reports. Money of clients has accounts of its own and is in no figure of the firm.',
   sources: ['src/features/accounting/types.ts', 'src/features/billing/types.ts', 'src/lib/types.ts', 'contract/wire/accounting.ts', 'contract/wire/common.ts'],
   operations: [
     {
@@ -147,15 +158,14 @@ export const accounting: ContractModule = {
       summary: 'Works out the VAT and the total of an office expense without saving.',
       body: 'ExpensePreviewRequest',
       ok: { status: 200, one: 'ExpensePreview' },
-      rules: ['The rate is the one of the date. Values that are not valid count as zero, so this never answers 422.'],
+      rules: ['The rate is the one of the date. Values that are not valid count as zero, so this never answers 422.', 'With `vat` the total uses that amount: a supplier may round in another way.'],
     },
     {
       id: 'createOfficeExpense', method: 'post', path: '/accounting/expenses', service: ['accountingApi.createExpense'], access: 'accounting.manage', financial: true,
       summary: 'Records an office expense and posts it.',
       body: 'OfficeExpenseRequest',
       validation: {
-        date: POSTING_DATE, payee: REQUIRED, description: REQUIRED, account_id: 'Required, an active account with `expense` in its `uses`.',
-        paid_from: 'Required, an active account with `payment` in its `uses`.', net: `${MONEY} Before VAT.`, tax_category: 'One of the tax categories.',
+        date: POSTING_DATE, payee: REQUIRED, ...COST, net: `${MONEY} Before VAT.`, tax_category: 'One of the tax categories.',
         receipt: 'Empty, or a finished upload of this user.',
       },
       ok: { status: 201, one: 'OfficeExpense' },
@@ -169,12 +179,63 @@ export const accounting: ContractModule = {
       body: 'ReasonRequest', validation: { reason: REASON }, errors: { 409: `The expense has been reversed already. ${RUNNING}` },
       ok: { status: 200, one: 'OfficeExpense' },
       rules: ['The reversal is dated today. The expense and its entry stay on record.'],
+      effects: ['The invoice of a supplier that was paid with it is open again.'],
       audit: null,
     },
     {
       id: 'downloadExpenseReceipt', method: 'get', path: '/accounting/expenses/{id}/receipt', service: ['accountingApi.receipt'], access: 'accounting.view',
       summary: 'The receipt of an office expense.',
       errors: { 404: 'Also when there is no receipt.', 410: 'The file is no longer stored.' },
+      ok: { status: 200, file: true },
+      audit: null,
+    },
+    {
+      id: 'listSupplierInvoices', method: 'get', path: '/accounting/supplier-invoices', service: ['accountingApi.supplierInvoices'], access: 'accounting.view',
+      summary: 'Invoices that came in from suppliers, with search and filters.',
+      query: {
+        search: `${SEARCH} Looks in both numbers, the supplier and the TRN.`, status: '`open`, `overdue`, `paid` or `refused`. `overdue` is an open one after its due date.',
+      },
+      ok: { status: 200, page: 'SupplierInvoice', sort: ['issued_on', 'due_on', 'supplier', 'total'], defaultSort: '-issued_on' },
+      rules: ['People enter them by hand. There is no connection to a service provider that would deliver e-invoices.', 'An invoice that is not paid is in no account and no report. See the open questions.'],
+    },
+    {
+      id: 'createSupplierInvoice', method: 'post', path: '/accounting/supplier-invoices', service: ['accountingApi.saveSupplierInvoice'], access: 'accounting.manage', financial: true,
+      summary: 'Enters an invoice of a supplier.',
+      body: 'SupplierInvoiceRequest', validation: SUPPLIER_INVOICE,
+      ok: { status: 201, one: 'SupplierInvoice' },
+      rules: ['The server keeps the tax rate of `issued_on` with the invoice.', '`vat_typed` is set when the VAT is not exactly that rate on the net amount.'],
+      effects: ['Uses up the upload.'],
+      audit: null,
+    },
+    {
+      id: 'updateSupplierInvoice', method: 'put', path: '/accounting/supplier-invoices/{id}', service: ['accountingApi.saveSupplierInvoice'], access: 'accounting.manage', financial: true,
+      summary: 'Changes an open invoice of a supplier.',
+      body: 'SupplierInvoiceRequest', validation: SUPPLIER_INVOICE, errors: OPEN_ONLY,
+      ok: { status: 200, one: 'SupplierInvoice' },
+      rules: ['Without a new file the present one stays.'],
+      audit: null,
+    },
+    {
+      id: 'paySupplierInvoice', method: 'post', path: '/accounting/supplier-invoices/{id}/payment', service: ['accountingApi.paySupplierInvoice'], access: 'accounting.manage', financial: true,
+      summary: 'Records the payment of the whole invoice.',
+      body: 'SupplierPaymentInput', validation: { date: `${POSTING_DATE} Not before the invoice date.`, ...COST }, errors: OPEN_ONLY,
+      ok: { status: 201, one: 'SupplierInvoice' },
+      rules: ['It only records the payment. No money is moved.', 'There are no payments in parts.'],
+      effects: ['Makes an office expense with the amounts, the tax rate and the file of the invoice. `expense_id` names it, and its entry is in the books at once.'],
+      audit: null,
+    },
+    {
+      id: 'refuseSupplierInvoice', method: 'post', path: '/accounting/supplier-invoices/{id}/refuse', service: ['accountingApi.refuseSupplierInvoice'], access: 'accounting.manage', financial: true,
+      summary: 'Marks an invoice that will not be paid, such as one with a mistake.',
+      body: 'ReasonRequest', validation: { reason: REASON }, errors: OPEN_ONLY,
+      ok: { status: 200, one: 'SupplierInvoice' },
+      rules: ['It stays on record. The supplier is not told by the system.', 'The number is free again, so a corrected invoice with the same number can be entered.'],
+      audit: null,
+    },
+    {
+      id: 'downloadSupplierInvoiceFile', method: 'get', path: '/accounting/supplier-invoices/{id}/file', service: ['accountingApi.supplierInvoiceFile'], access: 'accounting.view',
+      summary: 'The file of an invoice of a supplier.',
+      errors: { 404: 'Also when there is no file.', 410: 'The file is no longer stored.' },
       ok: { status: 200, file: true },
       audit: null,
     },
@@ -212,7 +273,7 @@ export const accounting: ContractModule = {
       rules: [
         'Posted entries only. Every figure is worked out by the server.',
         'The balance sheet is as of `to`. Client money stands apart, with its own check, and is in none of the totals of the firm. The profit of the year is worked out for the calendar year.',
-        'The VAT summary counts invoices and credit notes on their issue date, and input VAT from office expenses only. A tax adviser has to confirm both. Nothing is sent to an authority.',
+        'The VAT summary counts invoices and credit notes on their issue date, and input VAT from office expenses only, so the invoice of a supplier counts from the day it is paid. A tax adviser has to confirm both. Nothing is sent to an authority.',
         'The reconciliation compares the books with the other modules as they are now, whatever the dates.',
       ],
     },

@@ -1,5 +1,5 @@
 import { addDays, today } from '@/mocks/db/clock'
-import { as, send, upload } from '../harness'
+import { as, MATTER, send, upload } from '../harness'
 
 const REASON = 'The judgment was served later'
 const deadline = {
@@ -13,7 +13,7 @@ const rule = {
 
 export default async function deadlines() {
   await send('listDeadlines', { query: { status: 'open', urgency: 'later', verification: 'verified', search: 'dl', sort: 'title' } })
-  await send('listDeadlines', { query: { responsible: 'usr_002', case: 'CASE-001', matter: 'MAT-2025-005', per_page: 50 } })
+  await send('listDeadlines', { query: { responsible: 'usr_002', case: 'CASE-001', matter: MATTER, per_page: 50 } })
   const [first] = await send<{ rule: { id: string } }[]>('previewDeadlines', { body: { case_id: 'CASE-001', trigger_on: today() } })
   await send('createDeadline', { body: { ...deadline, title: '', trigger: '', start_on: '', due_on: '', rule_id: first!.rule.id } })
   const { id } = await send<{ id: string }>('createDeadline', { body: deadline })

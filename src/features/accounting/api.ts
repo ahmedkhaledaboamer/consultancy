@@ -1,7 +1,7 @@
 import { api, type Paginated, type Resource } from '@/lib/api-client'
 import type {
   Account, AccountingFilters, AccountInput, AccountLedger, EntryInput, EntryPreview, JournalEntry, JournalEntryItem, OfficeExpense, OfficeExpenseInput,
-  PeriodOverview, ReportData, ReportName,
+  PeriodOverview, ReportData, ReportName, SupplierInvoice, SupplierInvoiceInput, SupplierPaymentInput,
 } from './types'
 
 const data = async <T>(answer: Promise<Resource<T>>) => (await answer).data
@@ -32,13 +32,26 @@ export const accountingApi = {
 
   expenses: (filters: AccountingFilters, signal?: AbortSignal) =>
     api.get<Paginated<OfficeExpense>>('/accounting/expenses', { params: { ...filters }, signal }),
-  previewExpense: (input: { date: string; net: string; tax_category: string }, signal?: AbortSignal) =>
+  /** `vat` is only for an invoice whose VAT was rounded in another way. */
+  previewExpense: (input: { date: string; net: string; tax_category: string; vat?: string }, signal?: AbortSignal) =>
     data(api.post<Resource<{ tax_rate: string; vat: string; total: string }>>('/accounting/expenses/preview', input, { signal })),
   createExpense: (input: Omit<OfficeExpenseInput, 'receipt'> & { receipt: string | null }, idempotencyKey: string) =>
     data(api.post<Resource<OfficeExpense>>('/accounting/expenses', input, { idempotencyKey })),
   reverseExpense: (id: string, reason: string, idempotencyKey: string) =>
     data(api.post<Resource<OfficeExpense>>(`/accounting/expenses/${id}/reverse`, { reason }, { idempotencyKey })),
   receipt: (id: string) => api.file(`/accounting/expenses/${id}/receipt`),
+
+  supplierInvoices: (filters: AccountingFilters, signal?: AbortSignal) =>
+    api.get<Paginated<SupplierInvoice>>('/accounting/supplier-invoices', { params: { ...filters }, signal }),
+  saveSupplierInvoice: (id: string | undefined, input: Omit<SupplierInvoiceInput, 'file'> & { file: string | null }, idempotencyKey: string) =>
+    id
+      ? data(api.put<Resource<SupplierInvoice>>(`/accounting/supplier-invoices/${id}`, input, { idempotencyKey }))
+      : data(api.post<Resource<SupplierInvoice>>('/accounting/supplier-invoices', input, { idempotencyKey })),
+  paySupplierInvoice: (id: string, input: SupplierPaymentInput, idempotencyKey: string) =>
+    data(api.post<Resource<SupplierInvoice>>(`/accounting/supplier-invoices/${id}/payment`, input, { idempotencyKey })),
+  refuseSupplierInvoice: (id: string, reason: string, idempotencyKey: string) =>
+    data(api.post<Resource<SupplierInvoice>>(`/accounting/supplier-invoices/${id}/refuse`, { reason }, { idempotencyKey })),
+  supplierInvoiceFile: (id: string) => api.file(`/accounting/supplier-invoices/${id}/file`),
 
   periods: (signal?: AbortSignal) => data(api.get<Resource<PeriodOverview>>('/accounting/periods', { signal })),
   closePeriod: (month: string) => data(api.post<Resource<PeriodOverview>>('/accounting/periods/close', { month })),

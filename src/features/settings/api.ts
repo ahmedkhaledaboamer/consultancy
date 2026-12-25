@@ -2,8 +2,8 @@ import { api, type Paginated, type Resource } from '@/lib/api-client'
 import type { Permission, Role } from '@/lib/permissions'
 import type { ActivityItem, LocalizedText } from '@/lib/types'
 import type {
-  FirmInput, FirmSettings, PermissionMatrix, TaxCategoryRates, TaxRateInput, TemplateDetail, TemplateEditInput, TemplateItem, UserAccount, UserFilters,
-  UserInput,
+  EInvoicingInput, EInvoicingSettings, FirmInput, FirmSettings, PermissionMatrix, TaxCategoryRates, TaxRateInput, TemplateDetail, TemplateEditInput,
+  TemplateItem, UserAccount, UserFilters, UserInput,
 } from './types'
 
 const data = async <T>(answer: Promise<Resource<T>>) => (await answer).data
@@ -32,6 +32,10 @@ export const settingsApi = {
 
   firm: (signal?: AbortSignal) => get<FirmSettings>('/settings/firm', signal),
   updateFirm: (input: FirmInput) => data(api.put<Resource<FirmSettings>>('/settings/firm', input)),
+
+  eInvoicing: (signal?: AbortSignal) => get<EInvoicingSettings>('/settings/e-invoicing', signal),
+  updateEInvoicing: (input: EInvoicingInput) => data(api.put<Resource<EInvoicingSettings>>('/settings/e-invoicing', input)),
+
   activity: (area: string, signal?: AbortSignal) =>
     data(api.get<Resource<ActivityItem[]>>('/settings/activity', { params: { area }, signal })),
 }

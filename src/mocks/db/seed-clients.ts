@@ -6,6 +6,7 @@ import type { DbActivity, DbClient } from './types'
 // Every person, company, phone number, licence and address below is fictional.
 
 const t = (en: string, ar: string): LocalizedText => ({ en, ar })
+const NONE = t('', '')
 
 type CompanyRow = ['company', string, string, LicenceAuthority]
 type IndividualRow = ['individual', string, string, string]
@@ -69,6 +70,10 @@ const EXPIRING: Record<number, number> = { 10: 21, 21: 44 }
 const PENDING = 16
 const REJECTED = 23
 const ARCHIVED = 4
+/** An old record with the whole address in one line. */
+const OLD_ADDRESS = 13
+/** Already on the e-invoicing network. */
+const ON_NETWORK = [6, 10, 15, 17, 21]
 
 const DOCUMENTS: Record<ClientType, KycDocumentKey[]> = {
   individual: ['id_document', 'proof_of_address', 'source_of_funds'],
@@ -92,6 +97,8 @@ export function seedClients(now: string, consultants: string[], since: number[])
     const domain = en.toLowerCase().split(' ').slice(0, 2).join('-')
     const signatory = n === 1 ? t('Omar Al Jaziri', 'عمر الجزيري') : fictionalName(people++)
     const area = AREAS[n % AREAS.length]!
+    const old = n === OLD_ADDRESS
+    const taxNumber = `100${pad(200_300_000 + n * 40_123, 9)}003`
     const phone = type === 'company' ? `+971 4 555 0${100 + n}` : `+971 50 555 0${100 + n}`
 
     activities.push({
@@ -112,7 +119,12 @@ export function seedClients(now: string, consultants: string[], since: number[])
       consultant_id,
       phone,
       email: type === 'company' ? `office@${domain}.example` : `${domain.replace('-', '.')}@mail.example`,
-      address: t(`Office ${100 + n * 7}, ${area.en}, Dubai`, `مكتب ${100 + n * 7}، ${area.ar}، دبي`),
+      address: t(`Office ${100 + n * 7}, ${area.en}${old ? ', Dubai' : ''}`, `مكتب ${100 + n * 7}، ${area.ar}${old ? '، دبي' : ''}`),
+      city: old ? NONE : t('Dubai', 'دبي'),
+      emirate: old ? null : 'dubai',
+      region: NONE,
+      country: 'AE',
+      participant_id: ON_NETWORK.includes(n) ? taxNumber.slice(0, 10) : null,
       preferred_language: type === 'company' ? (n % 2 ? 'ar' : 'en') : ['AE', 'JO', 'EG'].includes(origin) ? 'ar' : 'en',
       source: SOURCES[n % SOURCES.length]!,
       created_on,
@@ -125,6 +137,8 @@ export function seedClients(now: string, consultants: string[], since: number[])
             id_type: n % 2 ? 'passport' : 'emirates_id',
             id_number: n % 2 ? `X${4_100_200 + n * 731}` : `784-${1970 + n}-${pad(1_200_000 + n * 3571, 7)}-${n % 10}`,
             id_expires_on: identityExpiry,
+            in_business: false,
+            trn: null,
           }
         : null,
       company: type === 'company'
@@ -132,7 +146,7 @@ export function seedClients(now: string, consultants: string[], since: number[])
             licence_number: String(700_000 + n * 1379),
             licence_authority: origin as LicenceAuthority,
             licence_expires_on: identityExpiry,
-            trn: `100${pad(200_300_000 + n * 40_123, 9)}003`,
+            trn: taxNumber,
             signatory,
             owners: OWNERSHIP[n % OWNERSHIP.length]!.map((percent, k) => ({
               name: k === 0 ? signatory : fictionalName(people++),

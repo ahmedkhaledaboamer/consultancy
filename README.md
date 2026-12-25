@@ -2,9 +2,9 @@
 
 React, TypeScript and Vite frontend for a Dubai legal consultancy, in Arabic (right to left) and English.
 It runs on a mock API (MSW) until the Laravel REST API exists. All names, cases and amounts are fictional.
-Nothing is connected to a court, a tax authority or a bank.
+Nothing is connected to a court, a tax authority, an e-invoicing provider or a bank.
 
-**Built:** dashboard, clients and KYC, conflict checks, matters, documents, tasks, time, billing, client funds,
+**Built:** dashboard, clients and KYC, conflict checks, matters, documents, tasks, time, billing, e-invoicing by hand, client funds,
 cases, hearings, legal deadlines, external advocates, accounting, HR, client portal, settings, search, notifications.
 
 ## Setup
@@ -121,7 +121,10 @@ Components never import `src/mocks`. The linter stops it.
 - Uploads go in parts to `/uploads`. The demo keeps the bytes in IndexedDB for the browser tab:
   10 MB a file and 100 MB in all. When the storage is full the page says so.
 - The firm profile of printed documents (TRN, address, licence, bank) starts as a placeholder and is
-  edited under Settings. Printed pages say so until every stand-in is replaced. The e-invoice status is example data; nothing is connected to a tax authority.
+  edited under Settings. Printed pages say so until every stand-in is replaced.
+- E-invoices of the UAE: the application says what has to be sent, what is missing and until when. People send it on the pages
+  of their provider and record here what came back. Nothing is sent from here. The rules are in `src/mocks/einvoicing.ts`, and
+  section 11 of `BACKEND-HANDOFF.md` says what a real connection would need.
 - Printed pages (invoices, credit notes, receipts, the client funds statement, reports of the books and payslips)
   use `src/print.css`. Use the browser's "Save as PDF" to keep a copy.
 - `createTask()` in `src/mocks/tasks.ts` and `registerDocument()` in `src/mocks/documents.ts`
@@ -132,13 +135,14 @@ Components never import `src/mocks`. The linter stops it.
 - The books are worked out from the documents (invoices, payments, credit notes, costs, client funds,
   payroll) in `src/mocks/ledger.ts`, so they cannot drift from the other modules. Only manual entries are
   stored. `src/mocks/office-rules.test.ts` proves that they reconcile, also after changes.
+- Invoices of suppliers are entered by hand. A payment turns one into an office expense, which is when it reaches the books.
 - Client money is a liability with its own bank account. It is in no revenue or profit figure.
 - Salaries are for HR and partners (`hr.salaries`). Administrators do not see them, on purpose.
 - Leave entitlements, tax rates and VAT categories are sample data from the API. A UAE labour law specialist and a tax
   adviser must confirm them. End-of-service benefits are not calculated anywhere.
 - Portal answers are put together field by field in `src/mocks/portal.ts`. Apart from signing in and their own
   notifications, client users get 403 everywhere else.
-- Changed roles, tax rates, templates and firm details take effect at once in the mock API.
+- Changed roles, tax rates, templates, firm details and settings for e-invoices take effect at once in the mock API.
 
 ## Reviewing page states
 

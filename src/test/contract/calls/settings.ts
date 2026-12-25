@@ -47,16 +47,21 @@ export default async function settings() {
   await send('changeTemplateStatus', { path: { id: made.id }, body: {}, status: 422 })
 
   const firm = await send<{
-    name: Text; address: Text; trn: string; licence: string; phone: string; email: string; bank: { name: Text; account_name: Text; iban: string; swift: string }
+    name: Text; address: Text; city: Text; emirate: string; trn: string; licence: string; phone: string; email: string; bank: { name: Text; account_name: Text; iban: string; swift: string }
   }>('getFirmSettings')
   await send('updateFirmSettings', {
     body: {
-      name_en: firm.name.en, name_ar: firm.name.ar, address_en: firm.address.en, address_ar: firm.address.ar, trn: '100999999900003', licence: firm.licence,
-      phone: firm.phone, email: firm.email, bank_name_en: firm.bank.name.en, bank_name_ar: firm.bank.name.ar, account_name_en: firm.bank.account_name.en,
+      name_en: firm.name.en, name_ar: firm.name.ar, address_en: firm.address.en, address_ar: firm.address.ar, city_en: firm.city.en, city_ar: firm.city.ar,
+      emirate: firm.emirate, trn: '100999999900003', licence: firm.licence, phone: firm.phone, email: firm.email, bank_name_en: firm.bank.name.en, bank_name_ar: firm.bank.name.ar, account_name_en: firm.bank.account_name.en,
       account_name_ar: firm.bank.account_name.ar, iban: firm.bank.iban, swift: firm.bank.swift,
     },
   })
-  await send('listSettingsActivity', { query: { area: 'users' } })
+  const eInvoicing = { provider: 'Sample Provider', participant_id: '1009999999', starts_on: addDays(today(), 30), send_within_days: '14' }
+  await send('updateEInvoicingSettings', { body: { ...eInvoicing, provider: '' }, status: 422 })
+  await send('updateEInvoicingSettings', { body: eInvoicing })
+  await send('getEInvoicingSettings')
+  await send('updateEInvoicingSettings', { body: { ...eInvoicing, starts_on: '' } })
+  await send('listSettingsActivity', { query: { area: 'e_invoicing' } })
   await send('listSettingsActivity')
 }
 

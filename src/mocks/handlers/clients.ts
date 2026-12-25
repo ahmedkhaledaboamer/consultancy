@@ -3,13 +3,14 @@ import {
   CLIENT_SOURCES, CLIENT_TYPES, ID_TYPES, LICENCE_AUTHORITIES, RISK_LEVELS, SCREENING_STATUSES,
   type Client, type ClientListItem, type DuplicateClient,
 } from '@/features/clients/types'
+import { COUNTRIES, EMIRATES, type Emirate } from '@/lib/countries'
 import type { LocalizedText } from '@/lib/types'
 import { canSeeMatter, person, typed } from '../access'
 import { record, toActivity } from '../activity'
 import { db, persist } from '../db'
 import { nowIso, today } from '../db/clock'
 import { parseHundredths, sum, toMoney } from '../db/money'
-import type { DbClient, DbUser } from '../db/types'
+import type { DbAddress, DbClient, DbUser } from '../db/types'
 import {
   fail, guarded, INVALID, invalid, isOneOf, notFound, paginate, readBody, REQUIRED, text, translate, url,
 } from '../http'
@@ -44,6 +45,11 @@ const toListItem = (user: DbUser, client: DbClient): ClientListItem => ({
 const toClient = (user: DbUser, client: DbClient): Client => ({
   ...toListItem(user, client),
   address: client.address,
+  city: client.city,
+  emirate: client.emirate,
+  region: client.region,
+  country: client.country,
+  participant_id: client.participant_id,
   preferred_language: client.preferred_language,
   source: client.source,
   individual: client.individual,
@@ -62,7 +68,14 @@ function validateClient(body: Record<string, unknown>, type: unknown): Errors {
     if (!errors[field] && !valid) errors[field] = INVALID
   }
   if (!isOneOf(CLIENT_TYPES, type)) return { type: REQUIRED }
-  need('name_en', 'name_ar', 'phone', 'email', 'address')
+  need('name_en', 'name_ar', 'phone', 'email', 'address', 'city', 'country')
+  check('country', COUNTRIES.includes(text(body.country)))
+  if (body.country === 'AE') {
+    need('emirate')
+    check('emirate', isOneOf(EMIRATES, body.emirate))
+  }
+  check('participant_id', !text(body.participant_id) || /^\d{10}$/.test(text(body.participant_id)))
+  check('trn', !text(body.trn) || /^\d{15}$/.test(text(body.trn)))
   check('phone', PHONE.test(text(body.phone)))
   check('email', EMAIL.test(text(body.email)))
   check('source', isOneOf(CLIENT_SOURCES, body.source))
@@ -76,7 +89,6 @@ function validateClient(body: Record<string, unknown>, type: unknown): Errors {
     need('licence_number', 'licence_expires_on')
     check('licence_authority', isOneOf(LICENCE_AUTHORITIES, body.licence_authority))
     check('licence_expires_on', DATE.test(text(body.licence_expires_on)))
-    check('trn', !text(body.trn) || /^\d{15}$/.test(text(body.trn)))
     if (!text(body.signatory_en) && !text(body.signatory_ar)) errors.signatory_en = REQUIRED
     const shares = readOwners(body).map((o) => parseHundredths(o.percent))
     if (shares.length === 0 || shares.some((share) => !share)) errors.owners = INVALID
@@ -94,6 +106,22 @@ function readOwners(body: Record<string, unknown>) {
   }))
 }
 
+/** Unchanged text keeps its translation. */
+const keep = (old: LocalizedText | undefined, value: unknown) => (old && [old.en, old.ar].includes(text(value)) ? old : typed(value))
+
+function readAddress(body: Record<string, unknown>, old?: DbClient): DbAddress & Pick<DbClient, 'participant_id'> {
+  const inUae = body.country === 'AE'
+  return {
+    address: keep(old?.address, body.address),
+    city: keep(old?.city, body.city),
+    emirate: inUae ? (body.emirate as Emirate) : null,
+    region: inUae ? typed('') : keep(old?.region, body.region),
+    country: text(body.country),
+    // Only numbers of the UAE are kept. A buyer abroad gets the address the rules give for exports.
+    participant_id: (inUae && text(body.participant_id)) || null,
+  }
+}
+
 const readDetails = (body: Record<string, unknown>, type: DbClient['type']) => ({
   type,
   name: { en: text(body.name_en), ar: text(body.name_ar) },
@@ -108,6 +136,8 @@ const readDetails = (body: Record<string, unknown>, type: DbClient['type']) => (
         id_type: body.id_type,
         id_number: text(body.id_number),
         id_expires_on: text(body.id_expires_on),
+        in_business: body.in_business === true,
+        trn: (body.in_business === true && text(body.trn)) || null,
       } as DbClient['individual'])
     : null,
   company: type === 'company'
@@ -124,8 +154,9 @@ const readDetails = (body: Record<string, unknown>, type: DbClient['type']) => (
 
 export const isLawyer = (user: DbUser) => !user.disabled && (user.role === 'partner' || user.role === 'consultant')
 
+/** Tax details do not say who somebody is. */
 const identityOf = ({ name, individual, company }: Pick<DbClient, 'name' | 'individual' | 'company'>) =>
-  JSON.stringify([name, individual, company && { ...company, trn: null }])
+  JSON.stringify([name, individual && { ...individual, in_business: null, trn: null }, company && { ...company, trn: null }])
 
 const SHORT_REASON: LocalizedText = { en: 'Give a reason of at least 10 characters.', ar: 'اكتب سببًا من 10 أحرف على الأقل.' }
 export const reasonError = (reason: unknown): Errors | null => (text(reason).length < 10 ? { reason: SHORT_REASON } : null)
@@ -182,7 +213,7 @@ export const clientHandlers = [
     const client: DbClient = {
       id: `CL-${1001 + db.clients.length}`,
       ...readDetails(body, type),
-      address: typed(body.address),
+      ...readAddress(body),
       created_on: today(),
       archived: null,
       contacts: [],
@@ -209,9 +240,7 @@ export const clientHandlers = [
     const errors = validateClient(body, client.type)
     if (Object.keys(errors).length > 0) return invalid(request, errors)
     const before = identityOf(client)
-    Object.assign(client, readDetails(body, client.type))
-    // An unchanged address keeps its translation.
-    if (![client.address.en, client.address.ar].includes(text(body.address))) client.address = typed(body.address)
+    Object.assign(client, readDetails(body, client.type), readAddress(body, client))
     record(user, { client_id: client.id }, 'Client details updated', 'حُدِّثت بيانات العميل')
     if (client.kyc.status === 'approved' && identityOf(client) !== before) {
       client.kyc.status = 'pending'

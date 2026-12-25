@@ -8,6 +8,7 @@ import { conflicts } from './modules/conflicts'
 import { dashboard } from './modules/dashboard'
 import { deadlines } from './modules/deadlines'
 import { documents } from './modules/documents'
+import { einvoicing } from './modules/einvoicing'
 import { funds } from './modules/funds'
 import { hearings } from './modules/hearings'
 import { hr } from './modules/hr'
@@ -22,6 +23,6 @@ import type { ContractModule } from './types'
 
 /** The sections of API-CONTRACT.md and the tags of openapi.yaml, in this order. */
 export const modules: ContractModule[] = [
-  auth, dashboard, clients, conflicts, matters, documents, tasks, time, billing, funds, cases, hearings, deadlines, advocates, accounting, hr,
-  portal, settings, search, notifications,
+  auth, dashboard, clients, conflicts, matters, documents, tasks, time, billing, einvoicing, funds, cases, hearings, deadlines, advocates,
+  accounting, hr, portal, settings, search, notifications,
 ]

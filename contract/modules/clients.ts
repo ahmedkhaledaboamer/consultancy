@@ -7,7 +7,11 @@ const CLIENT_FIELDS = {
   consultant_id: 'Required, a user with the role partner or consultant.',
   phone: 'Required, 7 to 20 digits, spaces, brackets or hyphens, with an optional leading `+`.',
   email: 'Required, an email address.',
-  address: REQUIRED,
+  address: 'Required. Building, office and street.',
+  city: REQUIRED,
+  country: 'Required, an ISO 3166 country code.',
+  emirate: 'Required for an address in the UAE, one of the seven emirates.',
+  participant_id: 'Empty or 10 digits: the number of the client on the e-invoicing network.',
   preferred_language: '`en` or `ar`.',
   source: 'One of the client sources.',
   nationality: 'Individual: required, an ISO 3166 country code.',
@@ -17,10 +21,14 @@ const CLIENT_FIELDS = {
   licence_number: 'Company: required.',
   licence_authority: 'Company: one of the licence authorities.',
   licence_expires_on: 'Company: required, `YYYY-MM-DD`.',
-  trn: 'Company: empty or 15 digits.',
+  trn: 'Empty or 15 digits.',
   signatory_en: 'Company: required unless `signatory_ar` is filled in.',
   owners: 'Company: at least one. Every `percent` is above zero with up to 2 decimals, and together they are at most 100.',
 }
+const ADDRESS_RULES = [
+  '`emirate` and `participant_id` are only kept for an address in the UAE, `region` only for one abroad. An e-invoice to a client abroad needs the region, so leaving it empty is allowed here and stops that e-invoice.',
+  'An individual has a `trn` only with `in_business`: somebody who buys the services for a business of their own. Only then do they need e-invoices.',
+]
 const CONTACT_FIELDS = {
   name_en: EITHER_NAME,
   phone: 'Required unless there is an email. Same format as the phone of a client.',
@@ -64,6 +72,7 @@ export const clients: ContractModule = {
       summary: 'Adds a client.',
       body: 'ClientInput', validation: { type: '`individual` or `company`.', ...CLIENT_FIELDS },
       ok: { status: 201, one: 'Client' },
+      rules: ADDRESS_RULES,
       effects: ['Opens an empty KYC file with status `pending` and the documents that the type of client needs.'],
       audit: 'Client record created',
     },
@@ -78,8 +87,8 @@ export const clients: ContractModule = {
       summary: 'Changes the details of a client. The type stays as it is.',
       body: 'ClientInput', validation: CLIENT_FIELDS,
       ok: { status: 200, one: 'Client' },
-      rules: [KEPT_TEXT],
-      effects: ['When the name or the identity details change, an approved KYC file goes back to `pending`. A new TRN alone does not do that.'],
+      rules: [KEPT_TEXT, ...ADDRESS_RULES],
+      effects: ['When the name or the identity details change, an approved KYC file goes back to `pending`. The address and the tax details alone do not do that.'],
       audit: 'Client details updated, and “KYC returned to review because identity details changed” when that happens',
     },
     {

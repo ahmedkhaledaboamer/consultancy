@@ -17,10 +17,10 @@ function texts(language: Language) {
 const PEOPLE = { en: { consultant: 'Layla Haddad' }, ar: { consultant: 'ليلى حداد' } }
 const TYPED = {
   en: {
-    client: 'Nadim Sahli', matter: 'Shop lease advice', work: 'Read the lease and wrote the advice', reason: 'Checked against the file', address: 'Example street 5, Dubai',
+    client: 'Nadim Sahli', matter: 'Shop lease advice', work: 'Read the lease and wrote the advice', reason: 'Checked against the file', address: 'Example street 5', city: 'Dubai',
   },
   ar: {
-    client: 'نديم السهلي', matter: 'استشارة بشأن إيجار محل', work: 'قراءة عقد الإيجار وكتابة الرأي', reason: 'بعد مراجعة الملف', address: 'شارع المثال 5، دبي',
+    client: 'نديم السهلي', matter: 'استشارة بشأن إيجار محل', work: 'قراءة عقد الإيجار وكتابة الرأي', reason: 'بعد مراجعة الملف', address: 'شارع المثال 5', city: 'دبي',
   },
 }
 
@@ -64,7 +64,10 @@ for (const language of ['en', 'ar'] as const) {
     await page.getByLabel(t('clients:form.idExpiry')).fill('2035-01-31')
     await page.getByLabel(t('clients:form.phone')).fill('+971 50 000 0000')
     await page.getByLabel(t('clients:form.email')).fill('client@client.example')
-    await page.getByLabel(t('clients:form.address')).fill(typed.address)
+    await page.getByRole('textbox', { name: t('clients:form.address'), exact: true }).fill(typed.address)
+    await page.getByLabel(t('clients:form.city'), { exact: true }).fill(typed.city)
+    await page.getByLabel(t('clients:form.emirate'), { exact: true }).selectOption('dubai')
+    await page.getByRole('checkbox', { name: t('clients:form.inBusiness') }).check()
     await page.getByLabel(t('clients:form.source')).selectOption('referral')
     await page.getByLabel(t('clients:list.consultant')).selectOption({ label: PEOPLE[language].consultant })
     await button('clients:form.create').click()
@@ -168,8 +171,23 @@ for (const language of ['en', 'ar'] as const) {
     await page.getByRole('alertdialog').getByRole('button', { name: t('billing:invoice.issue') }).click()
     await expect(page.getByText(t('billing:invoice.locked'))).toBeVisible()
 
-    // The client pays in two parts.
+    // This client buys for a business. The accountant sends the e-invoice somewhere else and records it here.
     await become('accountant')
+    await page.getByRole('link', { name: `${t('billing:eInvoice.not_sent')}, ${t('billing:fields.eInvoice')} ${invoice}` }).click()
+    await expect(page.getByText(t('einvoicing:notice'), { exact: true })).toBeVisible()
+    await expect(page.getByRole('main')).not.toContainText(typed.work)
+    await button('einvoicing:actions.send').click()
+    const paper = page.getByRole('dialog')
+    await paper.getByLabel(t('einvoicing:fields.reference')).fill('TEST-E1')
+    await paper.getByRole('button', { name: t('einvoicing:actions.send') }).click()
+    await status(t('billing:eInvoice.pending'))
+    await button('einvoicing:actions.answer').click()
+    await paper.getByRole('radio', { name: t('einvoicing:answerDialog.accepted') }).check()
+    await paper.getByRole('button', { name: t('einvoicing:answerDialog.save') }).click()
+    await status(t('billing:eInvoice.accepted'))
+    await page.getByRole('link', { name: t('einvoicing:actions.openInvoice') }).click()
+
+    // The client pays in two parts.
     for (const [amount, reference, state] of [['100', 'TEST-1', 'partially_paid'], ['2000', 'TEST-2', 'paid']] as const) {
       await button('billing:invoice.pay').click()
       const payment = page.getByRole('dialog')
@@ -186,7 +204,7 @@ for (const language of ['en', 'ar'] as const) {
 
     // Everything the journey made is found from the matter, in the right direction.
     await page.goto(`/matters/${matter}?tab=billing`)
-    await expect(page.getByRole('link', { name: invoice })).toBeVisible()
+    await expect(page.getByRole('link', { name: invoice, exact: true })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('dir', language === 'ar' ? 'rtl' : 'ltr')
     expect(errors).toEqual([])
   })
