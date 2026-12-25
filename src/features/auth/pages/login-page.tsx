@@ -1,17 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { EyeIcon, EyeOffIcon } from 'lucide-react'
+import { EyeIcon, EyeOffIcon, LockKeyholeIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { FormField } from '@/components/common/form-field'
-import { Spinner } from '@/components/common/spinner'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { applyServerErrors } from '@/lib/form-errors'
 import { AuthHeading } from '../components/auth-heading'
 import { DemoAccounts } from '../components/demo-accounts'
+import { EmailInput, IconInput } from '../components/icon-input'
+import { SubmitButton } from '../components/submit-button'
 import { useLogin } from '../hooks'
 import { loginSchema, type LoginInput } from '../schemas'
 import type { ReturnPath } from '../types'
@@ -57,16 +57,7 @@ export function LoginPage() {
           </Alert>
         )}
         <FormField label={t('login.email')} error={errors.field(fieldErrors.email)}>
-          {(control) => (
-            <Input
-              {...control}
-              {...form.register('email')}
-              type="email"
-              dir="ltr"
-              autoComplete="username"
-              className="h-10 rtl:text-right"
-            />
-          )}
+          {(control) => <EmailInput {...control} {...form.register('email')} />}
         </FormField>
         <FormField
           label={t('login.password')}
@@ -78,14 +69,14 @@ export function LoginPage() {
           }
         >
           {(control) => (
-            <div className="relative">
-              <Input
-                {...control}
-                {...form.register('password')}
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                className="h-10 pe-11"
-              />
+            <IconInput
+              icon={LockKeyholeIcon}
+              {...control}
+              {...form.register('password')}
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              className="pe-11"
+            >
               <Button
                 type="button"
                 variant="ghost"
@@ -96,13 +87,10 @@ export function LoginPage() {
               >
                 {showPassword ? <EyeOffIcon /> : <EyeIcon />}
               </Button>
-            </div>
+            </IconInput>
           )}
         </FormField>
-        <Button type="submit" className="h-10" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting && <Spinner />}
-          {t('login.submit')}
-        </Button>
+        <SubmitButton pending={form.formState.isSubmitting}>{t('login.submit')}</SubmitButton>
       </form>
       <DemoAccounts
         onSelect={(email, password) => {

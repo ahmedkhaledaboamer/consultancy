@@ -1,21 +1,68 @@
-import { Suspense } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { FirmMark } from '@/components/layout/firm-mark'
 import { LanguageSwitch } from '@/components/layout/language-switch'
 import { ThemeMenu } from '@/components/layout/theme-menu'
 import { ErrorState, PageLoader } from '@/components/common/states'
 import { useSession } from '../hooks'
 import type { ReturnPath } from '../types'
 
+/** The picture of the hall fills the screen. A navy layer on top keeps every text readable, and the card stands in the middle. */
+function Hall({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <div className="relative isolate flex min-h-svh flex-col bg-sidebar">
+      <div aria-hidden className="fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden bg-sidebar">
+        <picture>
+          <source media="(orientation: portrait)" srcSet="/login-hall-tall.webp" />
+          <img
+            src="/login-hall.webp"
+            srcSet="/login-hall-small.webp 1280w, /login-hall.webp 2560w"
+            sizes="100vw"
+            alt=""
+            fetchPriority="high"
+            className="size-full animate-in object-cover duration-1000 ease-out fade-in zoom-in-105 dark:brightness-75"
+          />
+        </picture>
+        <div className="absolute inset-0 bg-linear-to-b from-[#0a1322]/35 via-transparent to-[#0a1322]/30" />
+      </div>
+
+      {/* The picture is dark in both themes, so what stands directly on it uses the dark colours. */}
+      <header className="dark z-10 flex justify-end p-4 text-foreground sm:absolute sm:inset-x-0 sm:top-0 sm:px-6">
+        <div className="flex gap-0.5 rounded-xl border border-white/15 bg-[#0a1322]/45 p-0.5 backdrop-blur-md">
+          <LanguageSwitch />
+          <ThemeMenu />
+        </div>
+      </header>
+      <main className="flex flex-1 items-center justify-center px-3 sm:px-4 sm:pt-6">
+        <div className="relative w-full max-w-[29rem] rounded-[1.75rem] border border-white/30 bg-white/20 p-2 shadow-[0_40px_100px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl sm:p-2.5 dark:border-white/15 dark:bg-white/8">
+          <span aria-hidden className="absolute inset-x-16 -top-px h-px bg-linear-to-r from-transparent via-sidebar-primary to-transparent" />
+          <div className="rounded-[1.25rem] bg-card px-5 pt-6 pb-7 shadow-sm sm:px-9 sm:pt-7 sm:pb-8 dark:bg-card/85">
+            <div className="mb-5 grid justify-items-center gap-2.5 text-center">
+              <img src="/emblem.webp" alt="" width={576} height={300} className="h-auto w-36 [@media(max-height:50rem)]:w-28" />
+              <p className="leading-tight font-semibold">{t('firm.name')}</p>
+              <span aria-hidden className="h-0.5 w-10 rounded-full bg-sidebar-primary" />
+            </div>
+            {children}
+          </div>
+        </div>
+      </main>
+      <footer className="dark flex items-center justify-center gap-4 bg-linear-to-t from-[#0a1322]/80 via-[#0a1322]/60 to-transparent px-4 pt-5 pb-4 text-center text-sm text-foreground sm:pt-6 sm:pb-5">
+        <span aria-hidden className="hidden h-px w-10 bg-linear-to-r from-transparent to-sidebar-primary sm:block rtl:bg-linear-to-l" />
+        <p>{t('firm.tagline')}</p>
+        <span aria-hidden className="hidden h-px w-10 bg-linear-to-l from-transparent to-sidebar-primary sm:block rtl:bg-linear-to-r" />
+      </footer>
+    </div>
+  )
+}
+
 export function AuthLayout() {
-  const { t } = useTranslation(['auth', 'common'])
   const session = useSession()
   const location = useLocation()
 
-  if (session.isPending) return <PageLoader />
+  if (session.isPending) return <Hall><PageLoader className="min-h-64" /></Hall>
   if (session.isError) {
-    return <ErrorState className="min-h-svh" error={session.error} onRetry={() => void session.refetch()} />
+    return <Hall><ErrorState className="min-h-64" error={session.error} onRetry={() => void session.refetch()} /></Hall>
   }
   if (session.data) {
     const { from, userId } = (location.state ?? {}) as ReturnPath
@@ -23,31 +70,10 @@ export function AuthLayout() {
   }
 
   return (
-    <div className="grid min-h-svh lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div className="hidden flex-col justify-between bg-sidebar p-10 text-sidebar-foreground lg:flex">
-        <FirmMark />
-        <div className="grid gap-8">
-          <img src="/emblem.png" alt="" width={744} height={388} className="h-auto w-full max-w-sm" />
-          <p className="max-w-sm text-2xl leading-relaxed font-medium text-balance">{t('common:firm.tagline')}</p>
-        </div>
-        <span aria-hidden className="h-1 w-16 rounded-full bg-sidebar-primary" />
-      </div>
-      <div className="flex flex-col">
-        <header className="flex items-center justify-between gap-2 p-4 lg:justify-end">
-          <FirmMark className="lg:hidden" />
-          <div className="flex items-center gap-1">
-            <LanguageSwitch />
-            <ThemeMenu />
-          </div>
-        </header>
-        <main className="flex flex-1 items-center justify-center p-4 pb-16">
-          <div className="w-full max-w-sm">
-            <Suspense fallback={<PageLoader className="min-h-64" />}>
-              <Outlet />
-            </Suspense>
-          </div>
-        </main>
-      </div>
-    </div>
+    <Hall>
+      <Suspense fallback={<PageLoader className="min-h-64" />}>
+        <Outlet />
+      </Suspense>
+    </Hall>
   )
 }

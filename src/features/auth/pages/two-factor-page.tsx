@@ -4,12 +4,12 @@ import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation } from 'react-router'
 import { FormField } from '@/components/common/form-field'
-import { Spinner } from '@/components/common/spinner'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
 import { applyServerErrors } from '@/lib/form-errors'
 import { AuthHeading } from '../components/auth-heading'
+import { SubmitButton } from '../components/submit-button'
 import { useVerifyTwoFactor } from '../hooks'
 import { twoFactorSchema, type TwoFactorInput } from '../schemas'
 import { useAuthErrors } from '../use-auth-error'
@@ -58,15 +58,15 @@ export function TwoFactorPage() {
               name="code"
               render={({ field }) => (
                 // Codes are read left to right in Arabic too.
-                <div dir="ltr" className="flex rtl:justify-end">
+                <div dir="ltr">
                   <InputOTP {...control} {...field} maxLength={6} autoComplete="one-time-code">
-                    <InputOTPGroup>
+                    <InputOTPGroup className="grid w-full grid-cols-6 gap-2">
                       {SLOTS.map((slot) => (
                         <InputOTPSlot
                           key={slot}
                           index={slot}
                           aria-invalid={control['aria-invalid']}
-                          className="size-11 text-lg"
+                          className="h-13 w-full rounded-xl border text-xl font-medium first:rounded-xl last:rounded-xl"
                         />
                       ))}
                     </InputOTPGroup>
@@ -76,11 +76,8 @@ export function TwoFactorPage() {
             />
           )}
         </FormField>
-        <Button type="submit" className="h-10" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting && <Spinner />}
-          {t('twoFactor.submit')}
-        </Button>
-        <Button asChild variant="ghost" className="h-10">
+        <SubmitButton pending={form.formState.isSubmitting}>{t('twoFactor.submit')}</SubmitButton>
+        <Button asChild variant="ghost" className="h-10 rounded-xl">
           <Link to="/login">{t('twoFactor.back')}</Link>
         </Button>
       </form>

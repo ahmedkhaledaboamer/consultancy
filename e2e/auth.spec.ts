@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test'
-import { expectAccessible, open } from './helpers'
+import { expectAccessible, expectNoSidewaysScroll, open } from './helpers'
 
 test('signs in with a demo account, survives a reload and signs out', async ({ page }) => {
   await open(page, '/dashboard')
   await expect(page).toHaveURL('/login')
   await page.getByRole('button', { name: 'Partner' }).click()
   await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByLabel('Verification code')).toBeFocused()
+  await expectAccessible(page)
   await page.getByLabel('Verification code').fill('123456')
   await page.getByRole('button', { name: 'Verify' }).click()
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
@@ -26,3 +28,15 @@ for (const language of ['en', 'ar'] as const) {
     })
   }
 }
+
+test('the picture behind the sign-in pages fits the screen', async ({ page }) => {
+  for (const [width, height, file] of [[1440, 900, /login-hall(-small)?\.webp$/], [390, 844, /login-hall-tall\.webp$/]] as const) {
+    await page.setViewportSize({ width, height })
+    await open(page, '/login')
+    const picture = page.locator('picture img')
+    // A missing file would be answered with index.html, which is no picture and has no width.
+    await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+    expect(await picture.evaluate((image: HTMLImageElement) => image.currentSrc)).toMatch(file)
+    await expectNoSidewaysScroll(page)
+  }
+})

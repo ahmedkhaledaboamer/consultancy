@@ -85,6 +85,7 @@ host needs the same rule.
 | `contract` | Source of the API documents: one file for each module, and the general text |
 | `src/test/contract` | Compares the answers of the mock API with `openapi.yaml` |
 | `e2e` | Browser tests |
+| `public` | Logo, icon and the picture behind the sign-in pages, which was made for this project and needs no licence |
 
 Components never import `src/mocks`. The linter stops it.
 

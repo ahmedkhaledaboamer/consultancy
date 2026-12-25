@@ -5,13 +5,13 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { FormField } from '@/components/common/form-field'
-import { Spinner } from '@/components/common/spinner'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { env } from '@/lib/env'
 import { applyServerErrors } from '@/lib/form-errors'
 import { AuthHeading } from '../components/auth-heading'
+import { EmailInput } from '../components/icon-input'
+import { SubmitButton } from '../components/submit-button'
 import { useForgotPassword } from '../hooks'
 import { forgotPasswordSchema, type ForgotPasswordInput } from '../schemas'
 import { useAuthErrors } from '../use-auth-error'
@@ -55,24 +55,12 @@ export function ForgotPasswordPage() {
             </Alert>
           )}
           <FormField label={t('login.email')} error={errors.field(form.formState.errors.email)}>
-            {(control) => (
-              <Input
-                {...control}
-                {...form.register('email')}
-                type="email"
-                dir="ltr"
-                autoComplete="username"
-                className="h-10 rtl:text-right"
-              />
-            )}
+            {(control) => <EmailInput {...control} {...form.register('email')} />}
           </FormField>
-          <Button type="submit" className="h-10" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting && <Spinner />}
-            {t('forgot.submit')}
-          </Button>
+          <SubmitButton pending={form.formState.isSubmitting}>{t('forgot.submit')}</SubmitButton>
         </form>
       )}
-      <Button asChild variant="ghost" className="mt-4 h-10 w-full">
+      <Button asChild variant="ghost" className="mt-3 h-10 w-full rounded-xl">
         <Link to="/login">{t('forgot.back')}</Link>
       </Button>
     </>
