@@ -85,7 +85,7 @@ host needs the same rule.
 | `contract` | Source of the API documents: one file for each module, and the general text |
 | `src/test/contract` | Compares the answers of the mock API with `openapi.yaml` |
 | `e2e` | Browser tests |
-| `public` | Logo, icon and the picture behind the sign-in pages, which was made for this project and needs no licence |
+| `public` | Logo, icon and the photos behind the sign-in pages, see [Photos](#photos) |
 
 Components never import `src/mocks`. The linter stops it.
 
@@ -150,6 +150,19 @@ Components never import `src/mocks`. The linter stops it.
 Add `?scenario=error`, `empty`, `forbidden` or `slow` to the dashboard, client,
 conflict check, matter, document, task, timesheet, billing, client funds, case, hearing, deadline, advocate, accounting, HR, settings or portal pages. Changes made in the mock API last until
 the browser tab is closed.
+
+## Photos
+
+The two photos behind the sign-in pages are by Katrin Bolovtsova on Pexels. The [Pexels licence](https://www.pexels.com/license/)
+allows using and changing them on a website or in an app, free and without a credit. It does not allow selling them unchanged
+or making them part of a logo or trademark.
+
+| File in `public` | Photo | Seen on |
+| --- | --- | --- |
+| `login-law-1280.webp`, `-1920`, `-2560` | [Justice Figurine on Table](https://www.pexels.com/photo/justice-figurine-on-table-6077091/) | Wide screens. The card covers the middle third |
+| `login-law-tablet.webp`, `login-law-phone.webp` | [Lady Justice and a Gavel](https://www.pexels.com/photo/6077123/) | Upright screens. Only the top is free |
+
+Photos of the firm can take their place under the same file names and in the same sizes.
 
 ## Documents
 

@@ -7,24 +7,29 @@ import { ErrorState, PageLoader } from '@/components/common/states'
 import { useSession } from '../hooks'
 import type { ReturnPath } from '../types'
 
-/** The picture of the hall fills the screen. A navy layer on top keeps every text readable, and the card stands in the middle. */
-function Hall({ children }: { children: ReactNode }) {
+/**
+ * A photo of a law library fills the screen, and the card stands in the middle of it. Wide screens show the gavel on one side of the
+ * card and Lady Justice on the other. Upright screens have no room at the sides, so there the space above the card shows the statue.
+ */
+function LawLibrary({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   return (
     <div className="relative isolate flex min-h-svh flex-col bg-sidebar">
       <div aria-hidden className="fixed inset-x-0 top-0 -z-10 h-lvh overflow-hidden bg-sidebar">
         <picture>
-          <source media="(orientation: portrait)" srcSet="/login-hall-tall.webp" />
+          <source media="(orientation: portrait) and (min-width: 40rem)" srcSet="/login-law-tablet.webp" />
+          <source media="(orientation: portrait)" srcSet="/login-law-phone.webp" />
           <img
-            src="/login-hall.webp"
-            srcSet="/login-hall-small.webp 1280w, /login-hall.webp 2560w"
+            src="/login-law-1920.webp"
+            srcSet="/login-law-1280.webp 1280w, /login-law-1920.webp 1920w, /login-law-2560.webp 2560w"
             sizes="100vw"
             alt=""
             fetchPriority="high"
-            className="size-full animate-in object-cover duration-1000 ease-out fade-in zoom-in-105 dark:brightness-75"
+            className="size-full animate-in object-cover duration-1000 ease-out fade-in zoom-in-105 dark:brightness-75 portrait:object-top"
           />
         </picture>
-        <div className="absolute inset-0 bg-linear-to-b from-[#0a1322]/35 via-transparent to-[#0a1322]/30" />
+        <div className="absolute inset-0 bg-linear-to-b from-[#0a1322]/60 via-transparent via-45% to-[#0a1322]/30 portrait:from-[#0a1322]/15" />
+        <div className="absolute inset-0 bg-radial from-transparent from-55% to-[#0a1322]/60 portrait:hidden" />
       </div>
 
       {/* The picture is dark in both themes, so what stands directly on it uses the dark colours. */}
@@ -34,7 +39,7 @@ function Hall({ children }: { children: ReactNode }) {
           <ThemeMenu />
         </div>
       </header>
-      <main className="flex flex-1 items-center justify-center px-3 sm:px-4 sm:pt-6">
+      <main className="flex flex-1 items-center justify-center px-3 sm:px-4 sm:pt-6 portrait:pt-[clamp(0rem,100svh-34.5rem,6.75rem)] portrait:sm:pt-44">
         <div className="relative w-full max-w-[29rem] rounded-[1.75rem] border border-white/30 bg-white/20 p-2 shadow-[0_40px_100px_-20px_rgb(0_0_0/0.8)] backdrop-blur-xl sm:p-2.5 dark:border-white/15 dark:bg-white/8">
           <span aria-hidden className="absolute inset-x-16 -top-px h-px bg-linear-to-r from-transparent via-sidebar-primary to-transparent" />
           <div className="rounded-[1.25rem] bg-card px-5 pt-6 pb-7 shadow-sm sm:px-9 sm:pt-7 sm:pb-8 dark:bg-card/85">
@@ -60,9 +65,9 @@ export function AuthLayout() {
   const session = useSession()
   const location = useLocation()
 
-  if (session.isPending) return <Hall><PageLoader className="min-h-64" /></Hall>
+  if (session.isPending) return <LawLibrary><PageLoader className="min-h-64" /></LawLibrary>
   if (session.isError) {
-    return <Hall><ErrorState className="min-h-64" error={session.error} onRetry={() => void session.refetch()} /></Hall>
+    return <LawLibrary><ErrorState className="min-h-64" error={session.error} onRetry={() => void session.refetch()} /></LawLibrary>
   }
   if (session.data) {
     const { from, userId } = (location.state ?? {}) as ReturnPath
@@ -70,10 +75,10 @@ export function AuthLayout() {
   }
 
   return (
-    <Hall>
+    <LawLibrary>
       <Suspense fallback={<PageLoader className="min-h-64" />}>
         <Outlet />
       </Suspense>
-    </Hall>
+    </LawLibrary>
   )
 }

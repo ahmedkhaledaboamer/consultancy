@@ -30,7 +30,7 @@ for (const language of ['en', 'ar'] as const) {
 }
 
 test('the picture behind the sign-in pages fits the screen', async ({ page }) => {
-  for (const [width, height, file] of [[1440, 900, /login-hall(-small)?\.webp$/], [390, 844, /login-hall-tall\.webp$/]] as const) {
+  for (const [width, height, file] of [[1440, 900, /login-law-\d+\.webp$/], [820, 1180, /login-law-tablet\.webp$/], [390, 664, /login-law-phone\.webp$/]] as const) {
     await page.setViewportSize({ width, height })
     await open(page, '/login')
     const picture = page.locator('picture img')
@@ -38,5 +38,8 @@ test('the picture behind the sign-in pages fits the screen', async ({ page }) =>
     await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
     expect(await picture.evaluate((image: HTMLImageElement) => image.currentSrc)).toMatch(file)
     await expectNoSidewaysScroll(page)
+    // On a phone the picture is only seen above the card, and that must not push the button off the first screen.
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeInViewport({ ratio: 1 })
+    if (height > width) expect((await page.locator('main > div').boundingBox())!.y).toBeGreaterThan(150)
   }
 })
