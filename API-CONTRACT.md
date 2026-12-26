@@ -573,7 +573,7 @@ Request example:
 
 ```json
 {
-  "email": "partner@epixaura.example",
+  "email": "partner@apexaora.example",
   "password": "password"
 }
 ```
@@ -644,7 +644,7 @@ Answer example:
       "en": "Managing Partner",
       "ar": "الشريك المدير"
     },
-    "email": "partner@epixaura.example",
+    "email": "partner@apexaora.example",
     "role": "partner",
     "permissions": [
       "dashboard.view"
@@ -688,7 +688,7 @@ Request example:
 
 ```json
 {
-  "email": "partner@epixaura.example"
+  "email": "partner@apexaora.example"
 }
 ```
 
@@ -735,7 +735,7 @@ Answer example:
       "en": "Managing Partner",
       "ar": "الشريك المدير"
     },
-    "email": "partner@epixaura.example",
+    "email": "partner@apexaora.example",
     "role": "partner",
     "permissions": [
       "dashboard.view"
@@ -7595,8 +7595,8 @@ Answer example:
     "payment_terms_days": 30,
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -7605,15 +7605,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -8121,8 +8121,8 @@ Answer example:
     "cancelled": null,
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -8131,15 +8131,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -8337,8 +8337,8 @@ Answer example:
     "cancelled": null,
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -8347,15 +8347,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -8552,8 +8552,8 @@ Answer example:
     "cancelled": null,
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -8562,15 +8562,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -8743,8 +8743,8 @@ Answer example:
     "cancelled": null,
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -8753,15 +8753,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -8949,8 +8949,8 @@ Answer example:
     },
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -8959,15 +8959,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -9170,8 +9170,8 @@ Answer example:
     "cancelled": null,
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -9180,15 +9180,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -9370,8 +9370,8 @@ Answer example:
     },
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -9380,15 +9380,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -9458,8 +9458,8 @@ Answer example:
     },
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -9468,15 +9468,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -9658,8 +9658,8 @@ Answer example:
     },
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -9668,15 +9668,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -10563,8 +10563,8 @@ Answer example:
     "cancelled": null,
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -10573,15 +10573,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -11004,8 +11004,8 @@ Answer example:
     "provider": "Example E-Invoicing Provider",
     "seller": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "electronic_address": "0235:1000000000",
       "trn": "100000000000003",
@@ -11202,8 +11202,8 @@ Answer example:
     "provider": "Example E-Invoicing Provider",
     "seller": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "electronic_address": "0235:1000000000",
       "trn": "100000000000003",
@@ -11394,8 +11394,8 @@ Answer example:
     "provider": "Example E-Invoicing Provider",
     "seller": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "electronic_address": "0235:1000000000",
       "trn": "100000000000003",
@@ -11946,8 +11946,8 @@ Answer example:
     ],
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -11956,15 +11956,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -19420,8 +19420,8 @@ Answer example:
     "to": "2026-12-25",
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -19430,15 +19430,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -19743,7 +19743,7 @@ Answer example:
       "state": "expiring",
       "count": 2
     },
-    "email": "consultant@epixaura.example",
+    "email": "consultant@apexaora.example",
     "phone": "+971 50 555 0216",
     "nationality": "LB",
     "emergency_contact": "+971 50 555 0624",
@@ -21498,8 +21498,8 @@ Answer example:
     "paid_on": "2026-12-25",
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -21508,15 +21508,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -21911,8 +21911,8 @@ Answer example:
     "paid_on": "2026-12-25",
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -21921,15 +21921,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -21983,11 +21983,11 @@ Answer example:
     "next_hearing": null,
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example"
+      "email": "accounts@apexaora.example"
     }
   }
 }
@@ -22381,8 +22381,8 @@ Answer example:
     ],
     "firm": {
       "name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "address": {
         "en": "Office 000, Example Tower, Business Bay, Dubai, UAE",
@@ -22391,15 +22391,15 @@ Answer example:
       "trn": "100000000000003",
       "licence": "000000",
       "phone": "+971 4 555 0000",
-      "email": "accounts@epixaura.example",
+      "email": "accounts@apexaora.example",
       "bank": {
         "name": {
           "en": "Example Bank",
           "ar": "بنك المثال"
         },
         "account_name": {
-          "en": "Epixaura Legal Consultancy",
-          "ar": "إبيكسورا للاستشارات القانونية"
+          "en": "Apex Aora Legal Consultancy",
+          "ar": "إيبكس أورا للاستشارات القانونية"
         },
         "iban": "AE00 0000 0000 0000 0000 000",
         "swift": "EXAMPLEXX"
@@ -22454,7 +22454,7 @@ Answer example:
         "en": "Senior Legal Consultant",
         "ar": "مستشارة قانونية أولى"
       },
-      "email": "consultant@epixaura.example",
+      "email": "consultant@apexaora.example",
       "role": "consultant",
       "status": "active",
       "client": null,
@@ -23432,8 +23432,8 @@ Answer example:
 {
   "data": {
     "name": {
-      "en": "Epixaura Legal Consultancy",
-      "ar": "إبيكسورا للاستشارات القانونية"
+      "en": "Apex Aora Legal Consultancy",
+      "ar": "إيبكس أورا للاستشارات القانونية"
     },
     "address": {
       "en": "Office 000, Example Tower, Business Bay",
@@ -23447,15 +23447,15 @@ Answer example:
     "trn": "100000000000003",
     "licence": "000000",
     "phone": "+971 4 555 0000",
-    "email": "accounts@epixaura.example",
+    "email": "accounts@apexaora.example",
     "bank": {
       "name": {
         "en": "Example Bank",
         "ar": "بنك المثال"
       },
       "account_name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "iban": "AE00 0000 0000 0000 0000 000",
       "swift": "EXAMPLEXX"
@@ -23519,8 +23519,8 @@ Request example:
 
 ```json
 {
-  "name_en": "Epixaura Legal Consultancy",
-  "name_ar": "إبيكسورا للاستشارات القانونية",
+  "name_en": "Apex Aora Legal Consultancy",
+  "name_ar": "إيبكس أورا للاستشارات القانونية",
   "address_en": "Office 000, Example Tower, Business Bay",
   "address_ar": "مكتب 000، برج المثال، الخليج التجاري",
   "city_en": "Dubai",
@@ -23529,11 +23529,11 @@ Request example:
   "trn": "100999999900003",
   "licence": "000000",
   "phone": "+971 4 555 0000",
-  "email": "accounts@epixaura.example",
+  "email": "accounts@apexaora.example",
   "bank_name_en": "Example Bank",
   "bank_name_ar": "بنك المثال",
-  "account_name_en": "Epixaura Legal Consultancy",
-  "account_name_ar": "إبيكسورا للاستشارات القانونية",
+  "account_name_en": "Apex Aora Legal Consultancy",
+  "account_name_ar": "إيبكس أورا للاستشارات القانونية",
   "iban": "AE00 0000 0000 0000 0000 000",
   "swift": "EXAMPLEXX"
 }
@@ -23545,8 +23545,8 @@ Answer example:
 {
   "data": {
     "name": {
-      "en": "Epixaura Legal Consultancy",
-      "ar": "إبيكسورا للاستشارات القانونية"
+      "en": "Apex Aora Legal Consultancy",
+      "ar": "إيبكس أورا للاستشارات القانونية"
     },
     "address": {
       "en": "Office 000, Example Tower, Business Bay",
@@ -23560,7 +23560,7 @@ Answer example:
     "trn": "100999999900003",
     "licence": "000000",
     "phone": "+971 4 555 0000",
-    "email": "accounts@epixaura.example",
+    "email": "accounts@apexaora.example",
     "placeholder": true,
     "bank": {
       "name": {
@@ -23568,8 +23568,8 @@ Answer example:
         "ar": "بنك المثال"
       },
       "account_name": {
-        "en": "Epixaura Legal Consultancy",
-        "ar": "إبيكسورا للاستشارات القانونية"
+        "en": "Apex Aora Legal Consultancy",
+        "ar": "إيبكس أورا للاستشارات القانونية"
       },
       "iban": "AE00 0000 0000 0000 0000 000",
       "swift": "EXAMPLEXX"

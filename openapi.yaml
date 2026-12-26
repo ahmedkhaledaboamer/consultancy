@@ -136,7 +136,7 @@ paths:
             schema:
               $ref: "#/components/schemas/LoginRequest"
             example:
-              email: partner@epixaura.example
+              email: partner@apexaora.example
               password: password
       responses:
         "200":
@@ -222,7 +222,7 @@ paths:
                   title:
                     en: Managing Partner
                     ar: الشريك المدير
-                  email: partner@epixaura.example
+                  email: partner@apexaora.example
                   role: partner
                   permissions:
                     - dashboard.view
@@ -268,7 +268,7 @@ paths:
             schema:
               $ref: "#/components/schemas/ForgotPasswordRequest"
             example:
-              email: partner@epixaura.example
+              email: partner@apexaora.example
       responses:
         "200":
           description: Done.
@@ -326,7 +326,7 @@ paths:
                   title:
                     en: Managing Partner
                     ar: الشريك المدير
-                  email: partner@epixaura.example
+                  email: partner@apexaora.example
                   role: partner
                   permissions:
                     - dashboard.view
@@ -8460,22 +8460,22 @@ paths:
                   payment_terms_days: 30
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -9083,22 +9083,22 @@ paths:
                   cancelled: null
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -9286,22 +9286,22 @@ paths:
                   cancelled: null
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -9489,22 +9489,22 @@ paths:
                   cancelled: null
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -9675,22 +9675,22 @@ paths:
                   cancelled: null
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -9874,22 +9874,22 @@ paths:
                     at: 2026-12-25T15:06:48+04:00
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -10084,22 +10084,22 @@ paths:
                   cancelled: null
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -10278,22 +10278,22 @@ paths:
                       ar: خالد السهيل
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -10381,22 +10381,22 @@ paths:
                     trn: "100200540738003"
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -10606,22 +10606,22 @@ paths:
                       ar: خالد السهيل
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -11572,22 +11572,22 @@ paths:
                   cancelled: null
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -12133,8 +12133,8 @@ paths:
                   provider: Example E-Invoicing Provider
                   seller:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     electronic_address: 0235:1000000000
                     trn: "100000000000003"
                     address:
@@ -12320,8 +12320,8 @@ paths:
                   provider: Example E-Invoicing Provider
                   seller:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     electronic_address: 0235:1000000000
                     trn: "100000000000003"
                     address:
@@ -12511,8 +12511,8 @@ paths:
                   provider: Example E-Invoicing Provider
                   seller:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     electronic_address: 0235:1000000000
                     trn: "100000000000003"
                     address:
@@ -13291,22 +13291,22 @@ paths:
                         blocked: null
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -21733,22 +21733,22 @@ paths:
                   to: 2026-12-25
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -22144,7 +22144,7 @@ paths:
                   documents:
                     state: expiring
                     count: 2
-                  email: consultant@epixaura.example
+                  email: consultant@apexaora.example
                   phone: +971 50 555 0216
                   nationality: LB
                   emergency_contact: +971 50 555 0624
@@ -24280,22 +24280,22 @@ paths:
                   paid_on: 2026-12-25
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -24781,22 +24781,22 @@ paths:
                   paid_on: 2026-12-25
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -24856,10 +24856,10 @@ paths:
                   next_hearing: null
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "403":
@@ -25387,22 +25387,22 @@ paths:
                       method: bank_transfer
                   firm:
                     name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     address:
                       en: Office 000, Example Tower, Business Bay, Dubai, UAE
                       ar: مكتب 000، برج المثال، الخليج التجاري، دبي، الإمارات العربية المتحدة
                     trn: "100000000000003"
                     licence: "000000"
                     phone: +971 4 555 0000
-                    email: accounts@epixaura.example
+                    email: accounts@apexaora.example
                     bank:
                       name:
                         en: Example Bank
                         ar: بنك المثال
                       account_name:
-                        en: Epixaura Legal Consultancy
-                        ar: إبيكسورا للاستشارات القانونية
+                        en: Apex Aora Legal Consultancy
+                        ar: إيبكس أورا للاستشارات القانونية
                       iban: AE00 0000 0000 0000 0000 000
                       swift: EXAMPLEXX
                     placeholder: true
@@ -25495,7 +25495,7 @@ paths:
                     title:
                       en: Senior Legal Consultant
                       ar: مستشارة قانونية أولى
-                    email: consultant@epixaura.example
+                    email: consultant@apexaora.example
                     role: consultant
                     status: active
                     client: null
@@ -26642,8 +26642,8 @@ paths:
               example:
                 data:
                   name:
-                    en: Epixaura Legal Consultancy
-                    ar: إبيكسورا للاستشارات القانونية
+                    en: Apex Aora Legal Consultancy
+                    ar: إيبكس أورا للاستشارات القانونية
                   address:
                     en: Office 000, Example Tower, Business Bay
                     ar: مكتب 000، برج المثال، الخليج التجاري
@@ -26654,14 +26654,14 @@ paths:
                   trn: "100000000000003"
                   licence: "000000"
                   phone: +971 4 555 0000
-                  email: accounts@epixaura.example
+                  email: accounts@apexaora.example
                   bank:
                     name:
                       en: Example Bank
                       ar: بنك المثال
                     account_name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     iban: AE00 0000 0000 0000 0000 000
                     swift: EXAMPLEXX
                   placeholder: true
@@ -26723,8 +26723,8 @@ paths:
             schema:
               $ref: "#/components/schemas/FirmInput"
             example:
-              name_en: Epixaura Legal Consultancy
-              name_ar: إبيكسورا للاستشارات القانونية
+              name_en: Apex Aora Legal Consultancy
+              name_ar: إيبكس أورا للاستشارات القانونية
               address_en: Office 000, Example Tower, Business Bay
               address_ar: مكتب 000، برج المثال، الخليج التجاري
               city_en: Dubai
@@ -26733,11 +26733,11 @@ paths:
               trn: "100999999900003"
               licence: "000000"
               phone: +971 4 555 0000
-              email: accounts@epixaura.example
+              email: accounts@apexaora.example
               bank_name_en: Example Bank
               bank_name_ar: بنك المثال
-              account_name_en: Epixaura Legal Consultancy
-              account_name_ar: إبيكسورا للاستشارات القانونية
+              account_name_en: Apex Aora Legal Consultancy
+              account_name_ar: إيبكس أورا للاستشارات القانونية
               iban: AE00 0000 0000 0000 0000 000
               swift: EXAMPLEXX
       responses:
@@ -26756,8 +26756,8 @@ paths:
               example:
                 data:
                   name:
-                    en: Epixaura Legal Consultancy
-                    ar: إبيكسورا للاستشارات القانونية
+                    en: Apex Aora Legal Consultancy
+                    ar: إيبكس أورا للاستشارات القانونية
                   address:
                     en: Office 000, Example Tower, Business Bay
                     ar: مكتب 000، برج المثال، الخليج التجاري
@@ -26768,15 +26768,15 @@ paths:
                   trn: "100999999900003"
                   licence: "000000"
                   phone: +971 4 555 0000
-                  email: accounts@epixaura.example
+                  email: accounts@apexaora.example
                   placeholder: true
                   bank:
                     name:
                       en: Example Bank
                       ar: بنك المثال
                     account_name:
-                      en: Epixaura Legal Consultancy
-                      ar: إبيكسورا للاستشارات القانونية
+                      en: Apex Aora Legal Consultancy
+                      ar: إيبكس أورا للاستشارات القانونية
                     iban: AE00 0000 0000 0000 0000 000
                     swift: EXAMPLEXX
                   placeholders:

@@ -23,7 +23,7 @@ export function DemoAccounts({ onSelect }: { onSelect: (email: string, password:
             type="button"
             variant="outline"
             className="px-1 text-[0.8125rem]"
-            onClick={() => onSelect(`${role}@epixaura.example`, DEMO_PASSWORD)}
+            onClick={() => onSelect(`${role}@apexaora.example`, DEMO_PASSWORD)}
           >
             {t(`common:roles.${role}`)}
           </Button>

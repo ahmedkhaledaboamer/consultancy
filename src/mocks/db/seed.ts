@@ -133,7 +133,7 @@ export function createSeed(): Database {
       role,
       name: t(en, ar),
       title: t(titleEn, titleAr),
-      email: `${mail}@epixaura.example`,
+      email: `${mail}@apexaora.example`,
       demo,
       ...(role === 'client' && { client_id: demo ? 'CL-1001' : 'CL-1006' }),
     })),

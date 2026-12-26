@@ -160,7 +160,7 @@ for (const language of ['en', 'ar'] as const) {
     await expect(page).toHaveURL('/login')
     await expect(page.getByText(words.ended)).toBeVisible()
     await expectAccessible(page)
-    await page.locator('input[name=email]').fill('partner@epixaura.example')
+    await page.locator('input[name=email]').fill('partner@apexaora.example')
     await page.locator('input[name=password]').fill('password')
     await page.getByRole('button', { name: words.submit, exact: true }).click()
     await page.getByLabel(words.code).fill('123456')

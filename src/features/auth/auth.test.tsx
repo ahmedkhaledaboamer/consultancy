@@ -8,7 +8,7 @@ describe('signing in', () => {
   it('goes from email and password through the code to the requested page', async () => {
     const user = userEvent.setup()
     const router = renderApp('/dashboard')
-    await user.type(await screen.findByLabelText('Email'), 'partner@epixaura.example')
+    await user.type(await screen.findByLabelText('Email'), 'partner@apexaora.example')
     await user.type(screen.getByLabelText('Password'), 'password')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
@@ -38,7 +38,7 @@ describe('signing in', () => {
     const user = userEvent.setup()
     await i18n.changeLanguage('ar')
     renderApp('/login')
-    await user.type(await screen.findByLabelText('البريد الإلكتروني'), 'partner@epixaura.example')
+    await user.type(await screen.findByLabelText('البريد الإلكتروني'), 'partner@apexaora.example')
     await user.type(screen.getByLabelText('كلمة المرور'), 'wrong')
     await user.click(screen.getByRole('button', { name: 'تسجيل الدخول' }))
     expect(await screen.findByText('البريد الإلكتروني أو كلمة المرور غير صحيحة.')).toBeInTheDocument()

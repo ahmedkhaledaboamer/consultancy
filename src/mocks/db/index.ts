@@ -4,7 +4,7 @@ import type { Database } from './types'
 
 // Kept in sessionStorage so changes survive a reload but reset with the tab.
 // Raise the version when the shape changes. The key includes the date because the demo data is relative to today.
-const DB_KEY = `mock.db.v7.${today()}`
+const DB_KEY = `mock.db.v8.${today()}`
 const SESSION_KEY = 'mock.session'
 
 function load(): Database {

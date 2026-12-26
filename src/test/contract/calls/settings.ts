@@ -18,7 +18,7 @@ export default async function settings() {
   await send('inviteUser', { body: { ...person, email: 'office@sample.example', role: 'client', client_id: 'CL-1006' } })
   await send('updateUser', { ...at, body: { ...person, role: 'accountant' } })
   await send('updateUser', { ...at, body: { ...person, role: 'client', client_id: 'CL-1006' }, status: 422 })
-  await send('updateUser', { path: { id: 'usr_001' }, body: { ...person, email: 'admin@epixaura.example', role: 'partner' }, status: 409 })
+  await send('updateUser', { path: { id: 'usr_001' }, body: { ...person, email: 'admin@apexaora.example', role: 'partner' }, status: 409 })
   await send('activateUser', { ...at, status: 409 })
   await send('deactivateUser', at)
   await send('deactivateUser', { ...at, status: 409 })

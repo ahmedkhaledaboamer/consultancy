@@ -399,7 +399,7 @@ describe('HR', () => {
 describe('settings', () => {
   beforeEach(() => as('admin'))
   const user = (values = {}) => ({
-    name_en: 'Nour Example', name_ar: 'نور المثال', title_en: 'Consultant', title_ar: 'مستشار', email: 'nour@epixaura.example', role: 'consultant', client_id: '', ...values,
+    name_en: 'Nour Example', name_ar: 'نور المثال', title_en: 'Consultant', title_ar: 'مستشار', email: 'nour@apexaora.example', role: 'consultant', client_id: '', ...values,
   })
   const input = (u: Awaited<ReturnType<typeof settingsApi.inviteUser>>, values = {}) =>
     user({ name_en: u.name.en, name_ar: u.name.ar, title_en: u.title.en, title_ar: u.title.ar, email: u.email, role: u.role, client_id: u.client?.id ?? '', ...values })
@@ -430,7 +430,7 @@ describe('settings', () => {
   })
 
   it('checks the details of an invitation', async () => {
-    await expect(settingsApi.inviteUser(user({ email: 'ADMIN@epixaura.example', role: 'client' }))).rejects.toMatchObject({
+    await expect(settingsApi.inviteUser(user({ email: 'ADMIN@apexaora.example', role: 'client' }))).rejects.toMatchObject({
       status: 422, errors: { client_id: expect.anything() as unknown },
     })
     const invited = await settingsApi.inviteUser(user())

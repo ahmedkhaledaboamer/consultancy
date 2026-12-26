@@ -397,16 +397,16 @@ export function seedWork(now: string, matters: DbMatter[], clients: DbClient[], 
   credited.log.push({ text: t('Credit note issued', 'صدر إشعار دائن'), by: PARTNER, at: `${issued_on}T12:00:00+04:00` })
 
   const firm: WorkTables['firm'] = {
-    name: t('Epixaura Legal Consultancy', 'إبيكسورا للاستشارات القانونية'),
+    name: t('Apex Aora Legal Consultancy', 'إيبكس أورا للاستشارات القانونية'),
     address: t('Office 000, Example Tower, Business Bay', 'مكتب 000، برج المثال، الخليج التجاري'),
     city: t('Dubai', 'دبي'),
     emirate: 'dubai',
     trn: '100000000000003',
     licence: '000000',
     phone: '+971 4 555 0000',
-    email: 'accounts@epixaura.example',
+    email: 'accounts@apexaora.example',
     bank: {
-      name: t('Example Bank', 'بنك المثال'), account_name: t('Epixaura Legal Consultancy', 'إبيكسورا للاستشارات القانونية'),
+      name: t('Example Bank', 'بنك المثال'), account_name: t('Apex Aora Legal Consultancy', 'إيبكس أورا للاستشارات القانونية'),
       iban: 'AE00 0000 0000 0000 0000 000', swift: 'EXAMPLEXX',
     },
     placeholder: true,

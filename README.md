@@ -40,12 +40,12 @@ The role switcher in the header changes the person without a new login. It exist
 
 | Role | Email | Sees |
 | --- | --- | --- |
-| Admin | `admin@epixaura.example` | The whole office, and the settings: users, roles, firm details, tax rates and templates. No salaries or payroll, no changes to employees or decisions about leave, no recording of time and no verifying of deadlines |
-| Partner | `partner@epixaura.example` | All legal and financial work, accounting and the staff with their salaries. Approves KYC, time, invoices, client money, leave and payroll, and closes months. No settings |
-| Legal consultant | `consultant@epixaura.example` | Matters that are not confidential and those they work on, with cases, documents, tasks and time. No billing |
-| Accountant | `accountant@epixaura.example` | Billing, client funds, payments to advocates and accounting. No cases, no conflict checks and no closing of months |
-| HR | `hr@epixaura.example` | Employees and their papers, salaries, payroll and leave. No clients and no matters |
-| Client | `client@epixaura.example` | Only the client portal, with their own matters, hearings, shared documents and invoices |
+| Admin | `admin@apexaora.example` | The whole office, and the settings: users, roles, firm details, tax rates and templates. No salaries or payroll, no changes to employees or decisions about leave, no recording of time and no verifying of deadlines |
+| Partner | `partner@apexaora.example` | All legal and financial work, accounting and the staff with their salaries. Approves KYC, time, invoices, client money, leave and payroll, and closes months. No settings |
+| Legal consultant | `consultant@apexaora.example` | Matters that are not confidential and those they work on, with cases, documents, tasks and time. No billing |
+| Accountant | `accountant@apexaora.example` | Billing, client funds, payments to advocates and accounting. No cases, no conflict checks and no closing of months |
+| HR | `hr@apexaora.example` | Employees and their papers, salaries, payroll and leave. No clients and no matters |
+| Client | `client@apexaora.example` | Only the client portal, with their own matters, hearings, shared documents and invoices |
 
 Everybody in the office also has “My leave and payslips”. An administrator can change most of these permissions under
 Settings. `API-CONTRACT.md` and `BACKEND-HANDOFF.md` list what each role may do before that.

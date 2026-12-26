@@ -22,7 +22,7 @@ const STAFF: [string | null, string, string, number, number, number, number, num
   ['usr_008', 'legal', 'EG', 640, 3800, 1600, 500, 0],
   [null, 'operations', 'PH', 500, 1500, 700, 300, 0],
 ]
-const WITHOUT_ACCOUNT = { name: t('Grace Villareal', 'غريس فيلاريال'), title: t('Office Assistant', 'مساعدة إدارية'), email: 'reception@epixaura.example' }
+const WITHOUT_ACCOUNT = { name: t('Grace Villareal', 'غريس فيلاريال'), title: t('Office Assistant', 'مساعدة إدارية'), email: 'reception@apexaora.example' }
 
 // employee number, type, days to expiry
 const PAPERS: [number, EmployeeDocumentType, number][] = [
