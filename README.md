@@ -162,7 +162,8 @@ or making them part of a logo or trademark.
 | `login-law-1280.webp`, `-1920`, `-2560` | [Justice Figurine on Table](https://www.pexels.com/photo/justice-figurine-on-table-6077091/) | Wide screens. The card covers the middle third |
 | `login-law-tablet.webp`, `login-law-phone.webp` | [Lady Justice and a Gavel](https://www.pexels.com/photo/6077123/) | Upright screens. Only the top is free |
 
-Photos of the firm can take their place under the same file names and in the same sizes.
+Photos of the firm can take their place under the same file names and in the same sizes. The files are sharp and in full colour.
+The page makes them soft and puts a navy layer on top, see `src/features/auth/components/auth-layout.tsx`.
 
 ## Documents
 

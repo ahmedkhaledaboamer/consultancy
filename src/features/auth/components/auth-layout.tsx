@@ -10,6 +10,7 @@ import type { ReturnPath } from '../types'
 /**
  * A photo of a law library fills the screen, and the card stands in the middle of it. Wide screens show the gavel on one side of the
  * card and Lady Justice on the other. Upright screens have no room at the sides, so there the space above the card shows the statue.
+ * The photo is soft and lies under a navy layer, so that it only sets the mood and the card is what people look at.
  */
 function LawLibrary({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
@@ -25,11 +26,10 @@ function LawLibrary({ children }: { children: ReactNode }) {
             sizes="100vw"
             alt=""
             fetchPriority="high"
-            className="size-full animate-in object-cover duration-1000 ease-out fade-in zoom-in-105 dark:brightness-75 portrait:object-top"
+            className="size-full scale-[1.02] animate-in object-cover blur-[max(1.5px,0.14vw)] saturate-50 duration-1000 ease-out fade-in zoom-in-105 portrait:object-top"
           />
         </picture>
-        <div className="absolute inset-0 bg-linear-to-b from-[#0a1322]/60 via-transparent via-45% to-[#0a1322]/30 portrait:from-[#0a1322]/15" />
-        <div className="absolute inset-0 bg-radial from-transparent from-55% to-[#0a1322]/60 portrait:hidden" />
+        <div className="absolute inset-0 bg-radial-[75%_85%_at_50%_45%] from-[#1d3a6b]/60 via-[#101e3a]/65 via-55% to-[#0a1322]/85" />
       </div>
 
       {/* The picture is dark in both themes, so what stands directly on it uses the dark colours. */}
